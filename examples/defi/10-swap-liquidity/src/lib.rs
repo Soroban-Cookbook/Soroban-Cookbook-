@@ -3,7 +3,8 @@
 
 use core::cmp;
 use soroban_sdk::{
-    contract, contractimpl, contracttype, symbol_short, token, Address, Env, Symbol,
+    contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, Env,
+    Symbol,
 };
 
 #[contract]
@@ -18,6 +19,14 @@ pub enum DataKey {
     ReserveA,
     ReserveB,
     TotalShares,
+}
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum AmmError {
+    RatioMismatch = 1,
+    ArithmeticOverflow = 2,
 }
 
 #[contracttype]
@@ -115,7 +124,12 @@ impl SwapLiquidityContract {
         env.storage().instance().set(&DataKey::TotalShares, &0i128);
     }
 
-    pub fn add_liquidity(env: Env, provider: Address, amount_a: i128, amount_b: i128) {
+    pub fn add_liquidity(
+        env: Env,
+        provider: Address,
+        amount_a: i128,
+        amount_b: i128,
+    ) -> Result<i128, AmmError> {
         provider.require_auth();
         assert!(
             amount_a > 0 && amount_b > 0,
@@ -129,14 +143,36 @@ impl SwapLiquidityContract {
         let reserve_b = this.reserve_b(&env);
         let total_shares = this.total_shares(&env);
 
-        let contract_addr = this.contract_address(&env);
-        token::Client::new(&env, &token_a).transfer(&provider, &contract_addr, &amount_a);
-        token::Client::new(&env, &token_b).transfer(&provider, &contract_addr, &amount_b);
+        // Once the pool holds reserves, deposits must keep the current price
+        // ratio. Otherwise the "extra" tokens shift the spot price and transfer
+        // value from existing LPs to the depositor. A small tolerance absorbs
+        // integer-rounding differences in the cross-multiplied products.
+        if total_shares != 0 {
+            let lhs = amount_a
+                .checked_mul(reserve_b)
+                .ok_or(AmmError::ArithmeticOverflow)?;
+            let rhs = amount_b
+                .checked_mul(reserve_a)
+                .ok_or(AmmError::ArithmeticOverflow)?;
+            let diff = if lhs > rhs { lhs - rhs } else { rhs - lhs };
+            let tolerance = if reserve_a > reserve_b {
+                reserve_a
+            } else {
+                reserve_b
+            };
+            if diff > tolerance {
+                return Err(AmmError::RatioMismatch);
+            }
+        }
 
-        let minted_shares = if total_shares == 0 {
-            amount_a
-                .checked_mul(amount_b)
-                .expect("overflow in initial shares")
+        let (take_a, take_b, minted_shares) = if total_shares == 0 {
+            (
+                amount_a,
+                amount_b,
+                amount_a
+                    .checked_mul(amount_b)
+                    .expect("overflow in initial shares"),
+            )
         } else {
             let share_a = amount_a
                 .checked_mul(total_shares)
@@ -148,31 +184,52 @@ impl SwapLiquidityContract {
                 .unwrap()
                 .checked_div(reserve_b)
                 .unwrap();
-            cmp::min(share_a, share_b)
+            let minted = cmp::min(share_a, share_b);
+            let take_a = minted
+                .checked_mul(reserve_a)
+                .unwrap()
+                .checked_div(total_shares)
+                .unwrap();
+            let take_b = minted
+                .checked_mul(reserve_b)
+                .unwrap()
+                .checked_div(total_shares)
+                .unwrap();
+            (take_a, take_b, minted)
         };
 
         assert!(minted_shares > 0, "insufficient liquidity added");
-        token::StellarAssetClient::new(&env, &lp_token).mint(&provider, &minted_shares);
+        assert!(take_a > 0 && take_b > 0, "insufficient liquidity added");
 
+        let new_reserve_a = reserve_a.checked_add(take_a).expect("overflow");
+        let new_reserve_b = reserve_b.checked_add(take_b).expect("overflow");
+        let new_shares = total_shares.checked_add(minted_shares).expect("overflow");
         env.storage()
             .instance()
-            .set(&DataKey::ReserveA, &(reserve_a + amount_a));
+            .set(&DataKey::ReserveA, &new_reserve_a);
         env.storage()
             .instance()
-            .set(&DataKey::ReserveB, &(reserve_b + amount_b));
+            .set(&DataKey::ReserveB, &new_reserve_b);
         env.storage()
             .instance()
-            .set(&DataKey::TotalShares, &(total_shares + minted_shares));
+            .set(&DataKey::TotalShares, &new_shares);
+
+        let contract_addr = this.contract_address(&env);
+        token::Client::new(&env, &token_a).transfer(&provider, &contract_addr, &take_a);
+        token::Client::new(&env, &token_b).transfer(&provider, &contract_addr, &take_b);
+        token::StellarAssetClient::new(&env, &lp_token).mint(&provider, &minted_shares);
 
         env.events().publish(
             (EVENT_NS, EVENT_ADD),
             LiquidityEventData {
                 provider,
-                amount_a,
-                amount_b,
+                amount_a: take_a,
+                amount_b: take_b,
                 shares: minted_shares,
             },
         );
+
+        Ok(minted_shares)
     }
 
     pub fn remove_liquidity(env: Env, provider: Address, shares: i128) {
@@ -197,21 +254,23 @@ impl SwapLiquidityContract {
             .unwrap()
             .checked_div(total_shares)
             .unwrap();
-        let contract_addr = this.contract_address(&env);
+        let new_reserve_a = reserve_a.checked_sub(amount_a).expect("underflow");
+        let new_reserve_b = reserve_b.checked_sub(amount_b).expect("underflow");
+        let new_shares = total_shares.checked_sub(shares).expect("underflow");
+        env.storage()
+            .instance()
+            .set(&DataKey::ReserveA, &new_reserve_a);
+        env.storage()
+            .instance()
+            .set(&DataKey::ReserveB, &new_reserve_b);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalShares, &new_shares);
 
+        let contract_addr = this.contract_address(&env);
         token::Client::new(&env, &lp_token).burn(&provider, &shares);
         token::Client::new(&env, &token_a).transfer(&contract_addr, &provider, &amount_a);
         token::Client::new(&env, &token_b).transfer(&contract_addr, &provider, &amount_b);
-
-        env.storage()
-            .instance()
-            .set(&DataKey::ReserveA, &(reserve_a - amount_a));
-        env.storage()
-            .instance()
-            .set(&DataKey::ReserveB, &(reserve_b - amount_b));
-        env.storage()
-            .instance()
-            .set(&DataKey::TotalShares, &(total_shares - shares));
 
         env.events().publish(
             (EVENT_NS, EVENT_REMOVE),

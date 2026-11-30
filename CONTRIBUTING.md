@@ -114,7 +114,7 @@ For more details, see the [Feedback System Documentation](docs/feedback-system/R
 
 ## Monthly Community Call Governance
 
-The Soroban Cookbook runs monthly community calls to share progress, demo examples, and answer questions. All call templates and governance documents are maintained in the [GOVERNANCE/](./GOVERNANCE/) directory:
+The Soroban Cookbook runs monthly community calls to share progress, demo examples, and answer questions. All call templates and governance documents are maintained in the [GOVERNANCE/](./GOVERNANCE/) directory (start with the [governance overview](./GOVERNANCE/README.md); it is also published in the book under Community → Governance):
 
 - **Schedule:** First Tuesday of every month at 16:00 UTC. Subscribe to the [monthly community call calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics); calendar apps convert the UTC time to your local time and include reminders one week and one day before each call.
 - **Join details:** The call platform and join link are announced for each event and added to the calendar when confirmed. Announcements include local-time conversions; schedule changes are announced at least 30 days ahead.
@@ -192,6 +192,7 @@ The Soroban Cookbook has a structured process for community members to propose a
 - [Workshop Materials](#workshop-materials)
 - [Ways to Contribute](#-ways-to-contribute)
 - [Development Environment Setup](#️-development-environment-setup)
+- [Local Development](#️-local-development)
 - [Code Style Guidelines](#-code-style-guidelines)
 - [Project Structure](#️-project-structure)
 - [Pull Request Process](#-pull-request-process)
@@ -340,6 +341,24 @@ conventions we reuse.
 which cookbook pages it relates to, or volunteer as moderator in the Discussion
 thread.
 
+## 🛠️ Local Development
+
+A root `Makefile` wraps the same commands CI runs, so you don't need to know
+about `scripts/ci-workspace.sh` (it skips the crates listed in
+`scripts/ci-exclude-packages.txt`, exactly like CI):
+
+```bash
+make help    # list targets
+make test    # workspace tests
+make lint    # cargo fmt --check + clippy -D warnings
+make build   # release build for wasm32v1-none (adds the target if missing)
+make book    # build the mdBook into book/book-output (needs: cargo install mdbook --locked)
+make clean   # cargo clean + remove book/book-output
+```
+
+Run `make lint test` before opening a PR. To work on a single example, `cd`
+into it and use `cargo test` as shown below.
+
 ## 🧪 Testing Requirements
 
 Every change that touches contract logic needs test coverage before it merges. This section covers the commands you need day-to-day; for testing patterns, fixtures, and best practices, see the [Testing Guide](./book/src/guides/testing.md) and [Testing Best Practices](./book/src/docs/testing-best-practices.md).
@@ -382,3 +401,28 @@ both hooks during setup so these checks run automatically.
 - **Documentation consistency** (`tests/docs-audit/`): for checks that a maintained document (e.g. an audit-scope or checklist file) stays in sync with the filesystem it describes. See `tests/docs-audit/README.md`.
 
 Coverage is measured with `cargo tarpaulin` in CI and uploaded to Codecov; run `cargo tarpaulin` locally if you want to check coverage before pushing.
+
+### Mutation Testing
+
+Coverage tells you which lines ran; it does not tell you the tests assert on the right things. For the security-critical examples (DeFi, tokens, governance) we run [`cargo-mutants`](https://mutants.rs), which flips operators, deletes function bodies, and otherwise perturbs the code to check that the test suite catches the change.
+
+CI runs mutation testing weekly and on PRs that touch `examples/defi/**`, `examples/tokens/**`, or `examples/governance/**` (see `.github/workflows/mutation-testing.yml`). PRs touching those crates must keep a mutation score of at least 70%; scheduled runs report scores without blocking.
+
+To run it locally:
+
+```bash
+cargo install cargo-mutants
+./scripts/mutation-test.sh                          # all default packages
+./scripts/mutation-test.sh constant-product-amm     # one package
+MIN_MUTATION_SCORE=0.7 ./scripts/mutation-test.sh   # enforce a threshold
+```
+
+Results land in `mutants.out/<package>/outcomes.json` (per-mutant detail) and the script prints a per-package and overall score to stdout and `$GITHUB_STEP_SUMMARY`.
+
+**Handling surviving mutants.** A mutant that survives means no test distinguishes the mutated code from the original. To fix it:
+
+1. Reproduce the mutation locally (`cargo mutants -p <package> --test-package integration-tests --test-package security-tests --file <src-file>` narrows the search).
+2. Add a test that asserts the correct behavior — typically in `tests/integration/` or `tests/security/` — and confirm the mutant is now caught.
+3. If the mutant is genuinely equivalent (e.g. a redundant bounds check), document why in the test or an inline comment rather than weakening the assertion.
+
+Surviving mutants found by the weekly run are filed as tracking issues labeled `enhancement` and `testing`.
