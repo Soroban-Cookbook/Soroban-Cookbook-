@@ -205,3 +205,47 @@ proptest! {
         );
     }
 }
+
+// ---------------------------------------------------------------------------
+// set_reward_rate unit tests
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_set_reward_rate_updates_rate() {
+    let f = setup(10);
+    let staker = Address::generate(&f.env);
+    f.stake_tok.init(&staker, &1_000);
+    f.pool.stake(&staker, &100);
+
+    f.pool.set_reward_rate(&50);
+    f.env.ledger().with_mut(|l| l.timestamp += 500);
+
+    assert!(f.pool.earned(&staker) > 0);
+}
+
+#[test]
+fn test_set_reward_rate_rejects_negative_rate() {
+    let f = setup(10);
+    assert!(f.pool.try_set_reward_rate(&-1).is_err());
+}
+
+#[test]
+fn test_set_reward_rate_requires_owner_auth() {
+    use soroban_sdk::testutils::{MockAuth, MockAuthInvoke};
+    use soroban_sdk::IntoVal;
+
+    let f = setup(10);
+    let attacker = Address::generate(&f.env);
+
+    f.env.mock_auths(&[MockAuth {
+        address: &attacker,
+        invoke: &MockAuthInvoke {
+            contract: &f.pool.address,
+            fn_name: "set_reward_rate",
+            args: (20i128,).into_val(&f.env),
+            sub_invokes: &[],
+        },
+    }]);
+
+    assert!(f.pool.try_set_reward_rate(&20).is_err());
+}
