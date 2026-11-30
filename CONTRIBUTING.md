@@ -290,6 +290,7 @@ All contributions must follow these guidelines:
 4. **Commits**: Use conventional commit messages (e.g., `feat:`, `fix:`, `docs:`)
 5. **PR Process**: Link related issues using `Closes #<issue-number>` in the PR description
 6. **Lock Files (`Cargo.lock`)**: Lock files are always committed in this repository (root workspace and template sub-workspaces). This ensures reproducible builds for runnable example and application crates, consistent CI behavior, and reliable vulnerability auditing via `cargo-audit`. Never remove or add `Cargo.lock` to `.gitignore`.
+7. **Paired Examples**: Some examples implement overlapping patterns (for example, `advanced/02-beacon-proxy` and `advanced/23-beacon-proxy-factory`). When you fix a bug or change behavior in one, check the other and update both, and keep their cross-reference doc comments accurate. The two examples are intentionally distinct, so note any remaining difference in your PR description.
 
 ### 🗓️ Community Office Hours
 
