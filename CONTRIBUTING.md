@@ -289,6 +289,7 @@ All contributions must follow these guidelines:
 3. **Documentation**: Update relevant documentation when adding or modifying examples
 4. **Commits**: Use conventional commit messages (e.g., `feat:`, `fix:`, `docs:`)
 5. **PR Process**: Link related issues using `Closes #<issue-number>` in the PR description
+6. **Lock Files (`Cargo.lock`)**: Lock files are always committed in this repository (root workspace and template sub-workspaces). This ensures reproducible builds for runnable example and application crates, consistent CI behavior, and reliable vulnerability auditing via `cargo-audit`. Never remove or add `Cargo.lock` to `.gitignore`.
 
 ### 🗓️ Community Office Hours
 
@@ -359,6 +360,18 @@ make clean   # cargo clean + remove book/book-output
 Run `make lint test` before opening a PR. To work on a single example, `cd`
 into it and use `cargo test` as shown below.
 
+### Lock File Policy (`Cargo.lock`)
+
+This repository contains both library-style contract examples and application-style runnable crates/templates (e.g. starter dApps in `templates/`). To guarantee:
+1. **Reproducible builds**: `cargo build` and `cargo install` produce deterministic binaries across local environments and CI on any date.
+2. **Reliable security audits**: `cargo-audit` accurately checks all committed transitive dependencies against the advisory database.
+3. **CI cache stability**: Workflow cache keys are tied to `hashFiles('**/Cargo.lock')`.
+
+**Policy rules:**
+- `Cargo.lock` files are **always committed** for the root workspace and standalone template workspaces (`templates/dao-governance-dapp`, `templates/token-dapp`).
+- When adding or upgrading dependencies, always include the updated `Cargo.lock` in your pull request.
+- `Cargo.lock` must never be added to `.gitignore`.
+
 ## 🧪 Testing Requirements
 
 Every change that touches contract logic needs test coverage before it merges. This section covers the commands you need day-to-day; for testing patterns, fixtures, and best practices, see the [Testing Guide](./book/src/guides/testing.md) and [Testing Best Practices](./book/src/docs/testing-best-practices.md).
@@ -388,6 +401,21 @@ cargo test -p docs-audit-tests
 
 CI also runs `cargo fmt --all -- --check` and `cargo clippy --tests --lib -- -D warnings` — run both locally before opening a PR to avoid a red pipeline.
 
+### Snapshot tests
+
+Three pilot examples use [`insta`](https://insta.rs/) snapshots to lock down observable contract output: token return values (`examples/tokens/01-sep41-token`), proposal state after voting (`examples/governance/01-simple-voting`), and AMM reserves after an LP mint and swap (`examples/defi/02-constant-product-amm`). Committed `.snap` files live in `tests/snapshots/` (or `src/snapshots/` for inline test modules).
+
+```bash
+# Run the snapshot tests locally
+cargo test -p sep41-token -p simple-voting -p constant-product-amm
+
+# Install the review tool once, then inspect and accept/reject snapshot changes
+cargo install cargo-insta
+cargo insta review
+```
+
+CI runs these tests with `INSTA_UPDATE=no`, so a missing or changed snapshot fails the build. After an intentional behavior change, run `cargo insta review`, commit the accepted `.snap` files with the code change, and never commit `.snap.new` files. Keep snapshot inputs deterministic (fixed addresses, amounts, and ledger timestamps).
+
 The repository's [pre-commit hooks](./doc/pre-commit.md) run formatting and typo
 checks before commits, then Clippy and integration tests before pushes. Install
 both hooks during setup so these checks run automatically.
@@ -401,3 +429,28 @@ both hooks during setup so these checks run automatically.
 - **Documentation consistency** (`tests/docs-audit/`): for checks that a maintained document (e.g. an audit-scope or checklist file) stays in sync with the filesystem it describes. See `tests/docs-audit/README.md`.
 
 Coverage is measured with `cargo tarpaulin` in CI and uploaded to Codecov; run `cargo tarpaulin` locally if you want to check coverage before pushing.
+
+### Mutation Testing
+
+Coverage tells you which lines ran; it does not tell you the tests assert on the right things. For the security-critical examples (DeFi, tokens, governance) we run [`cargo-mutants`](https://mutants.rs), which flips operators, deletes function bodies, and otherwise perturbs the code to check that the test suite catches the change.
+
+CI runs mutation testing weekly and on PRs that touch `examples/defi/**`, `examples/tokens/**`, or `examples/governance/**` (see `.github/workflows/mutation-testing.yml`). PRs touching those crates must keep a mutation score of at least 70%; scheduled runs report scores without blocking.
+
+To run it locally:
+
+```bash
+cargo install cargo-mutants
+./scripts/mutation-test.sh                          # all default packages
+./scripts/mutation-test.sh constant-product-amm     # one package
+MIN_MUTATION_SCORE=0.7 ./scripts/mutation-test.sh   # enforce a threshold
+```
+
+Results land in `mutants.out/<package>/outcomes.json` (per-mutant detail) and the script prints a per-package and overall score to stdout and `$GITHUB_STEP_SUMMARY`.
+
+**Handling surviving mutants.** A mutant that survives means no test distinguishes the mutated code from the original. To fix it:
+
+1. Reproduce the mutation locally (`cargo mutants -p <package> --test-package integration-tests --test-package security-tests --file <src-file>` narrows the search).
+2. Add a test that asserts the correct behavior — typically in `tests/integration/` or `tests/security/` — and confirm the mutant is now caught.
+3. If the mutant is genuinely equivalent (e.g. a redundant bounds check), document why in the test or an inline comment rather than weakening the assertion.
+
+Surviving mutants found by the weekly run are filed as tracking issues labeled `enhancement` and `testing`.
