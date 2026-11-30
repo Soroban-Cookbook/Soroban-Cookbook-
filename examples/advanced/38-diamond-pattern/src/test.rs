@@ -6,10 +6,8 @@ extern crate std;
 use soroban_sdk::{symbol_short, testutils::Address as _, Address, Env, IntoVal, Val, Vec};
 
 use crate::{
-    ArgType, CounterFacet, CounterFacetClient, DiamondBase, DiamondBaseClient, DispatchError,
-    FacetCut, FacetCutAction, TokenFacet, TokenFacetClient,
-    CounterFacet, CounterFacetClient, DataKey, DiamondBase, DiamondBaseClient, FacetCut,
-    FacetCutAction, TokenFacet, TokenFacetClient,
+    ArgType, CounterFacet, CounterFacetClient, DataKey, DiamondBase, DiamondBaseClient,
+    DispatchError, FacetCut, FacetCutAction, TokenFacet, TokenFacetClient,
 };
 
 fn authorize_minter(env: &Env, token_id: &Address, minter: &Address) {
@@ -418,6 +416,7 @@ fn test_dispatch_valid_args_invokes_facet() {
     register_selector(&env, &diamond, &admin, &token_id, &symbol_short!("tf_mint"));
 
     let minter = Address::generate(&env);
+    authorize_minter(&env, &token_id, &minter);
     let recipient = Address::generate(&env);
     let args = tf_mint_args(&env, &minter, &recipient, 750i128);
 

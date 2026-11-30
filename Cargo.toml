@@ -46,6 +46,7 @@ members = [
     "examples/intermediate/03-priority-queue",
     "examples/intermediate/03-pause-unpause",
     "examples/intermediate/multi-sig-patterns",
+    "examples/intermediate/multi-contract-testing",
     "examples/intermediate/event-subscriptions",
     "examples/advanced/01-multi-party-auth",
     "examples/advanced/02-beacon-proxy",
@@ -193,7 +194,7 @@ rust-version = "1.96"
 deprecated = "allow"
 
 [workspace.dependencies]
-soroban-sdk = "29.0.0"
+soroban-sdk = "30.0.0"
 base64ct = "=1.8.3"
 ajo-factory = { path = "examples/intermediate/ajo-factory" }
 multi-sig-patterns = { path = "examples/intermediate/multi-sig-patterns" }
