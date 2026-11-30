@@ -297,6 +297,10 @@ impl SimpleRecipient {
         if env.storage().instance().has(&RecipientDataKey::Initialized) {
             return Err(RecipientError::AlreadyInitialized);
         }
+        // Initialization writes the trust boundary. Require the deployer of
+        // the forwarder to authorize this binding so a first caller cannot
+        // front-run the deployment and install an attacker-controlled relay.
+        forwarder.require_auth();
         env.storage()
             .instance()
             .set(&RecipientDataKey::Initialized, &true);
