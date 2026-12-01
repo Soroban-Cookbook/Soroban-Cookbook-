@@ -55,6 +55,10 @@ impl StandardTokenOps {
         if env.storage().instance().has(&StandardDataKey::Underlying) {
             return Err(StandardError::AlreadyInitialized);
         }
+        // The underlying token is the authority that establishes this trust
+        // relationship. Without this check, anyone could front-run the first
+        // call and bind the wrapper to a token they control.
+        underlying.require_auth();
         env.storage()
             .instance()
             .set(&StandardDataKey::Underlying, &underlying);
@@ -179,6 +183,8 @@ impl OptimizedTokenOps {
             return Err(OptimizedError::InvalidAmount);
         }
 
+        underlying.require_auth();
+
         env.storage()
             .instance()
             .set(&OptimizedDataKey::Underlying, &underlying);
@@ -286,12 +292,11 @@ impl OptimizedTokenOps {
             return Err(OptimizedError::InsufficientBalance);
         }
 
+        balances.set(from.clone(), from_balance - amount);
         let to_balance = balances.get(to.clone()).unwrap_or(0);
         let new_to_balance = to_balance
             .checked_add(amount)
             .ok_or(OptimizedError::ArithmeticOverflow)?;
-
-        balances.set(from, from_balance - amount);
         balances.set(to, new_to_balance);
 
         env.storage()
