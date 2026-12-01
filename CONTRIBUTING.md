@@ -116,6 +116,15 @@ For more details, see the [Feedback System Documentation](docs/feedback-system/R
 
 The Soroban Cookbook runs monthly community calls to share progress, demo examples, and answer questions. All call templates and governance documents are maintained in the [GOVERNANCE/](./GOVERNANCE/) directory (start with the [governance overview](./GOVERNANCE/README.md); it is also published in the book under Community → Governance):
 
+### Infrastructure
+
+- [Infrastructure Setup](./GOVERNANCE/infrastructure-setup.md) — video platform (Jitsi Meet), calendar, registration, and recording configuration
+- [Calendar (ICS)](./GOVERNANCE/calendar/soroban-cookbook-community-call.ics) — importable recurring event (first Tuesday, 16:00 UTC)
+- [Registration Guide](./GOVERNANCE/registration/README.md) — GitHub Discussions RSVP form and workflow
+- [Recording Workflow](./GOVERNANCE/recording/README.md) — recording, captioning, upload, and archival
+
+### Process Templates & Guides
+
 - **Schedule:** First Tuesday of every month at 16:00 UTC. Subscribe to the [monthly community call calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics); calendar apps convert the UTC time to your local time and include reminders one week and one day before each call.
 - **Join details:** The call platform and join link are announced for each event and added to the calendar when confirmed. Announcements include local-time conversions; schedule changes are announced at least 30 days ahead.
 - [Agenda Template](./GOVERNANCE/monthly-call-agenda-template.md)
@@ -124,6 +133,8 @@ The Soroban Cookbook runs monthly community calls to share progress, demo exampl
 - [Q&A Process](./GOVERNANCE/monthly-call-qa-process.md)
 - [Follow-up Process](./GOVERNANCE/monthly-call-followup-process.md)
 - [Community Call Archive](./GOVERNANCE/notes/README.md) — searchable notes, recordings, transcripts, and action items
+
+**To join the next call:** Subscribe to the [calendar](./GOVERNANCE/calendar/soroban-cookbook-community-call.ics) and watch [GitHub Discussions](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/discussions) for the monthly RSVP thread.
 
 To propose a topic, moderate a session, or improve the process, open an issue or pull request in this repository.
 

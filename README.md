@@ -196,6 +196,7 @@ The weekly GitHub metrics track repository stars and forks, contributor activity
 | [Metric Definitions](./docs/community-metrics.md) | What we measure, how we collect it, and alert thresholds |
 | [Recognition System](./docs/recognition-system.md) | How contribution activity earns contributor tier badges |
 | [Iterable Mapping](./examples/intermediate/iterable-mapping/README.md) | Canonical enumeration pattern for key-value maps using a side list, with `keys(page)` and `values(page)` pagination helpers |
+| [Community Call Infrastructure](./GOVERNANCE/infrastructure-setup.md) | Monthly call setup — Jitsi Meet, calendar, registration, and recording workflow |
 
 The dashboards are updated automatically every Monday by GitHub Actions workflows.
 
