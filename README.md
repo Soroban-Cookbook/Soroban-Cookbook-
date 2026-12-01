@@ -34,6 +34,12 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)
 - [Contribute](CONTRIBUTING.md)
 - [CHANGELOG](CHANGELOG.md)
 
+### Local Development
+
+Run `make help` from the repository root for the common tasks (`make test`,
+`make lint`, `make build`, `make book`, `make clean`). See
+[CONTRIBUTING.md → Local Development](CONTRIBUTING.md#️-local-development).
+
 ## Install
 
 [Download](https://github.com/crate-ci/typos/releases) a pre-built binary
@@ -173,6 +179,7 @@ The weekly GitHub metrics track repository stars and forks, contributor activity
 | Resource | Description |
 |---|---|
 | [Monthly Community Call Calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) | Recurring first-Tuesday call at 16:00 UTC, with calendar reminders |
+| [Governance](./GOVERNANCE/README.md) | How community calls are run and how to take part or propose changes |
 | [Community Call Archive](./GOVERNANCE/notes/README.md) | Searchable notes, recordings, transcripts, and follow-up actions |
 | [Project Showcase](./SHOWCASE.md) | 10+ real production Stellar/Soroban projects built with the cookbook, with case studies and tracking |
 | [Ecosystem Partnerships](./docs/ecosystem-partnerships.md) | Partner projects, active collaborations, joint content, and the reciprocal cross-promotion model |
@@ -214,6 +221,11 @@ Community health reports will be published quarterly using the [report template]
 ## Additional Resources
 If it is showing up, likely `typos` doesn't know about it yet.
 
+- [Soroban Documentation](https://developers.stellar.org/docs/smart-contracts)
+- [Stellar Developer Portal](https://developers.stellar.org)
+- [Soroban Rust SDK](https://github.com/stellar/rs-soroban-sdk)
+- [Stellar Community Discord](https://discord.gg/stellardev)
+- [Social Media Analytics](./docs/social-media-analytics.md) — Quarterly reporting process
 `typos` maintains a list of known typo corrections to keep the false positive
 count low so it can safely run unassisted.
 

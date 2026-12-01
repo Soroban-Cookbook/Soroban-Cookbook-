@@ -1,5 +1,7 @@
 # Beacon Proxy Factory
 
+> **Beacon Proxy vs. Beacon Proxy Factory:** [`02-beacon-proxy`](../02-beacon-proxy/) shows a single beacon proxy contract deployed directly. This example (`23-beacon-proxy-factory`) builds on the same beacon mechanism but adds a factory that deploys and tracks many beacon proxies. Use the single beacon pattern when you manage one proxy; use this factory pattern when you need to deploy and batch-upgrade a fleet of proxies. Both implement the same delegation logic, so bug fixes must be applied to both examples (see [CONTRIBUTING.md](../../../CONTRIBUTING.md#keeping-beacon-proxy-examples-in-sync)).
+
 Factory-managed beacon proxies with shared upgrades. One beacon controls many proxy instances.
 
 ## Role in Learning Path
@@ -11,7 +13,7 @@ This is the **second step** in the [upgrade patterns learning path](../README.md
 - Cost-efficient multi-proxy management
 - Decoupling proxy deployment from implementation
 
-**Prerequisites:** Start with [`02-beacon-proxy`](../02-beacon-proxy/) to understand beacon basics.
+**Prerequisites:** Start with [`02-beacon-proxy`](../02-beacon-proxy/) to understand beacon basics. For a side-by-side comparison of the two patterns, see the comparison table in the book's Upgrade Patterns guide.
 
 **Next steps:**
 - **[`31-proxy-admin`](../31-proxy-admin/)** — Add governance and safety checks
@@ -51,11 +53,20 @@ proxy.add(1, 2)
 
 ### Batch upgrades (O(1) cost)
 
-Upgrading the beacon propagates to every proxy simultaneously:
+Upgrading the beacon propagates to every proxy simultaneously. Upgrades use a
+two-step commitment with a timelock (24 hours by default, configurable with
+`set_beacon_upgrade_delay`), so a wrong implementation address can be caught and
+cancelled before it reaches every proxy:
 
 ```rust
-// One call atomically upgrades all N deployed proxies.
-factory.upgrade_beacon(&new_implementation, &label);
+// Step 1: stage the upgrade — proxies keep using the current implementation.
+factory.stage_beacon_upgrade(&new_implementation, &label);
+
+// Optional: abort during the timelock window.
+// factory.cancel_beacon_upgrade();
+
+// Step 2: after the delay, one call atomically upgrades all N deployed proxies.
+factory.execute_beacon_upgrade();
 ```
 
 Compare this with a per-proxy upgrade pattern which would require O(N) transactions.
@@ -152,11 +163,20 @@ cargo test -p beacon-proxy-factory
 | 18 | `test_v1_functions_work_with_multiple_proxies` | Deploy multiple proxies |
 | 19 | `test_upgrade_then_rollback_via_upgrade` | Batch upgrades / rollback |
 | 20 | `test_proxy_set_beacon_unauthorized` | Security |
+| 21 | `test_staged_upgrade_not_active_until_executed` | Two-step upgrade (commit-execute) |
+| 22 | `test_execute_upgrade_before_timelock_panics` | Upgrade timelock |
+| 23 | `test_stage_then_cancel_upgrade` | Two-step upgrade (commit-cancel) |
+| 24 | `test_execute_without_staged_upgrade_panics` | Guard rails |
+| 25 | `test_stage_twice_panics` | Guard rails |
+| 26 | `test_custom_upgrade_delay` | Configurable timelock |
+| 27 | `test_set_delay_while_staged_panics` | Upgrade timelock |
+| 28 | `test_cancel_upgrade_unauthorized` | Security |
 
 ## Related examples
 
 - **Sequence step 4 of 6:** follows [Beacon Proxy](../02-beacon-proxy/) and
     demonstrates factory deployment of multiple proxies sharing one beacon.
+- **Single beacon proxy (no factory):** [`02-beacon-proxy`](../02-beacon-proxy/) — the overlapping pattern without fleet management. Keep the two in sync when fixing bugs.
 - **In scope:** deploying and tracking a proxy fleet with one shared beacon.
 - **Out of scope:** managing multiple independent named beacons; continue to
     [Beacon Management](../06-beacon-management/).

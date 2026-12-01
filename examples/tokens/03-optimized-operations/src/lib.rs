@@ -55,6 +55,10 @@ impl StandardTokenOps {
         if env.storage().instance().has(&StandardDataKey::Underlying) {
             return Err(StandardError::AlreadyInitialized);
         }
+        // The underlying token is the authority that establishes this trust
+        // relationship. Without this check, anyone could front-run the first
+        // call and bind the wrapper to a token they control.
+        underlying.require_auth();
         env.storage()
             .instance()
             .set(&StandardDataKey::Underlying, &underlying);
