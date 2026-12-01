@@ -27,16 +27,18 @@ Welcome to the Soroban Cookbook documentation. This page gathers quick links, re
 
 - [Best Practices](./best-practices.md) — Security, storage, and code quality guidelines
 - [Style Guide](./style-guide.md) — Naming, documentation, and testing standards
+- [Documentation Style Guide](./doc-style-guide.md) — Writing standards, code example standards, formatting guidelines, and tool recommendations for docs
 - [Quick Reference](./quick-reference.md) — Cheat sheet for common Soroban patterns
 - [Common Patterns](./common-patterns.md) — Reusable patterns with when-to-use guidance
 - [Wallet Integration Guide](./wallet-integration.md) — Connecting Freighter, xBull, Albedo, and WalletConnect-compatible flows to Soroban apps
 - [Token Patterns](./token-patterns.md) — Metadata, mint/burn, wrapping, and access control for tokens
-- [Gas Benchmarks](./gas-benchmarks.md) — CPU and memory cost comparison across examples
+- [RBAC Pattern Comparison](./rbac-pattern-comparison.md) — Guide to choosing the right access control pattern
 - [Governance & Authorization Patterns](./governance-rbac-multisig-timelock.md) — RBAC, multisig, and timelock guidance for secure deployments
 - [Glossary](./glossary.md) — Key terms and concepts
 - [Troubleshooting](./troubleshooting.md) — Build errors, test failures, deployment issues, and workarounds
 - [Dependabot Setup](./dependabot-setup.md) — Automated dependency update configuration
 - [Performance Benchmarks](./benchmarks.md) — Resource usage comparison and optimization tips
+- [Social Media Analytics](./social-media-analytics.md) — Quarterly audience, engagement, mention, and sentiment reporting process
 - [Security Audit Preparation](./security-audit/README.md) — Audit scope, prep checklist, and known-issues log for the intermediate examples
 - [Fuzz Testing Report](./fuzz-testing.md) — Fuzz and property-test coverage, findings, and CI wiring
 
@@ -52,6 +54,10 @@ Welcome to the Soroban Cookbook documentation. This page gathers quick links, re
 ### Architecture Decision Records
 
 - [ADR-001: Record Architecture Decisions](./adr/001-record-architecture-decisions.md)
+- [ADR-002: Workspace Structure](../book/src/adr/002-workspace-structure.md)
+- [ADR-003: Testing Approach](../book/src/adr/003-testing-approach.md)
+- [ADR-004: CI/CD](../book/src/adr/004-ci-cd.md)
+- [ADR-005: Documentation Publishing](../book/src/adr/005-documentation-publishing.md)
 - [ADR Template](./adr/template.md)
 
 ## Guides

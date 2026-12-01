@@ -13,11 +13,13 @@ This directory contains the canonical templates and guides for running Soroban C
 
 ### Process Templates & Guides
 
+- [Monthly Community Call Calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) — first Tuesday of each month at 16:00 UTC, with calendar reminders
 - [Agenda Template](./monthly-call-agenda-template.md)
 - [Format Guidelines](./monthly-call-format-guidelines.md)
 - [Moderation Guide](./monthly-call-moderation-guide.md)
 - [Q&A Process](./monthly-call-qa-process.md)
 - [Follow-up Process](./monthly-call-followup-process.md)
+- [Community Call Archive](./notes/README.md) — searchable call notes, recordings, transcripts, and action items
 
 ## Purpose
 
@@ -25,13 +27,13 @@ These documents ensure every community call is consistent, accessible, and produ
 
 ## Usage
 
-1. Review the [Infrastructure Setup](./infrastructure-setup.md) for platform, calendar, registration, and recording configuration.
+1. Subscribe to the [monthly community call calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) to add the recurring event and its seven-day and one-day reminders, and review the [Infrastructure Setup](./infrastructure-setup.md) for platform, registration, and recording configuration.
 2. Open the [Agenda Template](./monthly-call-agenda-template.md) at least 5 days before the call.
 3. Follow the [Format Guidelines](./monthly-call-format-guidelines.md) when configuring the call platform and promotion.
 4. Review the [Moderation Guide](./monthly-call-moderation-guide.md) before each session to set expectations.
 5. Use the [Q&A Process](./monthly-call-qa-process.md) to manage live questions.
 6. Execute the [Follow-up Process](./monthly-call-followup-process.md) within 48 hours of the call ending.
-7. Follow the [Recording Workflow](./recording/README.md) to upload, caption, and archive the recording.
+7. Follow the [Recording Workflow](./recording/README.md) to upload, caption, and archive the recording, then publish the notes and media in the [Community Call Archive](./notes/README.md).
 
 ## Feedback
 
