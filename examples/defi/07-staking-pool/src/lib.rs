@@ -23,7 +23,6 @@ pub enum DataKey {
 }
 
 impl StakingPoolContract {
-    /*
     fn require_owner(&self, env: &Env) {
         let owner: Address = env
             .storage()
@@ -32,7 +31,6 @@ impl StakingPoolContract {
             .expect("not initialized");
         owner.require_auth();
     }
-    */
 
     fn staking_token(&self, env: &Env) -> Address {
         env.storage()
@@ -160,6 +158,7 @@ impl StakingPoolContract {
         if env.storage().instance().has(&DataKey::Owner) {
             panic!("already initialized");
         }
+        owner.require_auth();
         assert!(reward_rate >= 0, "reward rate must be non-negative");
         env.storage().instance().set(&DataKey::Owner, &owner);
         env.storage()
@@ -180,14 +179,29 @@ impl StakingPoolContract {
         env.storage().instance().set(&DataKey::TotalSupply, &0i128);
     }
 
+    pub fn set_reward_rate(env: Env, rate: i128) {
+        let this = StakingPoolContract;
+        this.require_owner(&env);
+        assert!(rate >= 0, "reward rate must be non-negative");
+
+        let reward_per_token = this.reward_per_token_internal(&env);
+        env.storage()
+            .instance()
+            .set(&DataKey::RewardPerTokenStored, &reward_per_token);
+        env.storage()
+            .instance()
+            .set(&DataKey::LastUpdateTime, &env.ledger().timestamp());
+        env.storage().instance().set(&DataKey::RewardRate, &rate);
+    }
+
     pub fn stake(env: Env, staker: Address, amount: i128) {
+        staker.require_auth();
         assert!(amount > 0, "stake amount must be positive");
         let this = StakingPoolContract;
         this.update_reward(&env, &staker);
 
         let contract = env.current_contract_address();
         token::Client::new(&env, &this.staking_token(&env)).transfer(&staker, &contract, &amount);
-
         let new_balance = this.balance_of_internal(&env, &staker) + amount;
         env.storage()
             .instance()
@@ -198,6 +212,7 @@ impl StakingPoolContract {
     }
 
     pub fn unstake(env: Env, staker: Address, amount: i128) {
+        staker.require_auth();
         assert!(amount > 0, "unstake amount must be positive");
         let this = StakingPoolContract;
         let balance = this.balance_of_internal(&env, &staker);
@@ -217,6 +232,7 @@ impl StakingPoolContract {
     }
 
     pub fn claim_rewards(env: Env, staker: Address) {
+        staker.require_auth();
         let this = StakingPoolContract;
         this.update_reward(&env, &staker);
         let reward = this.rewards(&env, &staker);
@@ -245,3 +261,6 @@ impl StakingPoolContract {
         this.reward_per_token_internal(&env)
     }
 }
+
+#[cfg(test)]
+mod test;
