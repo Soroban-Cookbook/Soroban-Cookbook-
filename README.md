@@ -176,6 +176,9 @@ unambiguous words (like words after a `\` escape).
 ### 📊 Community Health & Metrics
 The weekly GitHub metrics track repository stars and forks, contributor activity, and issue and pull request activity. Definitions, snapshots, and collection details are linked below:
 
+[![Coverage workflow](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/actions/workflows/coverage.yml/badge.svg)](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/actions/workflows/coverage.yml)
+[![codecov](https://codecov.io/gh/Soroban-Cookbook/Soroban-Cookbook-/branch/main/graph/badge.svg)](./docs/coverage-dashboard.md)
+
 | Resource | Description |
 |---|---|
 | [Monthly Community Call Calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) | Recurring first-Tuesday call at 16:00 UTC, with calendar reminders |
@@ -188,6 +191,8 @@ The weekly GitHub metrics track repository stars and forks, contributor activity
 | [Additional Wallet Support](./docs/additional-wallets.md) | Hana, LOBSTR, and Ledger adapter examples with tests, Stellar Wallets Kit, and a wallet comparison guide |
 | [Deployment Best Practices](./docs/deployment-best-practices.md) | Pre-deployment checklist, network selection, monitoring setup, and upgrade strategies |
 | [Featured Projects](./docs/featured-projects.md) | First 5 projects featured, each with a case study, runnable demo, developer interview, and promotion plan |
+| [First Workshop](./docs/workshop-plan.md) | Plan for the first Soroban workshop: agenda, registration, delivery, and follow-up materials |
+| [Coverage Dashboard](./docs/coverage-dashboard.md) | Test coverage per example with weekly history, regenerated every Monday |
 | [Project Templates](./templates/) | Full-stack starter templates for Fungible Token, NFT Marketplace, and DAO dApps |
 | [Bug Bounty Program](./docs/security-audit/bug-bounty.md) | Active responsible-disclosure program, scope, rewards, and private reporting channel |
 | [Bug Bounty Launch Kit](./docs/security-audit/bug-bounty-launch.md) | Announcement draft, outreach plan, and launch record |

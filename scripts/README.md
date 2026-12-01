@@ -120,6 +120,19 @@ MIN_MUTATION_SCORE=0.7 ./scripts/mutation-test.sh
 
 Requires `cargo-mutants` (`cargo install cargo-mutants`) and `python3`. CI runs this weekly and on PRs touching the security-critical examples; see `.github/workflows/mutation-testing.yml` and the "Mutation Testing" section in `CONTRIBUTING.md`.
 
+### 📊 coverage-dashboard.py
+
+Turn a `cargo tarpaulin` Cobertura report into the [Coverage Dashboard](../docs/coverage-dashboard.md). Run by [`coverage.yml`](../.github/workflows/coverage.yml) every Monday; Python 3 standard library only.
+
+**Usage:**
+
+```bash
+cargo tarpaulin --run-types Tests --run-types Examples --fail-under 0
+python3 scripts/coverage-dashboard.py coverage/cobertura.xml
+```
+
+It rewrites `docs/coverage-dashboard.md` and `docs/coverage-data/` (per-example numbers and run history), and refuses to overwrite them if the report has no measured lines.
+
 ### 🚀 deploy.sh
 
 Deploy smart contracts to testnet or mainnet.

@@ -13,6 +13,7 @@ operations for the Soroban Cookbook.
 | Docs Quality | `docs-quality.yml` | `push`/`pull_request` on docs paths, weekly | Internal links (blocking), external links (warning only), mdBook build |
 | Dependabot Auto-merge | `dependabot-auto-merge.yml` | Dependabot PRs | Auto-merge patch updates |
 | Fuzz | `fuzz.yml` | Schedule | Fuzz testing of contract inputs |
+| Coverage Dashboard | `coverage.yml` | Schedule (weekly, Mon 11:00 UTC), manual | `cargo tarpaulin` coverage, regenerates `docs/coverage-dashboard.md` |
 | **Community Metrics** | `community-metrics.yml` | Schedule (weekly, Mon 09:00 UTC) | Collect engagement/health data |
 | **Documentation Metrics** | `documentation-metrics.yml` | Schedule (weekly, Mon 09:00 UTC) | Collect page views, search queries, user paths |
 
