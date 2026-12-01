@@ -6,6 +6,10 @@ The Soroban Cookbook Bug Bounty Program rewards responsible disclosure of securi
 
 This is an **educational repository** containing smart contract examples. While no real funds are at risk on-chain, insecure example code can teach harmful patterns to developers building production contracts. The bug bounty program exists to keep those examples correct and safe.
 
+Launch copy and the external outreach checklist are maintained in the
+[Bug Bounty Program Launch Kit](./bug-bounty-launch.md). The checklist records
+publication and participant milestones only after they are verified.
+
 ## Scope
 
 ### In Scope
@@ -58,8 +62,14 @@ This is an **educational repository** containing smart contract examples. While 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
 Use one of these private channels:
-1. **GitHub Security Advisory** (preferred): [Open a private advisory](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/security/advisories/new)
-2. **Email**: `security@soroban-cookbook.dev`
+
+1. **GitHub Security Advisory** (preferred): [Open a private advisory](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/security/advisories/new), or use the **Security** tab → **Report a vulnerability**.
+   If that button is missing, private vulnerability reporting is not currently enabled for the repository — use channel 2.
+2. **Private channel request** (fallback): open a public issue titled `[SECURITY] Private channel request` containing **only** a request for a private channel and your GitHub handle.
+   A maintainer will reply and move the conversation to a private advisory or temporary private fork within the acknowledgment SLA below.
+   Keep every detail (description, affected files, PoC) out of the public issue.
+
+There is currently no working security e-mail address: `security@soroban-cookbook.dev` does not resolve (`soroban-cookbook.dev` has no DNS records), so do not send reports there. The GitHub channels above are the only supported routes; the policy's private-reporting instructions in [`SECURITY.md`](../../SECURITY.md) are canonical.
 
 ### Report Requirements
 

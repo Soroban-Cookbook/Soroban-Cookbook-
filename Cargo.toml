@@ -19,7 +19,7 @@ resolver = "2"
 # `templates/nft-marketplace-dapp` is a single package (not a workspace) whose
 # contract library lives at `contracts/marketplace/src/lib.rs`. It is listed
 # under `members` below so `cargo build --workspace` and `cargo test --workspace`
-# build it with the workspace `soroban-sdk` (28.0.0-rc.1), keeping it from
+# build it with the workspace `soroban-sdk` (29.0.0), keeping it from
 # rotting unnoticed.
 exclude = [
     "templates/dao-governance-dapp",
@@ -46,6 +46,7 @@ members = [
     "examples/intermediate/03-priority-queue",
     "examples/intermediate/03-pause-unpause",
     "examples/intermediate/multi-sig-patterns",
+    "examples/intermediate/multi-contract-testing",
     "examples/intermediate/event-subscriptions",
     "examples/advanced/01-multi-party-auth",
     "examples/advanced/02-beacon-proxy",
@@ -87,6 +88,7 @@ members = [
     "examples/advanced/36-price-oracle",
     "examples/advanced/07-upgrade-patterns",
     "examples/advanced/43-payment-channels",
+    "examples/advanced/44-off-chain-signatures",
     "examples/advanced/41-gas-reporter",
     "examples/advanced/09-fuzz-testing",
     "examples/advanced/09-storage-optimization",
@@ -112,6 +114,7 @@ members = [
     "examples/intermediate/event-history",
     "examples/intermediate/ajo-factory",
     "examples/intermediate/ajo",
+    "examples/nfts/04-nft-marketplace",
     "examples/tokens/01-sep41-token",
     "examples/tokens/01-vesting-management",
     "examples/tokens/02-minting-strategies",
@@ -179,6 +182,7 @@ members = [
     "examples/defi/05-flash-loans",
     "examples/defi/06-flash-loan-use-cases",
     "examples/tokens/10-automatic-snapshot-triggers",
+    "examples/tokens/11-authorized-token",
 ]
 
 [workspace.package]
@@ -190,7 +194,7 @@ rust-version = "1.96"
 deprecated = "allow"
 
 [workspace.dependencies]
-soroban-sdk = "29.0.0"
+soroban-sdk = "30.0.0"
 base64ct = "=1.8.3"
 ajo-factory = { path = "examples/intermediate/ajo-factory" }
 multi-sig-patterns = { path = "examples/intermediate/multi-sig-patterns" }
