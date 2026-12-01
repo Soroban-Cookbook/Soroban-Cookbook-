@@ -13,6 +13,11 @@ name = "integration_tests"
 path = "integration_tests.rs"
 harness = true
 
+[[test]]
+name = "snapshot_tests"
+path = "tests/snapshot_tests.rs"
+harness = true
+
 [lib]
 path = "lib.rs"
 
@@ -125,3 +130,6 @@ token_metadata = { path = "../../examples/tokens/07-token-metadata", package = "
 multi_token_balance_manager = { path = "../../examples/tokens/08-multi-token-balance-manager", package = "multi-token-balance-manager" }
 custom_token = { path = "../../examples/tokens/10-custom-token", package = "custom-token" }
 token_lock = { path = "../../examples/tokens/token-lock", package = "token-lock" }
+
+[dev-dependencies]
+insta = "1.41.0"
