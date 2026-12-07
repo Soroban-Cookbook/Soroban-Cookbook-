@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v2
+        uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
         with:
           # Match rust-toolchain.toml; the repo's other jobs use `stable`,
           # which drifts ahead of the pinned SDK versions used by templates.
