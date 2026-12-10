@@ -68,6 +68,11 @@ jobs:
       - name: Run security audit
         run: cargo audit --deny warnings --deny unsound
 
+      - name: Check for stale or untracked audit.toml ignores
+        run: |
+          cargo audit --no-fetch --json --config /dev/null > audit-raw-report.json || true
+          python3 scripts/check_audit_ignores.py audit-raw-report.json .cargo/audit.toml
+
       # Upload the full audit report as an artifact so it can be reviewed
       # even after the job has failed.
       - name: Generate audit report (JSON)
