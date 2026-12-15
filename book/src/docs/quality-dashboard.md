@@ -21,6 +21,7 @@ The pass rate below is the success share among the latest 20 completed `test.yml
 | Week | Tests passed | Security audit | Benchmarks |
 |---|---:|---|---|
 <!-- QUALITY-SNAPSHOT-START -->
+| 2026-12-15 | 0.0% (0/1) | failure | failure |
 | 2026-12-07 | 0.0% (0/1) | failure | failure |
 | 2026-11-30 | 0.0% (0/1) | failure | failure |
 | 2026-11-23 | 0.0% (0/1) | failure | failure |
