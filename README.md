@@ -194,8 +194,6 @@ The weekly GitHub metrics track repository stars and forks, contributor activity
 | [First Workshop](./docs/workshop-plan.md) | Plan for the first Soroban workshop: agenda, registration, delivery, and follow-up materials |
 | [Coverage Dashboard](./docs/coverage-dashboard.md) | Test coverage per example with weekly history, regenerated every Monday |
 | [Project Templates](./templates/) | Full-stack starter templates for Fungible Token, NFT Marketplace, and DAO dApps |
-| [Bug Bounty Program](./docs/security-audit/bug-bounty.md) | Active responsible-disclosure program, scope, rewards, and private reporting channel |
-| [Bug Bounty Launch Kit](./docs/security-audit/bug-bounty-launch.md) | Announcement draft, outreach plan, and launch record |
 | [Community Dashboard](./docs/community-dashboard.md) | Weekly snapshots of stars, forks, contributors, issues, PRs, and response times |
 | [Documentation Metrics](./docs/documentation-metrics.md) | Page views, search queries, popular content, and user path analysis |
 | [Metric Definitions](./docs/community-metrics.md) | What we measure, how we collect it, and alert thresholds |

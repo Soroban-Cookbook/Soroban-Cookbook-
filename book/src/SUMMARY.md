@@ -175,7 +175,6 @@
 - [Quality Dashboard](./docs/quality-dashboard.md)
 - [How to Contribute](./CONTRIBUTING.md)
 - [Code of Conduct](./CODE_OF_CONDUCT.md)
-- [Grants Application Process](./docs/grants-process.md)
 - [Governance](./governance/README.md)
   - [Agenda Template](./governance/monthly-call-agenda-template.md)
   - [Format Guidelines](./governance/monthly-call-format-guidelines.md)

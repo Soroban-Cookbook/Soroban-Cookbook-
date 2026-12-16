@@ -63,22 +63,6 @@ Community and ecosystem initiatives — in-repo deliverables are tracked per iss
 
 ## Security & Safety
 
-### Issue #928: Launch Bug Bounty Program
-
-- **Priority:** High
-- **Status:** In Progress
-- **Current state:** The published [bug bounty policy](./docs/security-audit/bug-bounty.md) states that reports are accepted on a rolling basis. A [launch kit](./docs/security-audit/bug-bounty-launch.md) now contains announcement copy, an outreach plan, and a launch record. No external announcement, campaign activity, community notification, or initial participant is verified in-repo.
-- **Implementation hints:** Publish the announcement in GitHub Discussions, notify the Stellar Developer Discord, and record public links and participant confirmation in the launch kit. A participant must opt in before being publicly acknowledged.
-- **Verification:** Manually checked the existing program policy, reporting channel, rewards, README and `CONTRIBUTING.md` links. External publication and participant activity remain unverified; no project build or tests were run.
-- **Scope:** M
-- **Description:** Public launch of bug bounty
-- **Acceptance Criteria:**
-  - ✅ Program live — the program policy says reports are accepted on a rolling basis.
-  - ⬜ Announcement published — prepared in the launch kit; public post URL still pending.
-  - ⬜ Marketing campaign — outreach plan prepared; campaign posts still pending.
-  - ⬜ Community notified — GitHub Discussions and Discord posts still pending.
-  - ⬜ Initial participants — no eligible participant has been confirmed in-repo.
-
 ## Metrics & Analytics
 
 ### Issue #923: Track GitHub Metrics
@@ -413,12 +397,10 @@ Community and ecosystem initiatives — in-repo deliverables are tracked per iss
 Community categories:
 
 - Community Calls: 5 issues
-- Bug Bounty: 5 issues
 - Recognition: 5 issues
 - Stellar Partnership: 5 issues
 - Wallet Integration: 5 issues
 - Project Showcase: 5 issues
-- Grants Program: 4 issues
 - Community Channels: 5 issues
 - Events & Workshops: 4 issues
 - Metrics: 5 issues

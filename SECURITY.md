@@ -23,36 +23,16 @@ Out of scope (but still welcome as issues/discussion):
 
 ## Reporting a Vulnerability
 
-**Please do not open a public issue or discussion for security findings, and
-never include vulnerability details in a public channel.**
-
-### Preferred channel: GitHub private vulnerability reporting
-
+**Please do not open a public issue or discussion for security findings.**
 Open a private report from the repository's **Security** tab → **Report a
-vulnerability**, which creates a private GitHub Security Advisory:
+vulnerability**:
 
 `https://github.com/Soroban-Cookbook/Soroban-Cookbook-/security/advisories/new`
 
-If the "Report a vulnerability" button is missing on that page, private
-vulnerability reporting is not currently enabled for the repository. Use the
-fallback channel below instead.
+This is the only reporting channel. There is no security e-mail address.
 
-> **Maintainers:** enabling *Settings → Code security → Private vulnerability
-> reporting* restores the preferred channel. Until then, the fallback below is
-> the only working private route.
-
-### Fallback channel: request a private channel without disclosing details
-
-There is currently **no working security e-mail address**:
-`security@soroban-cookbook.dev` does not resolve (`soroban-cookbook.dev` has no
-DNS records), so reports sent to it are lost. Do not use it.
-
-1. Open a public issue titled `[SECURITY] Private channel request` containing
-   **only** a request for a private reporting channel and your GitHub handle.
-   Include no vulnerability details, affected file paths, or proof of concept.
-2. A maintainer will reply on that issue and move the conversation to a private
-   channel (a GitHub Security Advisory or a temporary private fork) within the
-   acknowledgement window below. Send the full report there.
+**This project is a volunteer-maintained educational resource. It has no bug
+bounty and does not pay for reports.**
 
 Include as much of the following as possible:
 
@@ -63,11 +43,6 @@ Include as much of the following as possible:
 
 ## Disclosure Policy
 
-- **Triage:** a maintainer will acknowledge your report within **3 business
-  days** and confirm the vulnerability's validity and severity.
-- **Fix window:** a fix (or a clear mitigation with a timeline) will be issued
-  within **30 days** for high severity, and **90 days** for medium/low
-  severity findings.
 - **Embargo:** reporters are asked to refrain from public disclosure until the
   fix is released or the embargo is lifted by the maintainers (default 90 days
   from acknowledgement, unless otherwise agreed).
@@ -79,16 +54,8 @@ Include as much of the following as possible:
 
 ## Response Timeline
 
-| Step | Target |
-|------|--------|
-| Acknowledge receipt | 3 business days |
-| Triage + severity assessment | 7 business days |
-| High-severity fix released | 30 days |
-| Medium/Low-severity fix released | 90 days |
-| Public advisory / disclosure | After fix release or embargo lift |
-
-If a fix will take longer, we will communicate a revised timeline to the
-reporter within the original window.
+Maintainers handle reports on a best-effort basis. We aim to acknowledge a
+report within two weeks; fix times depend on severity and availability.
 
 ## Patch Process
 

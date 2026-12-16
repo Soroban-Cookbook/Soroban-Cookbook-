@@ -1,6 +1,6 @@
 # Bug Report Triage Process
 
-This document outlines the operational process, response Service Level Agreements (SLAs), severity assessment matrix, bounty reward guidelines, and communication templates for triaging bug reports in the Soroban Cookbook repository.
+This document outlines the operational process, response Service Level Agreements (SLAs), severity assessment matrix, and communication templates for triaging bug reports in the Soroban Cookbook repository.
 
 ---
 
@@ -10,20 +10,14 @@ To ensure all community contributions and vulnerability reports are processed ef
 
 *   **Lead Triager:** First responder to incoming GitHub issues and security advisories. Responsible for initial screening, reproducing bugs, and assigning severity.
 *   **Security Reviewers:** Core developers who evaluate high/critical security reports, review code patches, and audit proposed fixes.
-*   **Community Manager:** Coordinates public communication, updates the changelog, and manages reward payouts with sponsors.
+*   **Community Manager:** Coordinates public communication, and updates the changelog.
 
 ---
 
-## ⏱️ Response SLAs
+## ⏱️ Response Targets
 
-We commit to the following response and resolution targets based on issue severity:
-
-| Severity | First Response SLA | Resolution / Patch SLA | Public Disclosure |
-| :--- | :--- | :--- | :--- |
-| **Critical** | < 12 Hours | < 36 Hours | Immediate after patch is deployed |
-| **High** | < 24 Hours | < 72 Hours | Scheduled release disclosure |
-| **Medium** | < 48 Hours | < 5 Days | Listed in standard release notes |
-| **Low** | < 72 Hours | Next Release | Standard issue tracker closure |
+Reports are handled on a best-effort basis, most severe first. See
+[SECURITY.md](./SECURITY.md) for the reporting channel.
 
 ---
 
@@ -61,19 +55,6 @@ We align bug impact using the following four-tier classification:
 
 ---
 
-## 💰 Reward & Bounty Determination
-
-To incentivize responsible disclosure, the Cookbook program offers rewards based on severity:
-
-*   **Critical:** $2,500 – $10,000 USD (paid in XLM/USDC) + Hall of Fame listing.
-*   **High:** $1,000 – $2,500 USD (paid in XLM/USDC).
-*   **Medium:** $250 – $1,000 USD.
-*   **Low:** $50 – $250 USD or exclusive Soroban Cookbook Swag.
-
-*Note: Rewards are only paid for unique, reproducible issues affecting codebase correctness or security. Code style recommendations or duplicates do not qualify.*
-
----
-
 ## 💬 Communication Templates
 
 ### 1. Initial Receipt & Triage
@@ -85,7 +66,6 @@ Thank you for reporting this issue!
 Our triage team has received your report. We are currently reviewing the details and attempting to reproduce the behavior locally. 
 
 - **Assigned Severity:** [Pending / Low / Medium / High / Critical]
-- **Target Response SLA:** We will provide a status update within [12/24/48] hours.
 
 We appreciate your contribution to keeping the Soroban Cookbook secure and reliable.
 ```
@@ -110,7 +90,6 @@ We have successfully reproduced the bug and confirmed the issue.
 
 - **Final Severity:** [Low/Medium/High/Critical]
 - **Resolution Plan:** We are preparing a patch under PR #[PR_NUMBER].
-- **Reward Status:** This report is eligible for a **[Level]** bounty. We will contact you shortly to coordinate payment.
 
 Thank you again for your valuable report!
 ```

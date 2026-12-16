@@ -151,7 +151,6 @@ ecosystem. Supporting activities:
 | Office hours | Unblock contributors live | [Stellar Discord `#soroban`](https://discord.gg/stellardev) |
 | Contributor recognition | Credit contribution work | [Recognition System](./recognition-system.md) |
 | Health metrics | Track growth and friction | [Community Dashboard](./community-dashboard.md) |
-| Grant guidance | Help projects fund their roadmap | [Grants Process](../book/src/docs/grants-process.md) |
 
 The measurable outcomes we track for ecosystem work are in
 [Community Metrics](./community-metrics.md): contributor count, documentation
