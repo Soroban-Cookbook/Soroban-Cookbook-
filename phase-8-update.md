@@ -5,7 +5,7 @@
 ### All Phase 8 Goals Achieved
 
 - [x] **Monthly Call Governance** — Complete templates, agenda, format, moderation, Q&A, and follow-up guides in `GOVERNANCE/`
-- [x] **Bug Bounty & Security Audit** — Vulnerability tiers and reporting policies in `SECURITY_AUDIT.md` and `AUDIT_CHECKLIST.md`
+- [x] **Security Audit** — Reporting policies in `SECURITY_AUDIT.md` and `AUDIT_CHECKLIST.md`
 - [x] **Showcase (10+ Projects Built)** — 11 real production Stellar/Soroban projects documented in `SHOWCASE.md`
 - [x] **Community Health Metrics** — Automated weekly tracking in `.github/workflows/community-metrics.yml` and live dashboard in `docs/community-dashboard.md`
 - [x] **Recognition System** — Contributor tier badges in `docs/recognition-system.md`

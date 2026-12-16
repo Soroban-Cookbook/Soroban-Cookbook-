@@ -48,4 +48,3 @@ settings:
   default_language: "en"
   response_limit: 1000
   anonymous_allowed: true
-  notification_email: "feedback@soroban-cookbook.dev"

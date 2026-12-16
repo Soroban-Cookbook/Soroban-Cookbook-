@@ -24,7 +24,6 @@ SUMMARY:Soroban Cookbook Monthly Community Call
 DESCRIPTION:Monthly community call for project updates, feature spotlights, community showcase, and Q&A.\n\nJoin link: https://meet.jit.si/SorobanCookbookCommunityCall\nPassword: posted in the monthly RSVP Discussion thread.\n\nAgenda template: https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/GOVERNANCE/monthly-call-agenda-template.md\nRegister: https://github.com/Soroban-Cookbook/Soroban-Cookbook-/discussions (look for "Community Call RSVP — YYYY-MM")\n\nAll calls are governed by the project Code of Conduct.
 LOCATION:https://meet.jit.si/SorobanCookbookCommunityCall
 STATUS:CONFIRMED
-ORGANIZER;CN=Soroban Cookbook Maintainers:mailto:noreply@soroban-cookbook.dev
 URL:https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/GOVERNANCE
 BEGIN:VALARM
 TRIGGER:-PT1H
