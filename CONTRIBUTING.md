@@ -211,7 +211,6 @@ The Soroban Cookbook has a structured process for community members to propose a
 - [Monthly Community Call Governance](#monthly-community-call-governance)
 - [First Workshop](#first-workshop)
 - [Ecosystem Partnerships](#ecosystem-partnerships)
-- [Grants Application Process](#grants-application-process)
 - [Project Templates](#project-templates)
 - [Workshop Materials](#workshop-materials)
 - [Ways to Contribute](#-ways-to-contribute)

@@ -401,7 +401,6 @@ Community categories:
 - Stellar Partnership: 5 issues
 - Wallet Integration: 5 issues
 - Project Showcase: 5 issues
-- Grants Program: 4 issues
 - Community Channels: 5 issues
 - Events & Workshops: 4 issues
 - Metrics: 5 issues

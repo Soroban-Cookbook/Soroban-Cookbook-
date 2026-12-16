@@ -10,7 +10,6 @@
 - [x] **Community Health Metrics** — Automated weekly tracking in `.github/workflows/community-metrics.yml` and live dashboard in `docs/community-dashboard.md`
 - [x] **Recognition System** — Contributor tier badges in `docs/recognition-system.md`
 - [x] **Feedback & Survey System** — Forms, surveys, review checklists, and action templates in `docs/feedback-system/`
-- [x] **Grants Application Process** — End-to-end grant framework, rubric, SLAs, and milestone tracking in `docs/grants/`
 - [x] **Project Templates** — 3 production-grade starter kits (Token, NFT, DAO) in `templates/`
 
 ### Phase Deliverables
@@ -20,7 +19,6 @@
 3. Showcase Documentation (`SHOWCASE.md`)
 4. Community Dashboard & Metrics Workflow (`docs/community-dashboard.md`, `.github/workflows/community-metrics.yml`)
 5. Feedback & Survey Infrastructure (`docs/feedback-system/`)
-6. Grants Process Documentation (`docs/grants/`)
 7. Full-Stack Project Templates (`templates/`)
 8. Updated `CONTRIBUTING.md`, `README.md`, `ROADMAP.md`, and `PHASE_AUDIT_LOG.md`
 

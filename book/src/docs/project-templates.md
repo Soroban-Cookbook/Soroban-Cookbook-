@@ -100,4 +100,3 @@ All templates implement the following architectural guarantees:
 - [Token Security Checklist](./token-security-checklist.md)
 - [Testing Best Practices](./testing-best-practices.md)
 - [Security Best Practices](./security-best-practices.md)
-- [Grants Application Process](./grants-process.md)

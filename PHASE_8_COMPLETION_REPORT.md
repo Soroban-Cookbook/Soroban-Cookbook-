@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-Phase 8 marks the successful expansion of the **Soroban Cookbook** into a thriving, community-governed, and ecosystem-scale smart contract developer hub. Over the course of this phase, the project delivered foundational community governance infrastructure, a transparent metrics tracking pipeline, a security audit workflow, a showcase of 10+ production-grade Stellar/Soroban projects, a comprehensive feedback system, a community grants program, and reusable full-stack project templates.
+Phase 8 marks the successful expansion of the **Soroban Cookbook** into a thriving, community-governed, and ecosystem-scale smart contract developer hub. Over the course of this phase, the project delivered foundational community governance infrastructure, a transparent metrics tracking pipeline, a security audit workflow, a showcase of 10+ production-grade Stellar/Soroban projects, a comprehensive feedback system, and reusable full-stack project templates.
 
 All Phase 8 acceptance criteria and milestone targets have been achieved with zero outstanding blockers.
 
@@ -23,7 +23,7 @@ All Phase 8 acceptance criteria and milestone targets have been achieved with ze
 │ 🎙️ Monthly Call Governance   │ 🛡️ Security Documentation                  │
 │ 📊 Community Health Metrics   │ 🌟 10+ Production Project Showcase          │
 │ 🎖️ Contributor Recognition    │ 📝 Structured Community Feedback System     │
-│ 🎁 Grants Application Process │ 📦 Full-Stack Production Project Templates  │
+│                              │ 📦 Full-Stack Production Project Templates  │
 └───────────────────────────────┴─────────────────────────────────────────────┘
 ```
 
@@ -54,11 +54,7 @@ All Phase 8 acceptance criteria and milestone targets have been achieved with ze
 - **Location:** `docs/feedback-system/`
 - Feedback forms, quarterly contributor surveys, review checklists, and automated response templates.
 
-### 1.7 Grants Application Process (#979) ✅
-- **Location:** `docs/grants/`, `book/src/docs/grants-process.md`
-- End-to-end framework covering grant tiers (Micro, Standard, Strategic), application template, review rubric, 14-day decision SLA, and milestone verification workflows.
-
-### 1.8 Full-Stack Project Templates (#967) ✅
+### 1.7 Full-Stack Project Templates (#967) ✅
 - **Location:** `templates/`, `docs/project-templates.md`, `book/src/docs/project-templates.md`
 - Production-ready scaffolding for Fungible Token dApp, NFT Marketplace dApp, and DAO Governance dApp with smart contracts, comprehensive tests, and responsive web clients.
 
@@ -77,7 +73,7 @@ To celebrate this milestone, the community is hosting the **Phase 8 Community Ce
 ### Event Agenda
 1. **Welcome & Keynote (17:00–17:20 UTC):** *The Journey from Hello World to 50+ Production Recipes* — Core Maintainers.
 2. **Live Project Showcase (17:20–18:00 UTC):** Featured presentations from teams building on Soroban (Showcase spotlight).
-3. **Live Demos of New Templates & Grants (18:00–18:25 UTC):** Walkthrough of the new project templates and how to apply for community grants.
+3. **Live Demos of New Templates (18:00–18:25 UTC):** Walkthrough of the new project templates.
 4. **Contributor Spotlight & Awards (18:25–18:45 UTC):** Recognition ceremony for top contributors, reviewers, and documentation champions.
 5. **Open AMA & Networking (18:45–19:00 UTC):** Open floor Q&A with core team and maintainers.
 
@@ -98,7 +94,6 @@ What began as a collection of basic recipes is now a comprehensive smart contrac
 ✨ 50+ battle-tested Soroban recipes
 ✨ 10+ Production Showcase projects
 ✨ Full-Stack Project Templates (Tokens, NFTs, DAOs)
-✨ Community Grants Program
 ✨ Live Health Metrics & Automated CI/CD
 
 A massive THANK YOU to our incredible community of builders, reviewers, and the @StellarOrg team! 💙
@@ -114,7 +109,6 @@ Read the full Phase 8 Completion Report: https://github.com/Soroban-Cookbook/Sor
 Thanks to our amazing contributors, maintainers, and community members, Phase 8 of the Soroban Cookbook has reached 100% completion!
 
 **What's New in Phase 8:**
-- 🎁 **Community Grants Program:** Apply for funding to build recipes, tooling, and guides (`docs/grants/`).
 - 📦 **Project Templates:** Production-ready full-stack starter kits for Token, NFT, and DAO dApps (`templates/`).
 - 🛡️ **Security Checklists:** Expanded checklists for DeFi, Governance, and Tokens.
 - 📊 **Community Dashboard:** Live rolling health metrics and automated reporting.
@@ -132,7 +126,6 @@ Thank you to everyone who submitted PRs, reported issues, and supported fellow b
 We are excited to share that **Phase 8 (Community & Ecosystem)** of the Soroban Cookbook has been successfully completed!
 
 ### Highlights of Phase 8 Deliverables:
-- **Grants Program:** Standardized process for funding new ecosystem recipes and tools ([docs/grants/](docs/grants/)).
 - **Project Templates:** Ready-to-fork starter kits with contracts, tests, and web frontends ([templates/](templates/)).
 - **Token Security Checklist:** Complete verification checklist for token contracts ([book/src/docs/token-security-checklist.md](book/src/docs/token-security-checklist.md)).
 - **Production Showcase:** 11 featured production projects built with the cookbook ([SHOWCASE.md](SHOWCASE.md)).
