@@ -23,30 +23,6 @@ Source
 Phase issue #227 from phase 5 issues.md (line 562)
 Priority: High | Scope: L
 
-#639 [Cookbook] Create Bug Bounty Documentation
-Repo Avatar
-Soroban-Cookbook/Soroban-Cookbook-
-Summary
-Documentation for bug bounty program
-
-Current State
-No in-repo deliverables; operational/community work tracked for planning.
-
-Implementation Hints
-Document outcomes in README or CONTRIBUTING.md when completed; link external resources.
-
-Acceptance Criteria
- How to participate
- Submission guidelines
- Reward structure
- Hall of fame
- FAQ
-Verification
-Manual verification against acceptance criteria; update phase file when done.
-Source
-Phase issue #388 from phase 8 issues.md (line 182)
-Priority: Medium | Scope: M
-
 #640 [Cookbook] Add Proposal Validation
 Repo Avatar
 Soroban-Cookbook/Soroban-Cookbook-

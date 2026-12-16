@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-Phase 8 marks the successful expansion of the **Soroban Cookbook** into a thriving, community-governed, and ecosystem-scale smart contract developer hub. Over the course of this phase, the project delivered foundational community governance infrastructure, a transparent metrics tracking pipeline, an active bug bounty and security audit workflow, a showcase of 10+ production-grade Stellar/Soroban projects, a comprehensive feedback system, a community grants program, and reusable full-stack project templates.
+Phase 8 marks the successful expansion of the **Soroban Cookbook** into a thriving, community-governed, and ecosystem-scale smart contract developer hub. Over the course of this phase, the project delivered foundational community governance infrastructure, a transparent metrics tracking pipeline, a security audit workflow, a showcase of 10+ production-grade Stellar/Soroban projects, a comprehensive feedback system, a community grants program, and reusable full-stack project templates.
 
 All Phase 8 acceptance criteria and milestone targets have been achieved with zero outstanding blockers.
 
@@ -20,7 +20,7 @@ All Phase 8 acceptance criteria and milestone targets have been achieved with ze
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                       Phase 8 Ecosystem Deliverables                        │
 ├───────────────────────────────┬─────────────────────────────────────────────┤
-│ 🎙️ Monthly Call Governance   │ 🛡️ Bug Bounty & Security Documentation     │
+│ 🎙️ Monthly Call Governance   │ 🛡️ Security Documentation                  │
 │ 📊 Community Health Metrics   │ 🌟 10+ Production Project Showcase          │
 │ 🎖️ Contributor Recognition    │ 📝 Structured Community Feedback System     │
 │ 🎁 Grants Application Process │ 📦 Full-Stack Production Project Templates  │
@@ -32,9 +32,9 @@ All Phase 8 acceptance criteria and milestone targets have been achieved with ze
 - Standardized monthly call agendas (`monthly-call-agenda-template.md`), format guidelines (`monthly-call-format-guidelines.md`), moderation handbook (`monthly-call-moderation-guide.md`), live Q&A process (`monthly-call-qa-process.md`), and follow-up workflow (`monthly-call-followup-process.md`).
 - Established the recurring monthly developer call on the first Tuesday of each month at 16:00 UTC; the [subscribable calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) includes seven-day and one-day reminders.
 
-### 1.2 Bug Bounty & Security Audit Program (#386, #388) ✅
+### 1.2 Security Audit Program (#386, #388) ✅
 - **Location:** `SECURITY_AUDIT.md`, `AUDIT_CHECKLIST.md`
-- Documented bug bounty tiers, reward schedules (up to $10,000 for critical smart contract vulnerabilities), responsible disclosure protocol, and hall of fame acknowledgment.
+- Documented the responsible disclosure protocol.
 
 ### 1.3 10+ Projects Built Showcase (#441) ✅
 - **Location:** `SHOWCASE.md`

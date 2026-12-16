@@ -137,7 +137,7 @@ The Soroban Cookbook is a community-driven resource for building smart contracts
 | Milestone              | Description                    | Status      |
 | ---------------------- | ------------------------------ | ----------- |
 | Community Call Gov     | Monthly call templates & guides| ✅ Complete |
-| Bug Bounty & Security  | Vulnerability disclosure policy| ✅ Complete |
+| Security               | Vulnerability disclosure policy| ✅ Complete |
 | Production Showcase    | 10+ real projects documented   | ✅ Complete |
 | Community Metrics      | Automated tracking & dashboard | ✅ Complete |
 | Contributor Badges     | Recognition & tier system      | ✅ Complete |

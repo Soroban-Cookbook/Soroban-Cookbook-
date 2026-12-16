@@ -223,7 +223,7 @@ The Soroban Cookbook has a structured process for community members to propose a
 - [Testing Requirements](#-testing-requirements)
 - [Example Contribution Template](#-example-contribution-template)
 - [Validation Steps](#-validation-steps)
-- [Bug Bounty Program](#-bug-bounty-program)
+- [Security Reports](#️-security-reports)
 - [Recognition System](#-recognition-system)
 - [Community Metrics](#-community-metrics)
 
@@ -243,17 +243,11 @@ Once you have worked through the onboarding guide and run `cargo test --workspac
 
 ---
 
-## 🛡️ Bug Bounty Program
+## 🛡️ Security Reports
 
-The Soroban Cookbook bug bounty is open for eligible security findings in
-contract examples, shared utilities, tests, and security documentation. Review
-the [program scope and rewards](./docs/security-audit/bug-bounty.md) and submit
-reports privately through the linked GitHub Security Advisory channel. Never
-post vulnerability details in a public issue.
-
-The [launch kit](./docs/security-audit/bug-bounty-launch.md) contains the
-announcement draft and outreach checklist; external publication and participant
-milestones are recorded there only after verification.
+Report security problems privately, as described in [SECURITY.md](./SECURITY.md).
+Never post vulnerability details in a public issue. This project does not offer
+paid rewards.
 
 ---
 

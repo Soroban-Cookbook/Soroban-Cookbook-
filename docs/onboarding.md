@@ -157,7 +157,7 @@ Getting a useful answer quickly depends on how the question is framed.
 - For questions about a specific example or pattern → open a GitHub Discussion or comment on the relevant issue.
 - For general Soroban questions → the `#soroban` channel on Stellar Discord has both maintainers and a broad community.
 - For suspected bugs → open a GitHub Issue and use the bug report template.
-- For security issues → **do not open a public issue.** See the [Bug Bounty Program](../CONTRIBUTING.md#bug-bounty-program) for responsible disclosure details.
+- For security issues → **do not open a public issue.** Report them privately as described in [SECURITY.md](../SECURITY.md).
 
 ---
 

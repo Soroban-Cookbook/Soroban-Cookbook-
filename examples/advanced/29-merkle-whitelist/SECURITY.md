@@ -435,9 +435,8 @@ env.crypto().sha256(&buf).to_bytes()
 1. Address all critical and high-severity findings
 2. Implement recommended mitigations
 3. Re-test after fixes
-4. Consider bug bounty program
-5. Monitor deployment closely
-6. Maintain incident response plan
+4. Monitor deployment closely
+5. Maintain incident response plan
 
 ## Incident Response
 
@@ -468,7 +467,6 @@ client.pause(&admin);
 
 - **Security Team**: security@example.com
 - **24/7 Hotline**: +1-XXX-XXX-XXXX
-- **Bug Bounty**: https://bugbounty.example.com
 
 ## Conclusion
 
@@ -480,7 +478,6 @@ The Merkle Whitelist contract implements multiple layers of security controls ac
 - 🟡 Start with conservative governance parameters
 - 🟢 Implement monitoring and alerting
 - 🟢 Maintain emergency response procedures
-- 🟡 Consider bug bounty program after stabilization
 
 ## Revision History
 
