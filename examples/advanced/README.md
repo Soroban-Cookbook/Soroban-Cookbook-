@@ -141,6 +141,7 @@ A progression from basic oracle producers through aggregation to consumer patter
 - [`25-cross-contract-optimization`](./25-cross-contract-optimization/) — Cross-contract call optimization patterns
 - [`28-merkle-airdrop`](./28-merkle-airdrop/) — Merkle-tree-verified token distributions and airdrops
 - [`29-merkle-whitelist`](./29-merkle-whitelist/) — Cryptographic Merkle whitelist verification
+- [`45-soroswap-replay`](./45-soroswap-replay/) — Compare a Soroswap quote with the settled trade and the next quote on a saved Mainnet ledger
 
 ## Planned Examples
 
