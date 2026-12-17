@@ -58,7 +58,7 @@ fuzz_target!(|input: Input| {
             assert!(is_in_bounds);
             assert_eq!(valid, !input.invalidate_root);
         }
-        Ok(Err(MerkleError::IndexOutOfBounds)) | Err(Ok(MerkleError::IndexOutOfBounds)) => {
+        Err(Ok(MerkleError::IndexOutOfBounds)) => {
             assert!(!is_in_bounds)
         }
         Ok(Err(error)) => panic!("unexpected verification error: {error:?}"),
@@ -75,11 +75,11 @@ fuzz_target!(|input: Input| {
                 Err(Ok(MerkleError::AlreadyClaimed))
             );
         }
-        Ok(Err(MerkleError::InvalidProof)) | Err(Ok(MerkleError::InvalidProof)) => {
+        Err(Ok(MerkleError::InvalidProof)) => {
             assert!(is_in_bounds && input.invalidate_root);
             assert!(!client.is_claimed(&claimer, &index));
         }
-        Ok(Err(MerkleError::IndexOutOfBounds)) | Err(Ok(MerkleError::IndexOutOfBounds)) => {
+        Err(Ok(MerkleError::IndexOutOfBounds)) => {
             assert!(!is_in_bounds);
             assert!(!client.is_claimed(&claimer, &index));
         }

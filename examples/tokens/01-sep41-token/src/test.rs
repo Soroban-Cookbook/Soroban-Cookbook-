@@ -2,8 +2,11 @@
 #![allow(deprecated)]
 
 use super::*;
+use soroban_sdk::{
+    testutils::{Address as _, Events as _},
+    Address, Env, String, Symbol, TryFromVal,
+};
 use soroban_validation::test_events::EventList;
-use soroban_sdk::{testutils::{Address as _, Events as _}, Address, Env, Symbol, String, TryFromVal};
 
 struct Fixture {
     env: Env,
@@ -210,7 +213,10 @@ fn burn_rejects_insufficient_balance() {
 fn burn_rejects_zero_amount() {
     let f = setup();
 
-    assert_eq!(f.token.try_burn(&f.admin, &0), Err(Ok(TokenError::InvalidAmount)));
+    assert_eq!(
+        f.token.try_burn(&f.admin, &0),
+        Err(Ok(TokenError::InvalidAmount))
+    );
 }
 
 #[test]
@@ -239,7 +245,8 @@ fn double_initialize_is_rejected() {
     let name = String::from_str(&f.env, "Soroban USD");
     let symbol = Symbol::new(&f.env, "SUSD");
     assert_eq!(
-        f.token.try_initialize(&f.admin, &name, &symbol, &2u32, &1_000_000i128),
+        f.token
+            .try_initialize(&f.admin, &name, &symbol, &2u32, &1_000_000i128),
         Err(Ok(TokenError::AlreadyInitialized))
     );
 }
@@ -252,7 +259,10 @@ fn uninitialized_contract_returns_not_initialized_for_metadata() {
     let token_id = env.register_contract(None, Sep41Token);
     let token = Sep41TokenClient::new(&env, &token_id);
 
-    assert_eq!(token.try_total_supply(), Err(Ok(TokenError::NotInitialized)));
+    assert_eq!(
+        token.try_total_supply(),
+        Err(Ok(TokenError::NotInitialized))
+    );
     assert_eq!(token.try_name(), Err(Ok(TokenError::NotInitialized)));
     assert_eq!(token.try_symbol(), Err(Ok(TokenError::NotInitialized)));
     assert_eq!(token.try_decimals(), Err(Ok(TokenError::NotInitialized)));

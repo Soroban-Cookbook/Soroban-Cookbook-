@@ -13,9 +13,7 @@
 
 use crate::{ConstantProductAmm, DataKey};
 use proptest::prelude::*;
-use soroban_sdk::{
-    contract, contractimpl, contracttype, testutils::Address as _, Address, Env,
-};
+use soroban_sdk::{contract, contractimpl, contracttype, testutils::Address as _, Address, Env};
 
 // ---------------------------------------------------------------------------
 // Minimal in-process token used by all property tests
@@ -33,9 +31,7 @@ struct Tok;
 #[contractimpl]
 impl Tok {
     pub fn init(env: Env, owner: Address, bal: i128) {
-        env.storage()
-            .persistent()
-            .set(&TokKey::Bal(owner), &bal);
+        env.storage().persistent().set(&TokKey::Bal(owner), &bal);
     }
     pub fn mint(env: Env, to: Address, amount: i128) {
         let cur: i128 = env

@@ -4,10 +4,7 @@
 /// Tests that demonstrate parallel execution capabilities and verify
 /// no shared state issues. These tests are designed to be independent
 /// and suitable for concurrent execution.
-
-use crate::test_data_generators::{
-    ContractDataGenerator, ScenarioDataGenerator, GeneratorConfig,
-};
+use crate::test_data_generators::{ContractDataGenerator, GeneratorConfig, ScenarioDataGenerator};
 use soroban_sdk::Env;
 
 /// Test parallel execution with independent contract instances
@@ -254,6 +251,9 @@ fn test_parallel_generator_performance() {
     let elapsed = start.elapsed();
 
     // Should complete in reasonable time (< 1 second for 100 iterations)
-    assert!(elapsed.as_millis() < 1000,
-            "Generator performance degradation detected: {:?}", elapsed);
+    assert!(
+        elapsed.as_millis() < 1000,
+        "Generator performance degradation detected: {:?}",
+        elapsed
+    );
 }

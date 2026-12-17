@@ -367,8 +367,7 @@ impl LendingContract {
         if position.debt == 0 {
             panic!("no debt to liquidate");
         }
-        if position.collateral * config.liquidation_threshold_bps as i128 / 10_000
-            >= position.debt
+        if position.collateral * config.liquidation_threshold_bps as i128 / 10_000 >= position.debt
         {
             panic!("position is healthy");
         }
@@ -467,8 +466,7 @@ impl LendingContract {
         if position.debt == 0 {
             return i128::MAX;
         }
-        (position.collateral * config.liquidation_threshold_bps as i128)
-            / (position.debt * 10_000)
+        (position.collateral * config.liquidation_threshold_bps as i128) / (position.debt * 10_000)
     }
 }
 

@@ -36,8 +36,8 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol, Val,
-    Vec, xdr::ScValType,
+    contract, contracterror, contractimpl, contracttype, symbol_short, xdr::ScValType, Address,
+    Env, Symbol, Val, Vec,
 };
 
 // ---------------------------------------------------------------------------
@@ -431,8 +431,10 @@ impl DiamondBase {
 
     /// Publish a `diamond/dsp_err` event carrying validation failure details.
     fn publish_dispatch_error(env: &Env, selector: &Symbol, info: DispatchErrorInfo) {
-        env.events()
-            .publish((NS_DIAMOND, symbol_short!("dsp_err"), selector.clone()), info);
+        env.events().publish(
+            (NS_DIAMOND, symbol_short!("dsp_err"), selector.clone()),
+            info,
+        );
     }
 
     /// Look up the argument signature for `selector`: on-chain registration

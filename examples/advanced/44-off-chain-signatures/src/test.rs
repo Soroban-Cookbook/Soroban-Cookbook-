@@ -45,7 +45,7 @@ fn sign_ed25519(env: &Env, key: &EdKey, payload: &[u8]) -> BytesN<64> {
 
 fn sign_eth(env: &Env, key: &EthKey, payload: &[u8]) -> (BytesN<64>, u32) {
     let digest = Keccak256::digest(payload);
-    let (sig, rec_id) = key.sign_prehash_recoverable(&digest).unwrap();
+    let (sig, rec_id) = key.sign_prehash_recoverable(&digest);
     (
         BytesN::from_array(env, &sig.to_bytes().into()),
         rec_id.to_byte() as u32,
@@ -53,7 +53,7 @@ fn sign_eth(env: &Env, key: &EthKey, payload: &[u8]) -> (BytesN<64>, u32) {
 }
 
 fn eth_address(key: &EthKey) -> [u8; 20] {
-    let point = key.verifying_key().to_encoded_point(false);
+    let point = key.verifying_key().to_sec1_point(false);
     let hash = Keccak256::digest(&point.as_bytes()[1..]);
     hash[12..].try_into().unwrap()
 }

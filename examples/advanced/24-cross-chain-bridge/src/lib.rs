@@ -462,10 +462,11 @@ impl CrossChainBridgeContract {
 
         let mut valid_signatures = 0;
         let mut seen_validators = Vec::new(env);
-        let transfer_hash = env
+        let transfer_hash: Bytes = env
             .crypto()
             .sha256(&transfer.clone().to_xdr(env))
-            .to_bytes();
+            .to_bytes()
+            .into();
 
         for sig in signatures.iter() {
             // Check if validator is valid
@@ -484,11 +485,8 @@ impl CrossChainBridgeContract {
             }
             seen_validators.push_back(sig.validator.clone());
 
-            env.crypto().ed25519_verify(
-                &sig.validator,
-                &transfer_hash,
-                &sig.signature,
-            );
+            env.crypto()
+                .ed25519_verify(&sig.validator, &transfer_hash, &sig.signature);
             valid_signatures += 1;
         }
 

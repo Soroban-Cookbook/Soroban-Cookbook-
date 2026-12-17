@@ -135,8 +135,8 @@ fn test_pool_initialize_requires_owner_auth() {
 
     // mock_all_auths only for token registration; we'll override before the targeted call.
     env.mock_all_auths();
-    let token_a_id = register_token(&env, &owner, &Symbol::short("TokenA"), &Symbol::short("TKA"));
-    let token_b_id = register_token(&env, &owner, &Symbol::short("TokenB"), &Symbol::short("TKB"));
+    let token_a_id = register_token(&env, &owner);
+    let token_b_id = register_token(&env, &owner);
 
     let pool_id = env.register_contract(None, crate::AmmPoolContract);
     let pool_client = AmmPoolContractClient::new(&env, &pool_id);

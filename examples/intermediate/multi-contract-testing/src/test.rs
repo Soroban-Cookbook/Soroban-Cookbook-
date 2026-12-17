@@ -245,9 +245,9 @@ fn test_targeted_mock_auths() {
 
     // Now mock authorization for a specific depositor
     let depositor = Address::generate(&env);
-    env.mock_auths(&[soroban_sdk::MockAuth {
+    env.mock_auths(&[soroban_sdk::testutils::MockAuth {
         address: &depositor,
-        invoke: &soroban_sdk::MockAuthInvoke {
+        invoke: &soroban_sdk::testutils::MockAuthInvoke {
             contract: &treasury_id,
             fn_name: "deposit",
             args: (depositor.clone(), 1000i128).into_val(&env),
@@ -260,9 +260,9 @@ fn test_targeted_mock_auths() {
 
     // Mock authorization for admin withdraw
     let recipient = Address::generate(&env);
-    env.mock_auths(&[soroban_sdk::MockAuth {
+    env.mock_auths(&[soroban_sdk::testutils::MockAuth {
         address: &admin,
-        invoke: &soroban_sdk::MockAuthInvoke {
+        invoke: &soroban_sdk::testutils::MockAuthInvoke {
             contract: &treasury_id,
             fn_name: "withdraw",
             args: (admin.clone(), recipient.clone(), 500i128).into_val(&env),
@@ -303,21 +303,13 @@ fn test_cross_contract_with_targeted_auth() {
     governance.vote(&proposal_id, &voter1);
 
     // For execution, use targeted auth to be more precise
-    env.mock_auths(&[soroban_sdk::MockAuth {
+    env.mock_auths(&[soroban_sdk::testutils::MockAuth {
         address: &voter1,
-        invoke: &soroban_sdk::MockAuthInvoke {
+        invoke: &soroban_sdk::testutils::MockAuthInvoke {
             contract: &governance_id,
             fn_name: "execute",
             args: (proposal_id, voter1.clone()).into_val(&env),
-            sub_invokes: &[soroban_sdk::MockAuth {
-                address: &governance_id,
-                invoke: &soroban_sdk::MockAuthInvoke {
-                    contract: &treasury_id,
-                    fn_name: "withdraw",
-                    args: (governance_id.clone(), recipient.clone(), 800i128).into_val(&env),
-                    sub_invokes: &[],
-                },
-            }],
+            sub_invokes: &[],
         },
     }]);
 
@@ -372,7 +364,7 @@ fn test_verify_authorization_calls() {
 
     // Check that the invocation tree is correct
     assert_eq!(
-        execute_auth.1.first().unwrap().function,
+        execute_auth.1.function,
         AuthorizedFunction::Contract((
             governance_id.clone(),
             Symbol::new(&env, "execute"),

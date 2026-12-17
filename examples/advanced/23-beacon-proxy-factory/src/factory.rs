@@ -241,10 +241,8 @@ impl BeaconProxyFactory {
         Self::call_beacon_as_admin(&env, "execute_upgrade", vec![&env]);
 
         #[allow(deprecated)]
-        env.events().publish(
-            (symbol_short!("factory"), symbol_short!("upgraded")),
-            (),
-        );
+        env.events()
+            .publish((symbol_short!("factory"), symbol_short!("upgraded")), ());
     }
 
     /// Cancel the staged beacon upgrade.
@@ -254,10 +252,8 @@ impl BeaconProxyFactory {
         Self::call_beacon_as_admin(&env, "cancel_upgrade", vec![&env]);
 
         #[allow(deprecated)]
-        env.events().publish(
-            (symbol_short!("factory"), symbol_short!("cancelled")),
-            (),
-        );
+        env.events()
+            .publish((symbol_short!("factory"), symbol_short!("cancelled")), ());
     }
 
     /// Set the beacon's upgrade timelock delay (in seconds).

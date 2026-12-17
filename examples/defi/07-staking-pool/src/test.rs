@@ -13,8 +13,8 @@
 use super::{DataKey, StakingPoolContract, StakingPoolContractClient};
 use proptest::prelude::*;
 use soroban_sdk::{
-    contract, contractimpl, contracttype, testutils::Address as _,
-    testutils::Ledger as _, Address, Env,
+    contract, contractimpl, contracttype, testutils::Address as _, testutils::Ledger as _, Address,
+    Env,
 };
 
 // ---------------------------------------------------------------------------
@@ -33,9 +33,7 @@ struct Tok;
 #[contractimpl]
 impl Tok {
     pub fn init(env: Env, owner: Address, bal: i128) {
-        env.storage()
-            .persistent()
-            .set(&TokKey::Bal(owner), &bal);
+        env.storage().persistent().set(&TokKey::Bal(owner), &bal);
     }
     pub fn mint(env: Env, to: Address, amount: i128) {
         let cur: i128 = env

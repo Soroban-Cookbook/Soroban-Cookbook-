@@ -71,6 +71,6 @@ cargo build --target wasm32-unknown-unknown --release
 ```
 
 ## 📚 Related
-- [Authentication → Secure your storage ops](./authentication.md)
+- Authentication → Secure your storage ops
 - [Events → Log storage changes](./events.md)
 

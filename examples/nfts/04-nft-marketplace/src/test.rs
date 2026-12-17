@@ -94,10 +94,7 @@ fn test_fixed_price_listing_and_buy() {
     let royalty_paid = 100_i128 * 50 / 10000; // = 0
     assert_eq!(token.balance(&buyer), buyer_before - 100);
     assert_eq!(token.balance(&royalty), royalty_before + royalty_paid);
-    assert_eq!(
-        token.balance(&seller),
-        seller_before + 100 - royalty_paid
-    );
+    assert_eq!(token.balance(&seller), seller_before + 100 - royalty_paid);
     // Contract should hold nothing after settlement.
     assert_eq!(token.balance(&contract_id), 0);
 }
@@ -299,14 +296,8 @@ fn test_outbid_refunds_previous_bidder() {
         nft_contract: Address::generate(&env),
         token_id: 10u32,
     };
-    let listing_id = client.create_auction_listing(
-        &seller,
-        &vec![&env, item],
-        &100,
-        &5u32,
-        &royalty,
-        &0,
-    );
+    let listing_id =
+        client.create_auction_listing(&seller, &vec![&env, item], &100, &5u32, &royalty, &0);
 
     let b1_before = token.balance(&bidder1);
     let b2_before = token.balance(&bidder2);

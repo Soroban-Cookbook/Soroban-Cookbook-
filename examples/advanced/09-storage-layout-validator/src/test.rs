@@ -13,11 +13,19 @@ fn setup() -> (Env, StorageLayoutValidatorClient<'static>) {
 
 fn field(env: &Env, key: Symbol, field_type: FieldType) -> FieldDef {
     let _ = env;
-    FieldDef { key, field_type, required: true }
+    FieldDef {
+        key,
+        field_type,
+        required: true,
+    }
 }
 
 fn optional_field(key: Symbol, field_type: FieldType) -> FieldDef {
-    FieldDef { key, field_type, required: false }
+    FieldDef {
+        key,
+        field_type,
+        required: false,
+    }
 }
 
 fn layout(env: &Env, version: u32, fields: Vec<FieldDef>) -> StorageLayout {
@@ -235,7 +243,10 @@ fn test_missing_required_key_is_typed_error_and_optional_key_can_be_removed() {
     let optional_only = layout(
         &env,
         1,
-        Vec::from_array(&env, [optional_field(symbol_short!("legacy"), FieldType::Symbol)]),
+        Vec::from_array(
+            &env,
+            [optional_field(symbol_short!("legacy"), FieldType::Symbol)],
+        ),
     );
     let report = client
         .try_validate_layout(&1, &optional_only, &next)

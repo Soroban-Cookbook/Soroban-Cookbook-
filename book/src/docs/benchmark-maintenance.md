@@ -18,7 +18,7 @@ Developers rely on these numbers for cost estimation in DeFi protocols, NFT mark
 - A protocol upgrade changes the fee schedule
 - A community member reports significant discrepancies
 
-The [benchmark workflow](../.github/workflows/benchmarks.yml) runs automatically on the first Monday of January, April, July, and October, creating an issue if the documentation is stale.
+The benchmark workflow (removed from CI; run it locally) runs automatically on the first Monday of January, April, July, and October, creating an issue if the documentation is stale.
 
 ## Update Process
 

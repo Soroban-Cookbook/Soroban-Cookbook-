@@ -4,6 +4,7 @@
 use libfuzzer_sys::fuzz_target;
 use sep41_token::{Sep41Token, Sep41TokenClient};
 use soroban_sdk::testutils::arbitrary::{arbitrary, Arbitrary};
+use soroban_sdk::testutils::Address as _;
 use soroban_sdk::{symbol_short, Address, Env, String};
 
 #[derive(Arbitrary, Debug)]
@@ -57,11 +58,8 @@ fuzz_target!(|input: Input| {
         Err(Err(error)) => panic!("transfer invocation failed: {error:?}"),
     }
 
-    assert_eq!(client.total_supply().unwrap(), supply);
+    assert_eq!(client.total_supply(), supply);
     if !input.self_transfer {
-        assert_eq!(
-            client.balance(&admin) + client.balance(&recipient),
-            supply
-        );
+        assert_eq!(client.balance(&admin) + client.balance(&recipient), supply);
     }
 });

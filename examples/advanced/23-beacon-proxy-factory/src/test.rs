@@ -233,7 +233,8 @@ fn test_upgrade_beacon_unauthorized() {
 
     // Strip all auths — staging an upgrade should fail.
     env.set_auths(&[]);
-    BeaconContractClient::new(&env, &beacon_addr).stage_upgrade(&impl_v2_addr, &symbol_short!("v2"));
+    BeaconContractClient::new(&env, &beacon_addr)
+        .stage_upgrade(&impl_v2_addr, &symbol_short!("v2"));
 }
 
 // ---------------------------------------------------------------------------

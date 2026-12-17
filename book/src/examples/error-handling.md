@@ -57,6 +57,6 @@ assert!(matches!(err, Err(Error::InvalidInput)));
 ```
 
 ## 📚 Related
-- [Validation → Prevent errors early](./validation-patterns.md)  
+- Validation → Prevent errors early  
 - [Storage → Error on bad keys](./storage-patterns.md)
 

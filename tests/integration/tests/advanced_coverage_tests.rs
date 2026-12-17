@@ -743,7 +743,7 @@ fn test_batch_builder_validates_and_executes_batches() {
     let bob = Address::generate(&env);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin);
+    client.initialize(&admin, &0);
     client.set_balance(&alice, &1_000);
 
     let batch_id = client.begin_batch();
@@ -785,7 +785,7 @@ fn test_batch_builder_rejects_invalid_batches() {
     let bob = Address::generate(&env);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin);
+    client.initialize(&admin, &0);
 
     // Executing without validating is rejected.
     let batch_id = client.begin_batch();

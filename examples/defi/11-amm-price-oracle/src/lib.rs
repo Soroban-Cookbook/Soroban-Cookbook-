@@ -302,7 +302,11 @@ impl AmmOracleContract {
             }
         };
 
-        let new_start = if last_ts.is_none() { timestamp } else { start_ts };
+        let new_start = if last_ts.is_none() {
+            timestamp
+        } else {
+            start_ts
+        };
 
         env.storage()
             .instance()

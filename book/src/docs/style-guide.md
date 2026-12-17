@@ -120,7 +120,7 @@ fn main() {
 
 ### Links
 
-- Use descriptive link text. Prefer "[the configuration guide](configuration.md)" over "[click here](configuration.md)".
+- Use descriptive link text. Prefer "the configuration guide" over "click here".
 - Use relative links for pages within the book so they work in all deployment targets.
 - Verify that links resolve before submitting changes.
 

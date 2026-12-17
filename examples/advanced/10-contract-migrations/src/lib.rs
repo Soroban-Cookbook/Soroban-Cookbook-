@@ -419,14 +419,17 @@ fn commit_migration(env: &Env, target_version: u32, processed: u32) -> Result<()
             .remove(&DataKey::Staged(user.clone()));
         env.storage().persistent().remove(&DataKey::Legacy(user));
     }
-    env.storage().instance().set(&DataKey::Version, &target_version);
+    env.storage()
+        .instance()
+        .set(&DataKey::Version, &target_version);
     env.storage()
         .instance()
         .set(&DataKey::MigrationState, &MigrationState::None);
     env.storage()
         .instance()
         .set(&DataKey::MigrationComplete, &true);
-    env.events().publish((NS, EV_DONE), (processed, target_version));
+    env.events()
+        .publish((NS, EV_DONE), (processed, target_version));
     Ok(())
 }
 

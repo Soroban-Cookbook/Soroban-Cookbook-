@@ -89,7 +89,7 @@ fn many_votes_on_one_proposal_tally_is_correct() {
     }
 
     let (votes_for, votes_against, votes_abstain) = client.tally(&id);
-    assert_eq!(votes_for, VOTER_COUNT);
+    assert_eq!(votes_for, i128::from(VOTER_COUNT));
     assert_eq!(votes_against, 0);
     assert_eq!(votes_abstain, 0);
 }
