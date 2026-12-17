@@ -11,7 +11,7 @@
 #![cfg(test)]
 #![allow(deprecated)]
 
-use crate::{ConstantProductAmm, DataKey};
+use crate::ConstantProductAmm;
 use proptest::prelude::*;
 use soroban_sdk::{contract, contractimpl, contracttype, testutils::Address as _, Address, Env};
 
@@ -76,6 +76,7 @@ impl Tok {
 
 use crate::ConstantProductAmmClient;
 
+#[allow(dead_code)]
 struct F {
     env: Env,
     tx: TokClient<'static>,

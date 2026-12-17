@@ -65,7 +65,11 @@ impl TestMerkleTree {
         let mut index = leaf_index;
 
         while current_level.len() > 1 {
-            let sibling_index = if index % 2 == 0 { index + 1 } else { index - 1 };
+            let sibling_index = if index.is_multiple_of(2) {
+                index + 1
+            } else {
+                index - 1
+            };
             if sibling_index < current_level.len() {
                 proof.push_back(current_level.get(sibling_index).unwrap());
             } else {
@@ -132,7 +136,7 @@ fn test_initialization() {
     client.initialize(&admin, &token_address, &1000000, &initial_root);
     assert_eq!(client.get_admin(), admin);
     assert_eq!(client.get_merkle_root(), initial_root);
-    assert_eq!(client.has_role(&admin, &Role::Admin), true);
+    assert!(client.has_role(&admin, &Role::Admin));
 }
 
 #[test]
@@ -156,8 +160,8 @@ fn test_verify_whitelist_valid_proof() {
     client.grant_fee_waiver(&admin, &user);
 
     let proof = tree.generate_proof(&env, 0);
-    let result = client.try_verify_whitelist(&user, &proof, &metadata);
-    assert_eq!(client.is_whitelisted(&user), true);
+    let _result = client.try_verify_whitelist(&user, &proof, &metadata);
+    assert!(client.is_whitelisted(&user));
 }
 
 #[test]
@@ -273,8 +277,8 @@ fn test_dispute_submission_and_resolution() {
     env.ledger().with_mut(|l| l.timestamp += 172801);
 
     client.resolve_dispute(&admin, &dispute_id);
-    assert_eq!(client.is_whitelisted(&target), false);
-    assert_eq!(client.is_blacklisted(&target), true);
+    assert!(!client.is_whitelisted(&target));
+    assert!(client.is_blacklisted(&target));
 }
 
 #[test]
@@ -291,11 +295,11 @@ fn test_role_management() {
     let root = BytesN::from_array(&env, &[1u8; 32]);
     client.initialize(&admin, &token_address, &1000000, &root);
 
-    assert_eq!(client.has_role(&user, &Role::Governor), false);
+    assert!(!client.has_role(&user, &Role::Governor));
     client.add_role(&admin, &user, &Role::Governor);
-    assert_eq!(client.has_role(&user, &Role::Governor), true);
+    assert!(client.has_role(&user, &Role::Governor));
     client.remove_role(&admin, &user, &Role::Governor);
-    assert_eq!(client.has_role(&user, &Role::Governor), false);
+    assert!(!client.has_role(&user, &Role::Governor));
 }
 
 #[test]
@@ -312,16 +316,16 @@ fn test_pause_unpause() {
     let root = BytesN::from_array(&env, &[1u8; 32]);
     client.initialize(&admin, &token_address, &1000000, &root);
 
-    assert_eq!(client.is_paused(), false);
+    assert!(!client.is_paused());
     client.pause(&admin);
-    assert_eq!(client.is_paused(), true);
+    assert!(client.is_paused());
 
     let proof = Vec::new(&env);
     let result = client.try_verify_whitelist(&user, &proof, &Bytes::new(&env));
     assert_eq!(result, Err(Ok(Error::ContractPaused)));
 
     client.unpause(&admin);
-    assert_eq!(client.is_paused(), false);
+    assert!(!client.is_paused());
 }
 
 #[test]
@@ -413,7 +417,7 @@ fn test_multiple_leaves_proof() {
     client.verify_whitelist(&user2, &proof2, &metadata);
     client.verify_whitelist(&user3, &proof3, &metadata);
 
-    assert_eq!(client.is_whitelisted(&user1), true);
-    assert_eq!(client.is_whitelisted(&user2), true);
-    assert_eq!(client.is_whitelisted(&user3), true);
+    assert!(client.is_whitelisted(&user1));
+    assert!(client.is_whitelisted(&user2));
+    assert!(client.is_whitelisted(&user3));
 }

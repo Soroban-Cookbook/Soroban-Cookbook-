@@ -73,7 +73,7 @@ fn merkle_proof(env: &Env, leaves: &[BytesN<32>], index: usize) -> Vec<BytesN<32
     let mut idx = index;
     let mut proof: std::vec::Vec<BytesN<32>> = std::vec::Vec::new();
     while level.len() > 1 {
-        let sibling = if idx % 2 == 0 {
+        let sibling = if idx.is_multiple_of(2) {
             if idx + 1 < level.len() {
                 Some(level[idx + 1].clone())
             } else {
@@ -605,7 +605,7 @@ fn test_merkle_whitelist_registers_members() {
 
     let metadata = Bytes::from_slice(&env, b"member-1");
     let leaf = whitelist_leaf(&env, &member, 0, &metadata);
-    let root = merkle_root(&env, &[leaf.clone()]);
+    let root = merkle_root(&env, std::slice::from_ref(&leaf));
 
     // Publish the new root through governance.  The admin also acts as the
     // governor that sponsors the proposal.

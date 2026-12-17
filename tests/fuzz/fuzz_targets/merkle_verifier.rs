@@ -45,7 +45,7 @@ fuzz_target!(|input: Input| {
     }
 
     let leaf_count = (input.leaf_count % 64) + 1;
-    let index = if input.index % 2 == 0 {
+    let index = if input.index.is_multiple_of(2) {
         input.index % leaf_count
     } else {
         input.index

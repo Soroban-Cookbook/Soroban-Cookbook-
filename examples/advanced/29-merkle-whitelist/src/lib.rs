@@ -1070,7 +1070,7 @@ impl MerkleWhitelistContract {
         let token_client = token::Client::new(env, &fee_config.token);
         token_client.transfer(
             from,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &fee_config.registration_fee,
         );
 
@@ -1099,7 +1099,7 @@ impl MerkleWhitelistContract {
         let token_client = token::Client::new(env, &fee_config.token);
         token_client.transfer(
             from,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &fee_config.dispute_fee,
         );
 

@@ -23,7 +23,7 @@
 //! - **Reentrancy** (`token_wrapper`, `examples/tokens/06-token-wrapper`):
 //!   a `MaliciousUnderlyingToken` test double (mirroring the
 //!   `MaliciousContract` pattern in
-//! `examples/advanced/15-reentrancy-guard/src/test.rs`) whose `transfer`
+//!   `examples/advanced/15-reentrancy-guard/src/test.rs`) whose `transfer`
 //!   calls back into `TokenWrapper::wrap` before the outer call returns.
 //!   Demonstrated and fixed as part of this issue — see
 //!   `SECURITY_REVIEW_TOKEN_EXAMPLES.md` for the finding and

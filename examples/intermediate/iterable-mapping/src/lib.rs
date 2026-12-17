@@ -1,4 +1,5 @@
 #![no_std]
+#![allow(clippy::len_without_is_empty)]
 
 use soroban_sdk::{
     contract, contractimpl, contracttype, vec, Env, IntoVal, Symbol, TryFromVal, Val, Vec,

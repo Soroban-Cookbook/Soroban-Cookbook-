@@ -81,7 +81,7 @@ pub struct NftMarketplaceContract;
 // ---------------------------------------------------------------------------
 // Internal helper — retrieves a token Client for the configured payment token.
 // ---------------------------------------------------------------------------
-fn payment_token_client(env: &Env) -> token::Client {
+fn payment_token_client(env: &Env) -> token::Client<'_> {
     let token_addr: Address = env
         .storage()
         .instance()

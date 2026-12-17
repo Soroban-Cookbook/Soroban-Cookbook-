@@ -387,12 +387,9 @@ fn test_tie_results_in_rejected() {
 mod proptest_voting {
     use super::*;
     use proptest::prelude::*;
-    use soroban_sdk::{
-        testutils::{Address as _, Ledger},
-        Env, String,
-    };
+    use soroban_sdk::{testutils::Ledger, Env};
 
-    /// Helpers ------------------------------------------------------------------
+    // Helpers ------------------------------------------------------------------
 
     fn make_env() -> Env {
         let env = Env::default();
@@ -409,7 +406,7 @@ mod proptest_voting {
         (client, admin)
     }
 
-    fn choice_from_u8(env: &Env, v: u8) -> (VoteChoice, usize) {
+    fn choice_from_u8(_env: &Env, v: u8) -> (VoteChoice, usize) {
         match v % 3 {
             0 => (VoteChoice::For, 0),
             1 => (VoteChoice::Against, 1),
@@ -421,8 +418,8 @@ mod proptest_voting {
         soroban_sdk::String::from_str(env, s)
     }
 
-    /// Property 1 ---------------------------------------------------------------
-    /// The vote tally for every choice is exactly the count of voters who chose it.
+    // Property 1 ---------------------------------------------------------------
+    // The vote tally for every choice is exactly the count of voters who chose it.
     proptest! {
         #![proptest_config(proptest::test_runner::Config::with_cases(32))]
         #[test]
@@ -448,9 +445,9 @@ mod proptest_voting {
         }
     }
 
-    /// Property 2 ---------------------------------------------------------------
-    /// A second vote from the same address always fails, regardless of which
-    /// choice is submitted first or second.
+    // Property 2 ---------------------------------------------------------------
+    // A second vote from the same address always fails, regardless of which
+    // choice is submitted first or second.
     proptest! {
         #![proptest_config(proptest::test_runner::Config::with_cases(32))]
         #[test]
@@ -472,9 +469,9 @@ mod proptest_voting {
         }
     }
 
-    /// Property 3 ---------------------------------------------------------------
-    /// `prop_count` always equals the number of proposals successfully created
-    /// regardless of how many are created.
+    // Property 3 ---------------------------------------------------------------
+    // `prop_count` always equals the number of proposals successfully created
+    // regardless of how many are created.
     proptest! {
         #![proptest_config(proptest::test_runner::Config::with_cases(16))]
         #[test]

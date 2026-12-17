@@ -65,3 +65,51 @@ fn test_cancel_listing() {
     assert_eq!(nft.owner, creator);
     assert!(client.try_get_listing(&token_id).is_err());
 }
+
+#[test]
+fn test_buyer_pays_seller_on_purchase() {
+    use soroban_sdk::token::{Client as TokenClient, StellarAssetClient};
+
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(NFTMarketplaceContract, ());
+    let client = NFTMarketplaceContractClient::new(&env, &contract_id);
+
+    let admin = Address::generate(&env);
+    let seller = Address::generate(&env);
+    let buyer = Address::generate(&env);
+
+    let payment = env.register_stellar_asset_contract_v2(admin.clone());
+    StellarAssetClient::new(&env, &payment.address()).mint(&buyer, &1_000);
+
+    client.initialize(&admin);
+    client.set_payment_token(&admin, &payment.address());
+
+    let uri = String::from_str(&env, "ipfs://paid-nft");
+    let token_id = client.mint(&seller, &seller, &uri);
+    client.list_item(&seller, &token_id, &400);
+    client.buy_item(&buyer, &token_id);
+
+    let money = TokenClient::new(&env, &payment.address());
+    assert_eq!(money.balance(&buyer), 600);
+    assert_eq!(money.balance(&seller), 400);
+    assert_eq!(client.get_nft(&token_id).owner, buyer);
+}
+
+#[test]
+fn test_only_admin_sets_payment_token() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(NFTMarketplaceContract, ());
+    let client = NFTMarketplaceContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+    let stranger = Address::generate(&env);
+    client.initialize(&admin);
+
+    assert_eq!(
+        client.try_set_payment_token(&stranger, &Address::generate(&env)),
+        Err(Ok(MarketplaceError::Unauthorized))
+    );
+}

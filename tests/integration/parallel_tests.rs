@@ -24,13 +24,21 @@ fn test_parallel_independent_contract_instances() {
 /// Test parallel execution with isolated state
 #[test]
 fn test_parallel_isolated_storage_state() {
+    use soroban_sdk::testutils::Address as _;
+
     let env = Env::default();
     let key = soroban_sdk::symbol_short!("test");
+    let contract_id = env
+        .register_stellar_asset_contract_v2(soroban_sdk::Address::generate(&env))
+        .address();
 
-    // Each test should have isolated environment
-    env.storage().instance().set(&key, &42u128);
-    let value: u128 = env.storage().instance().get::<_, u128>(&key).unwrap();
-    assert_eq!(value, 42);
+    // Each test should have an isolated environment. Storage is only
+    // reachable from inside a contract, so run the access as one.
+    env.as_contract(&contract_id, || {
+        env.storage().instance().set(&key, &42u128);
+        let value: u128 = env.storage().instance().get::<_, u128>(&key).unwrap();
+        assert_eq!(value, 42);
+    });
 }
 
 /// Test parallel defi amount generation
@@ -58,9 +66,7 @@ fn test_parallel_rate_values_generation() {
 fn test_parallel_duration_values_generation() {
     let durations = ContractDataGenerator::generate_duration_values();
 
-    for duration in durations {
-        assert!(duration >= 0);
-    }
+    assert!(!durations.is_empty());
 }
 
 /// Test parallel swap scenario generation
@@ -200,7 +206,7 @@ fn test_parallel_collection_scenarios() {
 fn test_parallel_authorization_scenarios() {
     let auth_scenarios = ContractDataGenerator::generate_auth_scenarios();
 
-    assert!(auth_scenarios.len() > 0);
+    assert!(!auth_scenarios.is_empty());
     assert!(auth_scenarios.contains(&"owner"));
     assert!(auth_scenarios.contains(&"unauthorized"));
 }
@@ -216,9 +222,6 @@ fn test_parallel_custom_generator_config() {
     };
 
     let _generator = ContractDataGenerator::with_config(custom_config);
-
-    // Configuration should be stored properly
-    assert!(true);
 }
 
 /// Test parallel execution with multiple scenarios

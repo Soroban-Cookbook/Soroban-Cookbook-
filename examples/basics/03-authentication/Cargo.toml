@@ -8,5 +8,5 @@ publish = false
 soroban-sdk = { workspace = true }
 soroban-validation = { path = "../../../shared" }
 
-[dep]
+[dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }

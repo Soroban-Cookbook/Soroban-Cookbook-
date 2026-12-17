@@ -94,7 +94,7 @@ impl DataAggregationOracleContract {
         Self::require_not_paused(&env);
 
         let mut sources = Self::get_sources_vec(&env);
-        if (sources.len() as u32) >= MAX_SOURCES {
+        if sources.len() >= MAX_SOURCES {
             panic!("Max sources");
         }
 
@@ -163,7 +163,7 @@ impl DataAggregationOracleContract {
         Self::require_not_paused(&env);
 
         let sources = Self::get_sources_vec(&env);
-        if (sources.len() as u32) < MIN_DATA_POINTS {
+        if sources.len() < MIN_DATA_POINTS {
             panic!("Not enough sources");
         }
 
@@ -184,7 +184,7 @@ impl DataAggregationOracleContract {
             }
         }
 
-        if (values.len() as u32) < MIN_DATA_POINTS {
+        if values.len() < MIN_DATA_POINTS {
             panic!("Not enough data");
         }
 
@@ -197,7 +197,7 @@ impl DataAggregationOracleContract {
 
         for (idx, source) in sources.iter().enumerate() {
             let idx_u32 = idx as u32;
-            if idx_u32 < (values.len() as u32) {
+            if idx_u32 < values.len() {
                 let val = values.get(idx_u32).unwrap();
                 let deviation = if median != 0 {
                     ((val - median).abs() * BASIS_POINTS) / median.abs()
@@ -232,7 +232,7 @@ impl DataAggregationOracleContract {
             (CONTRACT_NS, ACTION_AGGR),
             AggregationEventData {
                 median,
-                point_count: values.len() as u32,
+                point_count: values.len(),
                 outliers: outlier_cnt,
                 timestamp: env.ledger().timestamp(),
             },

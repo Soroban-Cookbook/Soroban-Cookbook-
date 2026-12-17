@@ -36,6 +36,12 @@ pub struct ContractDataGenerator {
     config: GeneratorConfig,
 }
 
+impl Default for ContractDataGenerator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ContractDataGenerator {
     /// Create a new test data generator with default configuration
     pub fn new() -> Self {
@@ -366,7 +372,7 @@ mod tests {
     #[test]
     fn test_defi_amounts_generation() {
         let amounts = ContractDataGenerator::generate_defi_amounts();
-        assert!(amounts.len() > 0);
+        assert!(!amounts.is_empty());
         assert!(amounts.is_sorted());
     }
 

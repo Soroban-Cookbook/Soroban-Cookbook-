@@ -1,7 +1,7 @@
 #![cfg(test)]
 
 use crate::helpers::{perf::measure_execution, setup_env};
-use soroban_sdk::{contract, contractimpl, testutils::Address as _, Address, Env, IntoVal, Symbol};
+use soroban_sdk::{contract, contractimpl, Address, Env, IntoVal, Symbol};
 
 mod helpers;
 

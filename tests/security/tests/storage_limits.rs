@@ -23,7 +23,7 @@ use soroban_sdk::{
 // Helpers
 // ---------------------------------------------------------------------------
 
-fn title(env: &Env, n: u32) -> String {
+fn title(env: &Env, _n: u32) -> String {
     // Build a short title string — using a fixed label avoids dynamic
     // formatting which is not available in no_std.
     String::from_str(env, "P")

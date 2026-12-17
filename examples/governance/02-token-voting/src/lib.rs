@@ -2,8 +2,8 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, symbol_short, Address, Env,
-    String, Symbol, Val, Vec,
+    contract, contracterror, contractevent, contractimpl, contracttype, Address, Env, String,
+    Symbol, Val, Vec,
 };
 
 #[contracttype]
@@ -603,7 +603,7 @@ impl TokenVotingContract {
             .storage()
             .persistent()
             .get(&DataKey::BalanceHistory(account.clone()))
-            .unwrap_or_else(|| Vec::new(&env));
+            .unwrap_or_else(|| Vec::new(env));
         history.push_back(BalanceCheckpoint {
             ledger: env.ledger().sequence(),
             balance,
@@ -618,7 +618,7 @@ impl TokenVotingContract {
             .storage()
             .persistent()
             .get(&DataKey::BalanceHistory(account.clone()))
-            .unwrap_or_else(|| Vec::new(&env));
+            .unwrap_or_else(|| Vec::new(env));
 
         let mut idx = history.len();
         while idx > 0 {
@@ -640,7 +640,7 @@ impl TokenVotingContract {
             .storage()
             .persistent()
             .get(&DataKey::DelegateHistory(delegator.clone()))
-            .unwrap_or_else(|| Vec::new(&env));
+            .unwrap_or_else(|| Vec::new(env));
         history.push_back(DelegateCheckpoint {
             ledger: env.ledger().sequence(),
             delegatee: delegatee.clone(),
@@ -655,7 +655,7 @@ impl TokenVotingContract {
             .storage()
             .persistent()
             .get(&DataKey::DelegateHistory(account.clone()))
-            .unwrap_or_else(|| Vec::new(&env));
+            .unwrap_or_else(|| Vec::new(env));
 
         let mut idx = history.len();
         while idx > 0 {

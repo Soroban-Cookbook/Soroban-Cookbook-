@@ -5,7 +5,7 @@ extern crate std;
 
 use super::*;
 use soroban_sdk::testutils::{Address as _, Events as _, Ledger};
-use soroban_sdk::{symbol_short, Address, Env, Event, Symbol, TryFromVal, Val};
+use soroban_sdk::{symbol_short, Address, Env, Symbol, TryFromVal, Val};
 
 fn setup() -> (
     Env,
@@ -50,7 +50,7 @@ fn has_event(env: &Env, contract: &Address, topic: &str) -> bool {
                 );
                 if addr == *contract {
                     let soroban_sdk::xdr::ContractEventBody::V0(v0) = &event.body;
-                    if let Some(first_topic) = v0.topics.get(0) {
+                    if let Some(first_topic) = v0.topics.first() {
                         if let Ok(val) = Val::try_from_val(env, first_topic) {
                             std::println!("has_event: val converted ok");
                             match Symbol::try_from_val(env, &val) {
