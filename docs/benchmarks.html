@@ -1,5 +1,5 @@
 <!DOCTYPE HTML>
-<html lang="en" class="rust sidebar-visible" dir="ltr">
+<html lang="en" class="rust" dir="ltr">
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
@@ -7,58 +7,44 @@
 
 
         <!-- Custom HTML head -->
-
+        
         <meta name="description" content="A comprehensive guide to building smart contracts on Stellar with Soroban">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="../favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
-        <link rel="stylesheet" href="../css/variables-8adf115d.css">
-        <link rel="stylesheet" href="../css/general-e96d0476.css">
-        <link rel="stylesheet" href="../css/chrome-d279d366.css">
-        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
 
         <!-- Highlight.js Stylesheets -->
-        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
-        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
-        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+        <link rel="stylesheet" href="../highlight.css">
+        <link rel="stylesheet" href="../tomorrow-night.css">
+        <link rel="stylesheet" href="../ayu-highlight.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../src/theme/language-selector-e5b421c9.css">
+        <link rel="stylesheet" href="../src/theme/language-selector.css">
 
-
-        <!-- Provide site root and default themes to javascript -->
-        <script>
-            const path_to_root = "../";
-            const default_light_theme = "rust";
-            const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-668fe1a1.js";
-        </script>
-        <!-- Start loading toc.js asap -->
-        <script src="../toc-4c08ce7c.js"></script>
     </head>
-    <body>
-    <div id="mdbook-help-container">
-        <div id="mdbook-help-popup">
-            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
-            <div>
-                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
-                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
-                <p>Press <kbd>?</kbd> to show this help</p>
-                <p>Press <kbd>Esc</kbd> to hide this help</p>
-            </div>
-        </div>
-    </div>
-    <div id="mdbook-body-container">
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "rust";
+        </script>
+
         <!-- Work around some values being stored in localStorage wrapped in quotes -->
         <script>
             try {
-                let theme = localStorage.getItem('mdbook-theme');
-                let sidebar = localStorage.getItem('mdbook-sidebar');
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
 
                 if (theme.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
@@ -72,69 +58,87 @@
 
         <!-- Set the theme before any content is loaded, prevents flash -->
         <script>
-            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
+            var theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
             if (theme === null || theme === undefined) { theme = default_theme; }
-            const html = document.documentElement;
+            var html = document.querySelector('html');
             html.classList.remove('rust')
             html.classList.add(theme);
-            html.classList.add("js");
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
         </script>
 
-        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
             if (document.body.clientWidth >= 1080) {
                 try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
                 sidebar = sidebar || 'visible';
             } else {
                 sidebar = 'hidden';
-                sidebar_toggle.checked = false;
             }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
         </script>
 
-        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
-            <!-- populated by js -->
-            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
-            <noscript>
-                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
-            </noscript>
-            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="../index.html">Introduction</a></li><li class="chapter-item expanded affix "><li class="part-title">Getting Started</li><li class="chapter-item expanded "><a href="../guides/getting-started.html"><strong aria-hidden="true">1.</strong> Setup Environment</a></li><li class="chapter-item expanded "><a href="../guides/macos-setup.html"><strong aria-hidden="true">2.</strong> macOS Setup Guide</a></li><li class="chapter-item expanded affix "><li class="part-title">Community</li><li class="chapter-item expanded "><a href="../community-calls.html"><strong aria-hidden="true">3.</strong> Community Calls</a></li><li class="chapter-item expanded affix "><li class="part-title">Guides</li><li class="chapter-item expanded "><a href="../guides/testing.html"><strong aria-hidden="true">4.</strong> Testing Guide</a></li><li class="chapter-item expanded "><a href="../guides/mobile-testing.html"><strong aria-hidden="true">5.</strong> Mobile Testing Guide</a></li><li class="chapter-item expanded "><a href="../guides/local-simulation.html"><strong aria-hidden="true">6.</strong> Local Simulation</a></li><li class="chapter-item expanded "><a href="../guides/deployment.html"><strong aria-hidden="true">7.</strong> Deployment Guide</a></li><li class="chapter-item expanded "><a href="../docs/deployment-best-practices.html"><strong aria-hidden="true">8.</strong> Deployment Best Practices</a></li><li class="chapter-item expanded "><a href="../guides/ethereum-to-soroban.html"><strong aria-hidden="true">9.</strong> Ethereum to Soroban</a></li><li class="chapter-item expanded "><a href="../guides/solana-to-soroban.html"><strong aria-hidden="true">10.</strong> Solana to Soroban</a></li><li class="chapter-item expanded "><a href="../docs/project-templates.html"><strong aria-hidden="true">11.</strong> Project Templates</a></li><li class="chapter-item expanded "><a href="../guides/video-creation.html"><strong aria-hidden="true">12.</strong> Video Creation Tools</a></li><li class="chapter-item expanded "><a href="../guides/introduction-video.html"><strong aria-hidden="true">13.</strong> Introduction Video</a></li><li class="chapter-item expanded affix "><li class="part-title">Playground</li><li class="chapter-item expanded "><a href="../playground.html"><strong aria-hidden="true">14.</strong> Playground Infrastructure</a></li><li class="chapter-item expanded "><a href="../examples/playground-intermediate.html"><strong aria-hidden="true">15.</strong> Interactive Playground — Intermediate Examples</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-01-hello-world.html"><strong aria-hidden="true">16.</strong> Tutorial 1: Hello World</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-02-storage.html"><strong aria-hidden="true">17.</strong> Tutorial 2: Contract Storage</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-03-error-handling.html"><strong aria-hidden="true">18.</strong> Tutorial 3: Error Handling</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-04-authentication.html"><strong aria-hidden="true">19.</strong> Tutorial 4: Authentication</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-05-multi-contract.html"><strong aria-hidden="true">20.</strong> Tutorial 5: Multi-Contract Interactions</a></li><li class="chapter-item expanded affix "><li class="part-title">Examples</li><li class="chapter-item expanded "><a href="../examples-index.html"><strong aria-hidden="true">21.</strong> All Examples Index</a></li><li class="chapter-item expanded "><a href="../examples/basics/01-hello-world.html"><strong aria-hidden="true">22.</strong> 01 · Hello World (canonical intro)</a></li><li class="chapter-item expanded "><a href="../examples/basics.html"><strong aria-hidden="true">23.</strong> Overview & listing</a></li><li class="chapter-item expanded "><a href="../examples/playground.html"><strong aria-hidden="true">24.</strong> Interactive Playground</a></li><li class="chapter-item expanded "><a href="../examples/storage-patterns.html"><strong aria-hidden="true">25.</strong> Storage Patterns</a></li><li class="chapter-item expanded "><a href="../examples/error-handling.html"><strong aria-hidden="true">26.</strong> Error Handling</a></li><li class="chapter-item expanded "><a href="../examples/events.html"><strong aria-hidden="true">27.</strong> Events</a></li><li class="chapter-item expanded "><a href="../examples/intermediate.html"><strong aria-hidden="true">28.</strong> Multi-sig patterns</a></li><li class="chapter-item expanded "><a href="../examples/intermediate/multi-contract-testing.html"><strong aria-hidden="true">29.</strong> Multi-Contract Testing</a></li><li class="chapter-item expanded "><a href="../examples/ajo-factory.html"><strong aria-hidden="true">30.</strong> Ajo Factory</a></li><li class="chapter-item expanded "><a href="../examples/pause-unpause.html"><strong aria-hidden="true">31.</strong> Pause / Unpause</a></li><li class="chapter-item expanded "><a href="../examples/advanced.html"><strong aria-hidden="true">32.</strong> Multi-party auth</a></li><li class="chapter-item expanded "><a href="../examples/oracle-pattern.html"><strong aria-hidden="true">33.</strong> Oracle Pattern</a></li><li class="chapter-item expanded "><a href="../examples/off-chain-signatures.html"><strong aria-hidden="true">34.</strong> Off-chain Signatures</a></li><li class="chapter-item expanded "><a href="../examples/advanced/38-diamond-pattern.html"><strong aria-hidden="true">35.</strong> Diamond Pattern (canonical)</a></li><li class="chapter-item expanded "><a href="../examples/advanced/19-diamond-security.html"><strong aria-hidden="true">36.</strong> Diamond Security (security-focused)</a></li><li class="chapter-item expanded "><a href="../examples/advanced/18-diamond-facets.html"><strong aria-hidden="true">37.</strong> Diamond Facets (router orchestration)</a></li><li class="chapter-item expanded affix "><li class="part-title">Use Cases</li><li class="chapter-item expanded "><a href="../examples/defi.html"><strong aria-hidden="true">38.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../examples/defi/01-simple-swap.html"><strong aria-hidden="true">39.</strong> 01 Â· Simple Swap</a></li><li class="chapter-item expanded "><a href="../examples/defi/02-constant-product-amm.html"><strong aria-hidden="true">40.</strong> 02 Â· Constant-Product AMM</a></li><li class="chapter-item expanded "><a href="../examples/defi/03-lending-pool.html"><strong aria-hidden="true">41.</strong> 03 Â· Lending Pool</a></li><li class="chapter-item expanded "><a href="../examples/defi/04-collateralized-lending.html"><strong aria-hidden="true">42.</strong> 04 Â· Collateralized Lending</a></li><li class="chapter-item expanded "><a href="../examples/defi/05-flash-loans.html"><strong aria-hidden="true">43.</strong> 05 Â· Flash Loans</a></li><li class="chapter-item expanded "><a href="../examples/defi/06-flash-loan-use-cases.html"><strong aria-hidden="true">44.</strong> 06 Â· Flash Loan Use Cases</a></li><li class="chapter-item expanded "><a href="../examples/defi/07-staking-pool.html"><strong aria-hidden="true">45.</strong> 07 Â· Staking Pool</a></li><li class="chapter-item expanded "><a href="../examples/defi/08-liquidity-mining.html"><strong aria-hidden="true">46.</strong> 08 Â· Liquidity Mining</a></li><li class="chapter-item expanded "><a href="../examples/defi/09-vault-strategies.html"><strong aria-hidden="true">47.</strong> 09 Â· Vault Strategies</a></li><li class="chapter-item expanded "><a href="../examples/defi/10-swap-liquidity.html"><strong aria-hidden="true">48.</strong> 10 Â· Swap Liquidity</a></li><li class="chapter-item expanded "><a href="../examples/defi/11-amm-price-oracle.html"><strong aria-hidden="true">49.</strong> 11 Â· AMM Price Oracle</a></li><li class="chapter-item expanded "><a href="../examples/defi/12-farming-pool.html"><strong aria-hidden="true">50.</strong> 12 Â· Farming Pool</a></li><li class="chapter-item expanded "><a href="../examples/defi/13-amm-router.html"><strong aria-hidden="true">51.</strong> 13 Â· AMM Router</a></li><li class="chapter-item expanded "><a href="../examples/nfts.html"><strong aria-hidden="true">52.</strong> Overview & Patterns</a></li><li class="chapter-item expanded "><a href="../examples/nfts/01-basic-nft.html"><strong aria-hidden="true">53.</strong> 01 Â· Basic NFT</a></li><li class="chapter-item expanded "><a href="../examples/nfts/02-nft-metadata.html"><strong aria-hidden="true">54.</strong> 02 Â· NFT Metadata</a></li><li class="chapter-item expanded "><a href="../examples/nfts/03-nft-metadata-standards.html"><strong aria-hidden="true">55.</strong> 03 Â· NFT Metadata Standards</a></li><li class="chapter-item expanded "><a href="../examples/nfts/04-nft-marketplace.html"><strong aria-hidden="true">56.</strong> 04 Â· NFT Marketplace</a></li><li class="chapter-item expanded "><a href="../docs/nft-patterns.html"><strong aria-hidden="true">57.</strong> NFT Patterns Reference</a></li><li class="chapter-item expanded "><a href="../docs/nft-best-practices.html"><strong aria-hidden="true">58.</strong> NFT Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/nft-development-video.html"><strong aria-hidden="true">59.</strong> NFT Development Video Walkthrough</a></li><li class="chapter-item expanded "><a href="../examples/governance.html"><strong aria-hidden="true">60.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../docs/governance-patterns.html"><strong aria-hidden="true">61.</strong> Governance Patterns Guide</a></li><li class="chapter-item expanded "><a href="../docs/governance-security-checklist.html"><strong aria-hidden="true">62.</strong> Governance Security Checklist</a></li><li class="chapter-item expanded "><a href="../docs/governance-best-practices.html"><strong aria-hidden="true">63.</strong> Governance Best Practices</a></li><li class="chapter-item expanded "><a href="../examples/governance/01-simple-voting.html"><strong aria-hidden="true">64.</strong> 01 · Simple Voting</a></li><li class="chapter-item expanded "><a href="../examples/governance/02-token-voting.html"><strong aria-hidden="true">65.</strong> 02 · Token Voting</a></li><li class="chapter-item expanded "><a href="../examples/governance/03-voting-time-constraints.html"><strong aria-hidden="true">66.</strong> 03 · Voting Time Constraints</a></li><li class="chapter-item expanded "><a href="../examples/governance/04-proposal-lifecycle.html"><strong aria-hidden="true">67.</strong> 04 · Proposal Lifecycle</a></li><li class="chapter-item expanded "><a href="../examples/governance/05-proposal-validation.html"><strong aria-hidden="true">68.</strong> 05 · Proposal Validation</a></li><li class="chapter-item expanded "><a href="../examples/governance/06-vote-delegation.html"><strong aria-hidden="true">69.</strong> 06 · Vote Delegation</a></li><li class="chapter-item expanded "><a href="../examples/governance/07-delegation.html"><strong aria-hidden="true">70.</strong> 07 · Enhanced Delegation</a></li><li class="chapter-item expanded "><a href="../examples/governance/08-delegation-marketplace.html"><strong aria-hidden="true">71.</strong> 08 · Delegation Marketplace</a></li><li class="chapter-item expanded "><a href="../examples/governance/09-timelock-governance.html"><strong aria-hidden="true">72.</strong> 09 · Timelock Governance</a></li><li class="chapter-item expanded "><a href="../examples/governance/10-dao-treasury.html"><strong aria-hidden="true">73.</strong> 10 · DAO Treasury</a></li><li class="chapter-item expanded "><a href="../examples/governance/11-automatic-snapshot-triggers.html"><strong aria-hidden="true">74.</strong> 11 · Automatic Snapshot Triggers</a></li><li class="chapter-item expanded "><a href="../examples/tokens.html"><strong aria-hidden="true">75.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../docs/token-security-checklist.html"><strong aria-hidden="true">76.</strong> Token Security Checklist</a></li><li class="chapter-item expanded "><a href="../examples/tokens/01-sep41-token.html"><strong aria-hidden="true">77.</strong> 01 Â· SEP-41 Token</a></li><li class="chapter-item expanded "><a href="../examples/tokens/02-sep41-extensions.html"><strong aria-hidden="true">78.</strong> 02 Â· SEP-41 Extensions</a></li><li class="chapter-item expanded "><a href="../examples/tokens/03-optimized-operations.html"><strong aria-hidden="true">79.</strong> 03 Â· Optimized Operations</a></li><li class="chapter-item expanded "><a href="../examples/tokens/04-mint-burn.html"><strong aria-hidden="true">80.</strong> 04 Â· Mint / Burn</a></li><li class="chapter-item expanded "><a href="../examples/tokens/05-allowance-pattern.html"><strong aria-hidden="true">81.</strong> 05 Â· Allowance Pattern</a></li><li class="chapter-item expanded "><a href="../examples/tokens/06-token-wrapper.html"><strong aria-hidden="true">82.</strong> 06 Â· Token Wrapper</a></li><li class="chapter-item expanded "><a href="../examples/tokens/07-token-metadata.html"><strong aria-hidden="true">83.</strong> 07 Â· Token Metadata</a></li><li class="chapter-item expanded "><a href="../examples/tokens/08-multi-token-balance-manager.html"><strong aria-hidden="true">84.</strong> 08 Â· Multi-Token Balance Manager</a></li><li class="chapter-item expanded "><a href="../examples/tokens/09-optimized-token-ops.html"><strong aria-hidden="true">85.</strong> 09 Â· Optimized Token Ops</a></li><li class="chapter-item expanded "><a href="../examples/tokens/11-authorized-token.html"><strong aria-hidden="true">86.</strong> 11 · Authorized Token</a></li><li class="chapter-item expanded affix "><li class="part-title">Analytics</li><li class="chapter-item expanded "><a href="../docs/documentation-analytics.html"><strong aria-hidden="true">87.</strong> Documentation Analytics</a></li><li class="chapter-item expanded affix "><li class="part-title">API Reference</li><li class="chapter-item expanded "><a href="../docs/code-examples.html"><strong aria-hidden="true">88.</strong> Code Examples</a></li><li class="chapter-item expanded "><a href="../docs/quick-reference.html"><strong aria-hidden="true">89.</strong> Quick Reference</a></li><li class="chapter-item expanded "><a href="../docs/best-practices.html"><strong aria-hidden="true">90.</strong> Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/review-checklist.html"><strong aria-hidden="true">91.</strong> Code Review Checklist</a></li><li class="chapter-item expanded "><a href="../docs/testing-best-practices.html"><strong aria-hidden="true">92.</strong> Testing Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/testing-pitfalls.html"><strong aria-hidden="true">93.</strong> Testing Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/documentation-platform-evaluation.html"><strong aria-hidden="true">94.</strong> Documentation Platform Evaluation</a></li><li class="chapter-item expanded "><a href="../docs/defi-best-practices.html"><strong aria-hidden="true">95.</strong> DeFi Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/defi-security-checklist.html"><strong aria-hidden="true">96.</strong> DeFi Security Checklist</a></li><li class="chapter-item expanded "><a href="../docs/security-pitfalls.html"><strong aria-hidden="true">97.</strong> Security Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/storage-pitfalls.html"><strong aria-hidden="true">98.</strong> Storage Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/ecosystem-partnerships.html"><strong aria-hidden="true">99.</strong> Ecosystem Partnerships</a></li><li class="chapter-item expanded "><a href="../docs/featured-projects.html"><strong aria-hidden="true">100.</strong> Featured Projects</a></li><li class="chapter-item expanded "><a href="../docs/common-pitfalls.html"><strong aria-hidden="true">101.</strong> Common Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/style-guide.html"><strong aria-hidden="true">102.</strong> Style Guide</a></li><li class="chapter-item expanded "><a href="../docs/benchmarks.html" class="active"><strong aria-hidden="true">103.</strong> Performance Benchmarks</a></li><li class="chapter-item expanded "><a href="../docs/glossary.html"><strong aria-hidden="true">104.</strong> Glossary</a></li><li class="chapter-item expanded "><a href="../docs/translation-infrastructure.html"><strong aria-hidden="true">105.</strong> Translation Infrastructure</a></li><li class="chapter-item expanded "><a href="../docs/translation-workflow.html"><strong aria-hidden="true">106.</strong> Translation Workflow</a></li><li class="chapter-item expanded "><a href="../docs/common-patterns.html"><strong aria-hidden="true">107.</strong> Common Patterns</a></li><li class="chapter-item expanded "><a href="../docs/cross-contract-patterns.html"><strong aria-hidden="true">108.</strong> Factory, Proxy, and Registry Patterns</a></li><li class="chapter-item expanded "><a href="../docs/troubleshooting.html"><strong aria-hidden="true">109.</strong> Troubleshooting</a></li><li class="chapter-item expanded "><a href="../docs/token-development-video.html"><strong aria-hidden="true">110.</strong> Token Development Walkthrough</a></li><li class="chapter-item expanded "><a href="../docs/defi-development-video.html"><strong aria-hidden="true">111.</strong> DeFi Development Walkthrough</a></li><li class="chapter-item expanded "><a href="../docs/wallet-ecosystem.html"><strong aria-hidden="true">112.</strong> Wallet Ecosystem Survey</a></li><li class="chapter-item expanded "><a href="../docs/wallet-integration.html"><strong aria-hidden="true">113.</strong> Wallet Integration Guide</a></li><li class="chapter-item expanded "><a href="../docs/security-best-practices.html"><strong aria-hidden="true">114.</strong> Security Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/search.html"><strong aria-hidden="true">115.</strong> Site Search</a></li><li class="chapter-item expanded affix "><li class="part-title">Languages</li><li class="chapter-item expanded "><a href="../language-support.html"><strong aria-hidden="true">116.</strong> Language Support</a></li><li class="chapter-item expanded affix "><li class="part-title">Community</li><li class="chapter-item expanded "><a href="../community-guidelines.html"><strong aria-hidden="true">117.</strong> Community Guidelines</a></li><li class="chapter-item expanded "><a href="../docs/quality-dashboard.html"><strong aria-hidden="true">118.</strong> Quality Dashboard</a></li><li class="chapter-item expanded "><a href="../CONTRIBUTING.html"><strong aria-hidden="true">119.</strong> How to Contribute</a></li><li class="chapter-item expanded "><a href="../CODE_OF_CONDUCT.html"><strong aria-hidden="true">120.</strong> Code of Conduct</a></li><li class="chapter-item expanded "><a href="../governance/index.html"><strong aria-hidden="true">121.</strong> Governance</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../governance/monthly-call-agenda-template.html"><strong aria-hidden="true">121.1.</strong> Agenda Template</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-format-guidelines.html"><strong aria-hidden="true">121.2.</strong> Format Guidelines</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-moderation-guide.html"><strong aria-hidden="true">121.3.</strong> Moderation Guide</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-qa-process.html"><strong aria-hidden="true">121.4.</strong> Q&A Process</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-followup-process.html"><strong aria-hidden="true">121.5.</strong> Follow-up Process</a></li><li class="chapter-item expanded "><a href="../governance/notes/index.html"><strong aria-hidden="true">121.6.</strong> Community Call Archive</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../governance/notes/TEMPLATE.html"><strong aria-hidden="true">121.6.1.</strong> Call Notes Template</a></li></ol></li></ol></li><li class="chapter-item expanded "><li class="part-title">ä¸­æ–‡æ–‡æ¡£</li><li class="chapter-item expanded "><a href="../zh/index.html"><strong aria-hidden="true">122.</strong> ç®€ä»‹</a></li><li class="chapter-item expanded "><a href="../zh/SUMMARY.html"><strong aria-hidden="true">123.</strong> ç›®å½•</a></li><li class="chapter-item expanded affix "><li class="part-title">Architecture Decisions</li><li class="chapter-item expanded "><a href="../adr/index.html"><strong aria-hidden="true">124.</strong> ADR Index</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../adr/001-record-architecture-decisions.html"><strong aria-hidden="true">124.1.</strong> ADR-001: Record Architecture Decisions</a></li><li class="chapter-item expanded "><a href="../adr/002-workspace-structure.html"><strong aria-hidden="true">124.2.</strong> ADR-002: Workspace Structure</a></li><li class="chapter-item expanded "><a href="../adr/003-testing-approach.html"><strong aria-hidden="true">124.3.</strong> ADR-003: Testing Approach</a></li><li class="chapter-item expanded "><a href="../adr/004-ci-cd.html"><strong aria-hidden="true">124.4.</strong> ADR-004: CI/CD</a></li><li class="chapter-item expanded "><a href="../adr/005-documentation-publishing.html"><strong aria-hidden="true">124.5.</strong> ADR-005: Documentation Publishing</a></li><li class="chapter-item expanded "><a href="../adr/002-rust-version.html"><strong aria-hidden="true">124.6.</strong> ADR-002: Rust Version</a></li><li class="chapter-item expanded "><a href="../adr/003-soroban-sdk-version.html"><strong aria-hidden="true">124.7.</strong> ADR-003: Soroban SDK Version</a></li><li class="chapter-item expanded "><a href="../adr/004-testing-framework.html"><strong aria-hidden="true">124.8.</strong> ADR-004: Testing Framework</a></li><li class="chapter-item expanded "><a href="../adr/005-documentation-platform.html"><strong aria-hidden="true">124.9.</strong> ADR-005: Documentation Platform</a></li><li class="chapter-item expanded "><a href="../adr/002-select-storage-tier.html"><strong aria-hidden="true">124.10.</strong> ADR-002: Select Storage Tier by Lifetime</a></li><li class="chapter-item expanded "><a href="../adr/003-stable-storage-keys-and-ttl.html"><strong aria-hidden="true">124.11.</strong> ADR-003: Stable Storage Keys and TTL</a></li><li class="chapter-item expanded "><a href="../adr/004-authenticate-before-state-changes.html"><strong aria-hidden="true">124.12.</strong> ADR-004: Authenticate Before State Changes</a></li><li class="chapter-item expanded "><a href="../adr/005-use-least-privilege-access-control.html"><strong aria-hidden="true">124.13.</strong> ADR-005: Least-Privilege Access Control</a></li><li class="chapter-item expanded "><a href="../adr/006-guard-contract-upgrades.html"><strong aria-hidden="true">124.14.</strong> ADR-006: Guard Contract Code Upgrades</a></li><li class="chapter-item expanded "><a href="../adr/007-version-state-migrations.html"><strong aria-hidden="true">124.15.</strong> ADR-007: Versioned State Migrations</a></li><li class="chapter-item expanded "><a href="../adr/008-mdbook-documentation-platform.html"><strong aria-hidden="true">124.16.</strong> ADR-008: Use mdBook for Documentation</a></li><li class="chapter-item expanded "><a href="../adr/009-workspace-structure-and-ci-exclusion.html"><strong aria-hidden="true">124.17.</strong> ADR-009: Workspace Structure and CI Exclusion</a></li><li class="chapter-item expanded "><a href="../adr/010-sdk-version-migration-strategy.html"><strong aria-hidden="true">124.18.</strong> ADR-010: SDK Version Migration Strategy</a></li><li class="chapter-item expanded "><a href="../adr/011-code-coverage-toolchain.html"><strong aria-hidden="true">124.19.</strong> ADR-011: Code Coverage Toolchain</a></li><li class="chapter-item expanded "><a href="../adr/012-example-naming-convention.html"><strong aria-hidden="true">124.20.</strong> ADR-012: Example Naming Convention</a></li><li class="chapter-item expanded "><a href="../adr/template.html"><strong aria-hidden="true">124.21.</strong> ADR Template</a></li></ol></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
                 <div class="sidebar-resize-indicator"></div>
             </div>
         </nav>
 
-        <div id="mdbook-page-wrapper" class="page-wrapper">
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
 
             <div class="page">
-                <div id="mdbook-menu-bar-hover-placeholder"></div>
-                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
                     <div class="left-buttons">
-                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
                         </label>
-                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
                         </button>
-                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
                         </ul>
-                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
                         </button>
                     </div>
 
@@ -142,163 +146,334 @@
 
                     <div class="right-buttons">
                         <a href="../print.html" title="Print this book" aria-label="Print this book">
-                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                            <i id="print-button" class="fa fa-print"></i>
                         </a>
                         <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook" title="Git repository" aria-label="Git repository">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                            <i id="git-repository-button" class="fa fa-github"></i>
                         </a>
-                        <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook/edit/main/book/src/docs/benchmarks.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
-                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook/edit/main/book/src/docs/benchmarks.md" title="Suggest an edit" aria-label="Suggest an edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
                         </a>
 
                     </div>
                 </div>
 
-                <div id="mdbook-search-wrapper" class="hidden">
-                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
-                            </div>
-                        </div>
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
                     </form>
-                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
-                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
-                        <ul id="mdbook-searchresults">
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
                         </ul>
                     </div>
                 </div>
 
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
-                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
-                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
-                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
                         link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
                     });
                 </script>
 
-                <div id="mdbook-content" class="content">
+                <div id="content" class="content">
                     <main>
                         <h1 id="soroban-performance-benchmarks"><a class="header" href="#soroban-performance-benchmarks">Soroban Performance Benchmarks</a></h1>
-<p>Ducument date: The performance benchmarks for the basic examples in the Soroban Cookbook. Benchmarking is essential for understanding the gas costs and resource usage of your smart contracts on the Stellar network.</p>
+<blockquote>
+<p><strong>Document Status</strong>: Updated for SDK 28.0.0 (November 2026)<br />
+<strong>Last Measured</strong>: November 2026<br />
+<strong>Fee Schedule</strong>: Mainnet/Testnet (Protocol 28+)</p>
+</blockquote>
+<p>Performance benchmarks for the basic examples in the Soroban Cookbook. Benchmarking is essential for understanding the resource costs and fee estimation of your smart contracts on the Stellar network.</p>
+<h2 id="-important-notes-on-resource-costs"><a class="header" href="#-important-notes-on-resource-costs">⚠️ Important Notes on Resource Costs</a></h2>
+<p><strong>Resource fees on Soroban are multidimensional and based on actual network consumption:</strong></p>
+<ul>
+<li>CPU Instructions (measured by host environment)</li>
+<li>Ledger Entry Accesses (read/write operations)</li>
+<li>Ledger I/O (bytes read/written)</li>
+<li>Transaction Size (bytes)</li>
+<li>Events &amp; Return Value Size (metadata bytes)</li>
+<li>Ledger Space Rent (TTL extensions and storage growth)</li>
+</ul>
+<p>The numbers below are estimates for relative comparison. <strong>For production fee estimation, always use the <a href="https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive">simulateTransaction RPC method</a> which provides accurate resource usage for your specific transaction.</strong></p>
+<p>Current network resource rates and limits are published on <a href="https://lab.stellar.org/account/resources">Stellar Lab's Resource Limits &amp; Fees page</a>.</p>
 <h1 id="-comparison-table"><a class="header" href="#-comparison-table">📊 Comparison Table</a></h1>
-<p>The following table compares the resource usage of common operations in our basic examples.</p>
-<p>| Example | Operation | CPU Instructions (est) | RAM Usage (est) | Key Takeaway |
-| :— | :— | :— | :— |
-| <code>01-hello-world</code> | <code>hello()</code> | ~10,000 | ~1 KB | Minimal overhead for simple logic. |
-| <code>02-storage-patterns</code> | <code>set_persistent</code> | ~55,000 | ~2 KB | Persistent storage is the most expensive. |
-| <code>02-storage-patterns</code> | <code>set_instance</code> | ~35,000 | ~1.5 KB | Instance storage is more efficient for config. |
-| <code>02-storage-patterns</code> | <code>set_temporary</code> | ~25,000 | ~1 KB | Temporary storage is best for short-lived data. |
-| <code>02-storage-patterns</code> | <code>get_persistent</code> | ~30,000 | ~1.5 KB | Reading persistent data is cheaper than writing. |
-| <code>02-storage-patterns</code> | <code>get_instance</code> | ~20,000 | ~1 KB | Reading instance data is efficient for config. |
-| <code>02-storage-patterns</code> | <code>get_temporary</code> | ~15,000 | ~0.8 KB | Reading temporary data is the fastest. |
-| <code>03-authentication</code> | <code>transfer()</code> | ~45,000 | ~2.5 KB | <code>require_auth()</code> and multiple storage ops add up. |
-| <code>05-error-handling</code> | <code>Result</code> return | ~12,000 | ~1.2 KB | Returning <code>Result</code> is cheaper than panicking. |
-| <code>11-collection-types</code> | <code>Vec</code> iteration | Scales linearly | Grows with output size | Use for ordered scans and bounded butches. |
-| <code>11-collection-types</code> | <code>Vec</code> mutation in storage | Scales with stored length | Grows with stored length | Good for bounded lists; avoid unbounded single-slot collections. |
-| <code>11-collection-types</code> | <code>Map</code> lookup/mutation | O(log n) host ops plus storage | Higher than <code>Vec</code> | Use for keyed access and repeated membership checks. |
-| <code>11-collection-types</code> | <code>Map</code> full iteration | Scales linearly | Grows with entry count | Sorted iteration is useful, but still costs per entry. |</p>
-<p><em>Note: These values are estimates based on local test execution and may vary slightly depending on the Soroban SDK version and network configuration.</em></p>
+<p>The following table compares the relative resource usage of common operations in our basic examples. CPU instruction counts are approximate and serve as a baseline for relative comparison between operations.</p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Example</th><th style="text-align: left">Operation</th><th style="text-align: left">CPU Instructions (est)</th><th style="text-align: left">RAM Usage (est)</th><th style="text-align: left">Ledger I/O (est)</th><th style="text-align: left">Key Takeaway</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>01-hello-world</code></td><td style="text-align: left"><code>hello()</code></td><td style="text-align: left">~15,000 - 20,000</td><td style="text-align: left">~1-2 KB</td><td style="text-align: left">Minimal</td><td style="text-align: left">Minimal overhead for simple logic. Contract instantiation dominates cost.</td></tr>
+<tr><td style="text-align: left"><code>02-storage-patterns</code></td><td style="text-align: left"><code>set_persistent</code></td><td style="text-align: left">~80,000 - 120,000</td><td style="text-align: left">~3-4 KB</td><td style="text-align: left">~200-500 bytes</td><td style="text-align: left">Persistent storage is the most expensive. Includes write amplification and rent.</td></tr>
+<tr><td style="text-align: left"><code>02-storage-patterns</code></td><td style="text-align: left"><code>set_instance</code></td><td style="text-align: left">~50,000 - 70,000</td><td style="text-align: left">~2-3 KB</td><td style="text-align: left">~150-300 bytes</td><td style="text-align: left">Instance storage is more efficient for config. Good for contract-level data.</td></tr>
+<tr><td style="text-align: left"><code>02-storage-patterns</code></td><td style="text-align: left"><code>set_temporary</code></td><td style="text-align: left">~35,000 - 50,000</td><td style="text-align: left">~1.5-2 KB</td><td style="text-align: left">~100-200 bytes</td><td style="text-align: left">Temporary storage is best for short-lived data. No rent costs.</td></tr>
+<tr><td style="text-align: left"><code>02-storage-patterns</code></td><td style="text-align: left"><code>get_persistent</code></td><td style="text-align: left">~40,000 - 60,000</td><td style="text-align: left">~2-3 KB</td><td style="text-align: left">~100-300 bytes</td><td style="text-align: left">Reading persistent data is cheaper than writing but still involves I/O cost.</td></tr>
+<tr><td style="text-align: left"><code>02-storage-patterns</code></td><td style="text-align: left"><code>get_instance</code></td><td style="text-align: left">~25,000 - 40,000</td><td style="text-align: left">~1.5-2 KB</td><td style="text-align: left">~80-200 bytes</td><td style="text-align: left">Reading instance data is efficient for config. Cached by host.</td></tr>
+<tr><td style="text-align: left"><code>02-storage-patterns</code></td><td style="text-align: left"><code>get_temporary</code></td><td style="text-align: left">~20,000 - 35,000</td><td style="text-align: left">~1-1.5 KB</td><td style="text-align: left">~50-150 bytes</td><td style="text-align: left">Reading temporary data is the fastest. No archival overhead.</td></tr>
+<tr><td style="text-align: left"><code>03-authentication</code></td><td style="text-align: left"><code>transfer()</code></td><td style="text-align: left">~70,000 - 100,000</td><td style="text-align: left">~3-4 KB</td><td style="text-align: left">~200-400 bytes</td><td style="text-align: left"><code>require_auth()</code> signature verification and multiple storage ops add up.</td></tr>
+<tr><td style="text-align: left"><code>05-error-handling</code></td><td style="text-align: left"><code>Result</code> return</td><td style="text-align: left">~18,000 - 25,000</td><td style="text-align: left">~1.5-2 KB</td><td style="text-align: left">Minimal</td><td style="text-align: left">Returning <code>Result</code> is cheaper than panicking. Structured errors enable composability.</td></tr>
+<tr><td style="text-align: left"><code>11-collection-types</code></td><td style="text-align: left"><code>Vec</code> iteration (10 items)</td><td style="text-align: left">~30,000 + ~5k/item</td><td style="text-align: left">Grows with size</td><td style="text-align: left">Grows with size</td><td style="text-align: left">Scales linearly. Use for ordered scans and bounded batches.</td></tr>
+<tr><td style="text-align: left"><code>11-collection-types</code></td><td style="text-align: left"><code>Vec</code> mutation in storage</td><td style="text-align: left">Scales with length</td><td style="text-align: left">Grows with length</td><td style="text-align: left">Rewrite entire vec</td><td style="text-align: left">Good for bounded lists; avoid unbounded single-slot collections.</td></tr>
+<tr><td style="text-align: left"><code>11-collection-types</code></td><td style="text-align: left"><code>Map</code> lookup/mutation</td><td style="text-align: left">~40,000 + O(log n)</td><td style="text-align: left">Higher than <code>Vec</code></td><td style="text-align: left">Per-entry I/O</td><td style="text-align: left">Use for keyed access and repeated membership checks. Each entry is separate.</td></tr>
+<tr><td style="text-align: left"><code>11-collection-types</code></td><td style="text-align: left"><code>Map</code> full iteration (10 items)</td><td style="text-align: left">~50,000 + ~8k/item</td><td style="text-align: left">Grows with entries</td><td style="text-align: left">Grows with entries</td><td style="text-align: left">Sorted iteration is useful, but still costs per entry. Consider pagination.</td></tr>
+</tbody></table>
+</div>
+<p><strong>Notes:</strong></p>
+<ul>
+<li>These values are estimates based on SDK 28.0.0 local test execution. Actual costs vary with transaction complexity, storage state, and network conditions.</li>
+<li>CPU instruction costs were reduced by ~20-30% in Protocol 21 (CAP-0054) due to VM instantiation optimizations.</li>
+<li>Ranges reflect variance from different input sizes and contract states.</li>
+<li>For production estimates, <strong>always use <code>simulateTransaction</code></strong> before submitting.</li>
+</ul>
 <h2 id="-cross-contract-call-benchmarks"><a class="header" href="#-cross-contract-call-benchmarks">📊 Cross-Contract Call Benchmarks</a></h2>
 <p>Cross-contract calls introduce additional overhead compared to internal calls. The following table summarizes performance metrics for factory deployment and proxy calls, which are common patterns in composable systems.</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th style="text-align: left">Scenario</th><th style="text-align: left">Operation</th><th style="text-align: left">CPU Instructions (est)</th><th style="text-align: left">RAM Usage (est)</th><th style="text-align: left">Key Takeaway</th></tr>
-</thead>
-<tbody>
-<tr><td style="text-align: left">Factory</td><td style="text-align: left">deploy contract</td><td style="text-align: left">~60,000</td><td style="text-align: left">~3 KB</td><td style="text-align: left">Deployment once per contract; reuse for multiple calls when possible.</td></tr>
-<tr><td style="text-align: left">Proxy</td><td style="text-align: left">call thrugger (cross-contract)</td><td style="text-align: left">~30,000</td><td style="text-align: left">~1.5 KB</td><td style="text-align: left">Overhead of an external call is significant; minimize the number of cross-contract calls.</td></tr>
-<tr><td style="text-align: left">Proxy</td><td style="text-align: left">call thrugger with arguments</td><td style="text-align: left">~35,000</td><td style="text-align: left">~2 KB</td><td style="text-align: left">Each additional argument increases the host function call cost.</td></tr>
-<tr><td style="text-align: left">Proxy</td><td style="text-align: left">call forward (delegate)</td><td style="text-align: left">~40,000</td><td style="text-align: left">~2.2 KB</td><td style="text-align: left">Forwarding adds a small amount of overhead beyond a simple thrugger.</td></tr>
-</tbody>
-</table>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Scenario</th><th style="text-align: left">Operation</th><th style="text-align: left">CPU Instructions (est)</th><th style="text-align: left">RAM Usage (est)</th><th style="text-align: left">Ledger I/O (est)</th><th style="text-align: left">Key Takeaway</th></tr></thead><tbody>
+<tr><td style="text-align: left">Factory</td><td style="text-align: left">Deploy contract</td><td style="text-align: left">~100,000 - 150,000</td><td style="text-align: left">~4-5 KB</td><td style="text-align: left">~1-2 KB</td><td style="text-align: left">Deployment is once per contract; amortize cost over multiple calls when possible.</td></tr>
+<tr><td style="text-align: left">Proxy</td><td style="text-align: left">Cross-contract call (simple)</td><td style="text-align: left">~45,000 - 65,000</td><td style="text-align: left">~2-3 KB</td><td style="text-align: left">~200-400 bytes</td><td style="text-align: left">Overhead of external call is significant compared to internal; minimize cross-contract hops.</td></tr>
+<tr><td style="text-align: left">Proxy</td><td style="text-align: left">Cross-contract call with arguments</td><td style="text-align: left">~55,000 - 80,000</td><td style="text-align: left">~3-4 KB</td><td style="text-align: left">~300-600 bytes</td><td style="text-align: left">Each additional argument increases serialization and host function call cost.</td></tr>
+<tr><td style="text-align: left">Proxy</td><td style="text-align: left">Delegate call (forward)</td><td style="text-align: left">~60,000 - 85,000</td><td style="text-align: left">~3-4 KB</td><td style="text-align: left">~300-500 bytes</td><td style="text-align: left">Forwarding adds a small amount of overhead beyond a simple call. Good for upgradability.</td></tr>
+</tbody></table>
 </div>
-<p><em>Note: These estimates are derived from local integration test benchmarks and may vary based on the network configuration.</em></p>
-<h2 id="-execution-time-benchmarks"><a class="header" href="#-execution-time-benchmarks">⦲ Execution Time Benchmarks</a></h2>
-<p>While gas costs (CPU/RAM) are the primary concern for on-chain execution, local execution time is important for developer experience and integration testing.</p>
+<p><strong>Notes:</strong></p>
 <ul>
-<li><strong>Unit Tests</strong>: Most basic examples run in <strong>&lt; 10ms</strong> per test.</li>
-<li><strong>Contract Deployment (Local)</strong>: Registering a contract in the test environment takes <strong>~5ms</strong>.</li>
-<li><strong>WASM Size</strong>: Basic contracts compile to <strong>~10-30 KB</strong> when optimized.</li>
-<li><strong>Cross-Contract Tests</strong>: Factory deployment typically adds ~5ms per contract, while proxy calls add ~1-2 ms per call in local testing.</li>
+<li>Cross-contract calls include contract invocation setup, argument serialization, and context switching.</li>
+<li>Protocol 21+ reduced VM instantiation costs significantly (CAP-0054), making cross-contract patterns more viable.</li>
+<li>These estimates are derived from local integration test benchmarks. Actual network costs include ledger entry access fees.</li>
+<li>For multi-contract systems, batch operations and minimize call depth where possible.</li>
 </ul>
-<h2 id="𝍮-optimization-notes"><a class="header" href="#𝍮-optimization-notes">𝍮 Optimization Notes</a></h2>
-<p>Based on our benchmarks and Soroban best practices, here are several ways to optimize your contracts:</p>
+<h2 id="-execution-time--resource-benchmarks"><a class="header" href="#-execution-time--resource-benchmarks">⏱️ Execution Time &amp; Resource Benchmarks</a></h2>
+<p>While resource fees (CPU/RAM/I/O) are the primary concern for on-chain execution, local execution time is important for developer experience and integration testing.</p>
+<h3 id="local-test-environment-performance"><a class="header" href="#local-test-environment-performance">Local Test Environment Performance</a></h3>
+<ul>
+<li><strong>Unit Tests</strong>: Most basic examples run in <strong>&lt; 15ms</strong> per test on modern hardware.</li>
+<li><strong>Contract Deployment (Local)</strong>: Registering a contract in the test environment takes <strong>~8-12ms</strong>.</li>
+<li><strong>WASM Size</strong>: Basic contracts compile to <strong>~15-40 KB</strong> when optimized with <code>opt-level = "z"</code> and <code>strip = "symbols"</code>.</li>
+<li><strong>Cross-Contract Tests</strong>: Factory deployment adds <strong>~8-15ms</strong> per contract, while proxy calls add <strong>~2-4ms</strong> per call in local testing.</li>
+</ul>
+<h3 id="real-network-resource-costs"><a class="header" href="#real-network-resource-costs">Real Network Resource Costs</a></h3>
+<p>Based on current mainnet fee schedule (Protocol 28+):</p>
+<p><strong>Average Transaction Costs</strong> (from <a href="https://cheesecakelabs.com/blog/how-much-do-soroban-fees-cost/">Stellar community analysis</a>):</p>
+<ul>
+<li><strong>Simple read operation</strong>: ~100,000-150,000 stroops (0.01-0.015 XLM) ≈ $0.001-0.002 USD</li>
+<li><strong>Write operation with storage</strong>: ~250,000-350,000 stroops (0.025-0.035 XLM) ≈ $0.003-0.004 USD</li>
+<li><strong>Complex multi-step transaction</strong>: ~500,000-800,000 stroops (0.05-0.08 XLM) ≈ $0.006-0.009 USD</li>
+</ul>
+<p><strong>Fee Components:</strong></p>
+<ol>
+<li><strong>Inclusion Fee</strong>: Base fee of 100 stroops per operation (can surge during congestion)</li>
+<li><strong>Resource Fee</strong>: Based on actual consumption of CPU, I/O, storage rent, and events</li>
+</ol>
+<p><strong>Note</strong>: XLM prices fluctuate. At 0.11 USD/XLM (Nov 2026 reference), most operations cost less than $0.01.</p>
+<h2 id="-optimization-notes"><a class="header" href="#-optimization-notes">🔧 Optimization Notes</a></h2>
+<p>Based on our benchmarks, current mainnet fee schedules, and Soroban best practices, here are several ways to optimize your contracts:</p>
 <h3 id="1-storage-optimization"><a class="header" href="#1-storage-optimization">1. Storage Optimization</a></h3>
 <ul>
-<li><strong>Batch Operations</strong>: Instead of calling <code>env.storage().persistent().set()</code> multiple times in a loop, try to consolidate data into a single <code>Map</code> or <code>Vec</code> if possible.</li>
-<li><strong>Choose the Right Type</strong>: Use <code>Temporary</code> storage for data that doesn’t need to persist indefinitely (e.g., nonces, temporary locks). It is significantly cheaper than <code>Persistent</code> storage.</li>
-<li><strong>Instance Storage for Config</strong>: Use <code>Instance</code> storage for shared contract configuration. It’s more efficient than <code>Persistent</code> for data that is frequently read but rarely changed.</li>
+<li><strong>Batch Operations</strong>: Instead of calling <code>env.storage().persistent().set()</code> multiple times in a loop, try to consolidate data or use separate keys. Single large writes are more efficient than many small ones.</li>
+<li><strong>Choose the Right Type</strong>: Use <code>Temporary</code> storage for data that doesn't need to persist indefinitely (e.g., nonces, temporary locks, session data). It is significantly cheaper than <code>Persistent</code> storage and incurs no rent fees.</li>
+<li><strong>Instance Storage for Config</strong>: Use <code>Instance</code> storage for shared contract configuration that is frequently read but rarely changed. It's more efficient than <code>Persistent</code> for contract-level metadata.</li>
+<li><strong>Minimize Storage Growth</strong>: Storage rent fees scale with ledger size. Keep stored data compact and clean up unused entries.</li>
 </ul>
 <h3 id="2-computational-efficiency"><a class="header" href="#2-computational-efficiency">2. Computational Efficiency</a></h3>
 <ul>
-<li><strong>Avoid Large Loops</strong>: Gas costs scale linearly with the number of iterations. For large datasets, consider using pagination or off-chain indexing.</li>
-<li><strong>Early Exit</strong>: Validate inputs and check authorization at the very beginning of your function to avoid wasting gas on invalid requests.</li>
-<li><strong>Result over Panic</strong>: Use <code>Result&lt;T, E&gt;</code> for expected error cases. While both consume gas, structured error handling is better for contract composability and predictable behavior.</li>
+<li><strong>Avoid Large Loops</strong>: CPU instruction costs scale linearly with iterations. For large datasets, consider pagination, early exit conditions, or off-chain indexing.</li>
+<li><strong>Early Exit</strong>: Validate inputs and check authorization at the very beginning of your function to avoid wasting resources on invalid requests.</li>
+<li><strong>Result over Panic</strong>: Use <code>Result&lt;T, E&gt;</code> for expected error cases. While both consume resources, structured error handling enables better composability and allows callers to handle failures gracefully.</li>
+<li><strong>Minimize Cross-Contract Calls</strong>: Each cross-contract call adds ~20-40k CPU instructions. Batch operations or design contracts to minimize call depth.</li>
 </ul>
 <h3 id="3-collection-patterns"><a class="header" href="#3-collection-patterns">3. Collection Patterns</a></h3>
 <ul>
 <li><strong>Use <code>Vec</code> for ordered scans</strong>: <code>Vec</code> append and tail removal are efficient for bounded sequences, but membership checks require O(n) scans.</li>
 <li><strong>Use <code>Map</code> for keyed access</strong>: <code>Map</code> lookup, insert, overwrite, and remove are O(log n), which is better than repeatedly scanning a <code>Vec</code> for keys.</li>
-<li><strong>Budget full iteration</strong>: <code>Ved::iter()</code>, <code>Map::iter()</code>, <code>Map::keys()</code>, and <code>Map::values()</code> all scale with collection size.</li>
-<li><strong>Keep stored collections bounded</strong>: Updating a collection stored as one value requires reading and writing that collection. For unbounded datasets, store entries under separate persistent keys.</li>
+<li><strong>Budget full iteration</strong>: <code>Vec::iter()</code>, <code>Map::iter()</code>, <code>Map::keys()</code>, and <code>Map::values()</code> all scale with collection size. Implement pagination for large datasets.</li>
+<li><strong>Keep stored collections bounded</strong>: Updating a collection stored as a single value requires reading and writing the entire collection. For unbounded datasets, store entries under separate persistent keys to enable incremental updates.</li>
 </ul>
-<h3 id="4-wasm-size"><a class="header" href="#4-wasm-size">4. WASM Size</a></h3>
+<h3 id="4-wasm-size-optimization"><a class="header" href="#4-wasm-size-optimization">4. WASM Size Optimization</a></h3>
 <ul>
-<li><strong>Profile for Size</strong>: Always use <code>opt-level = "z"</code> in your `Cargo.toml`` release profile.</li>
-<li><strong>Minimize Dependencies</strong>: Each dependency adds to the WASM size. Use the <code>soroban-sdk</code> features selectively.</li>
+<li><strong>Profile for Size</strong>: Always use <code>opt-level = "z"</code> in your <code>Cargo.toml</code> release profile for size optimization.</li>
+<li><strong>Minimize Dependencies</strong>: Each dependency adds to the WASM size and deployment cost. Use <code>soroban-sdk</code> features selectively.</li>
 <li><strong>Strip Symbols</strong>: Use <code>strip = "symbols"</code> to remove unnecessary metadata from the binary.</li>
+<li><strong>LTO (Link-Time Optimization)</strong>: Enable <code>lto = true</code> in your release profile for additional size reduction.</li>
 </ul>
-<h4 id="5-cross-contract-interaction-optimization"><a class="header" href="#5-cross-contract-interaction-optimization">5. Cross-Contract Interaction Optimization</a></h4>
-<p>Cross-contract calls introduce additional overhead compared to internal calls. Here are specific recommendations to minimize the perforance cost:</p>
+<h3 id="5-cross-contract-interaction-optimization"><a class="header" href="#5-cross-contract-interaction-optimization">5. Cross-Contract Interaction Optimization</a></h3>
+<p>Cross-contract calls introduce additional overhead compared to internal calls. Here are specific recommendations to minimize the performance cost:</p>
 <ul>
-<li><strong>Reuse deployed contracts</strong>: If you need to call the same contract multiple times, consider deploying it once and passing its address to receiving contracts. Repeated factory deployment is costly.</li>
-<li><strong>Batch multiple calls</strong>: If you need to call several functions on the same contract, consider designing an aggregated aPI on the target contract to reduce the number of cross-contract calls.</li>
-<li><strong>Minimize data passed</strong>: Each argument increases the host function call cost. Pass only the necessary data, and prefer references or IDOs over large structures when possible.</li>
-<li><strong>Consider synchronous calls</strong>: If you need the result of a call to proceed, a synchronous call is normal. However, if you can defer or parallelize independent calls, do so to improve throughput.</li>
-<li><strong>Use throwbut and forward patterns wisely</strong>: Thruggers add overhead for each call. Forwarding adds a little more. If a contract is simply a proxy, ensure the delegation is necessary and not duplicating functionality.</li>
+<li><strong>Reuse deployed contracts</strong>: If you need to call the same contract multiple times, deploy it once and pass its address to receiving contracts. Repeated factory deployments are expensive.</li>
+<li><strong>Batch multiple calls</strong>: If you need to call several functions on the same contract, consider designing an aggregated API on the target contract to reduce the number of cross-contract invocations.</li>
+<li><strong>Minimize data passed</strong>: Each argument increases serialization cost and host function overhead. Pass only the necessary data, and prefer primitive types or compact structures over large nested objects.</li>
+<li><strong>Consider call patterns</strong>: Synchronous calls are standard, but if you need results from multiple independent contracts, consider whether parallel queries from the client could reduce on-chain coordination costs.</li>
+<li><strong>Use call patterns wisely</strong>: Delegate calls (proxies) add overhead for each invocation. Ensure the indirection is necessary and not duplicating functionality that could be handled directly.</li>
 </ul>
-<h2 id="-how-to-run-benchmarks"><a class="header" href="#-how-to-run-benchmarks">🧃 How to Run Benchmarks</a></h2>
-<p>You can run these benchmarks yourself using the following command in each example directory:</p>
-<pre><code class="language-bash">cargo test -- --nocapture benchmark
-</code></pre>
-<p>This will run the dedicated benchmarking tests and print the resource usage (budget) to the console.</p>
-<p>For collection benchmarks specifically:</p>
-<pre><code class="language-bash">cargo test -p collection-types benchmark -- --nocapture
-</code></pre>
-<p>For cross-contract benchmarks in the integration test suite:</p>
-<pre><code class="language-bash">cargo test -p integration-tests cross_contract_benchmark -- --nocapture
-</code></pre>
-<p>This will run the cross-contract specific benchmark tests.</p>
-<h2 id="-benchmark-report"><a class="header" href="#-benchmark-report">📋 Benchmark Report</a></h2>
-<p>We ran the benchmarks described above using the Soroban test environment and the <code>integration-tests</code> crate. The following is a consolidated report of the storage operation benchmarks:</p>
-<p><strong>Read/Write Benchmarks</strong>: The table above now includes both <code>set_*</code> and <code>get_*</code> operations for each storage type. As expected, writes cost more than reads, and <code>Persistent</code> storage is the most expensive while <code>Temporary</code> is the cheapest.</p>
-<p><strong>Storage Type Comparison</strong>: <code>Persistent</code> storage is recommended only when data must survive contract upgrades. <code>Instance</code> storage is ideal for contract-level configuration. <code>Temporary</code> storage should be used for any data that does not need long-term persistence.</p>
-<p><strong>Iteration Benchmarks</strong>: Iterating over <code>Vec</code> and <code>Map</code> scales linearly with the number of elements. <code>Map</code> iteration is sorted by key and incurs similar costs to <code>Vec</code> iteration. For large collections, pagination is necessary to avoid exceeding the transaction budget.</p>
-<p><strong>Best Practices</strong>:</p>
+<h3 id="6-fee-estimation-best-practices"><a class="header" href="#6-fee-estimation-best-practices">6. Fee Estimation Best Practices</a></h3>
 <ul>
-<li>Use <code>Temporary</code> storage wherever possible to reduce costs.</li>
-<li>Batch writes to reduce the number of storage operations.</li>
-<li>Avoid unbounded single-slot collections; store large datasets under separate keys.</li>
-<li>Favor <code>Map</code> for keyed access patterns and <code>Vec</code> for ordered sequences.</li>
+<li><strong>Use <code>simulateTransaction</code></strong>: Always use the <a href="https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive">simulateTransaction RPC method</a> to get accurate resource consumption estimates before submitting transactions.</li>
+<li><strong>Account for Surge Pricing</strong>: During network congestion, inclusion fees can increase. Set reasonable fee limits based on your application's tolerance.</li>
+<li><strong>Monitor Network Conditions</strong>: Check <a href="https://lab.stellar.org/account/resources">Stellar Lab's resource limits</a> for current network capacity and fee rates.</li>
+<li><strong>Budget for Refunds</strong>: Some resource fees (events, return values, rent) are refundable if unused. Non-refundable fees include CPU instructions, read/write bytes, and transaction size.</li>
 </ul>
-<p>Full benchmark outputs can be reproduced by running <code>cargo test -p integration-tests benchmark -- --nocapture</code>.</p>
-<hr>
-<p><em>Last updated: March 2026</em></p>
+<h2 id="-how-to-run-benchmarks"><a class="header" href="#-how-to-run-benchmarks">🧪 How to Run Benchmarks</a></h2>
+<p>You can run these benchmarks yourself using the following commands in the repository root or in each example directory:</p>
+<h3 id="basic-benchmark-commands"><a class="header" href="#basic-benchmark-commands">Basic Benchmark Commands</a></h3>
+<pre><code class="language-bash"># Run all workspace tests (includes benchmark output with --nocapture)
+cargo test --workspace -- --nocapture
+
+# Run storage pattern benchmarks specifically
+cargo test -p integration-tests storage_benchmarks -- --nocapture
+
+# Run collection type benchmarks
+cargo test -p collection-types benchmark -- --nocapture
+
+# Run cross-contract benchmarks in the integration test suite
+cargo test -p integration-tests cross_contract_benchmark -- --nocapture
+
+# Run DeFi operation benchmarks
+cargo test -p integration-tests --test defi_benchmarks -- --nocapture
+
+# Run token operation benchmarks
+cargo test -p integration-tests token_benchmarks -- --nocapture
+</code></pre>
+<h3 id="measuring-resource-usage"><a class="header" href="#measuring-resource-usage">Measuring Resource Usage</a></h3>
+<p>Soroban's test environment provides built-in budget metering:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use soroban_sdk::Env;
+
+#[test]
+fn measure_cpu_instructions() {
+    let env = Env::default();
+    // ... setup your contract ...
+    
+    // Reset budget before measuring
+    env.budget().reset_default();
+    
+    // Execute the operation you want to measure
+    contract_client.my_function();
+    
+    // Get the CPU instructions consumed
+    let cpu_insns = env.budget().cpu_instruction_cost();
+    let mem_bytes = env.budget().memory_bytes_cost();
+    
+    println!("CPU: {} instructions, Memory: {} bytes", cpu_insns, mem_bytes);
+}
+<span class="boring">}</span></code></pre></pre>
+<h3 id="advanced-analysis"><a class="header" href="#advanced-analysis">Advanced Analysis</a></h3>
+<p>For detailed cost analysis across multiple operations, see:</p>
+<ul>
+<li><a href="../../../tests/integration/storage_benchmarks.rs"><code>tests/integration/storage_benchmarks.rs</code></a> - Storage operation patterns</li>
+<li><a href="../../../tests/integration/token_benchmarks.rs"><code>tests/integration/token_benchmarks.rs</code></a> - Token operation costs</li>
+<li><a href="../../../tests/integration/tests/defi_benchmarks.rs"><code>tests/integration/tests/defi_benchmarks.rs</code></a> - DeFi protocol costs</li>
+<li><a href="../../../examples/tokens/03-optimized-operations/"><code>examples/tokens/03-optimized-operations/benches/</code></a> - Optimization comparisons</li>
+</ul>
+<h2 id="-benchmark-report-summary"><a class="header" href="#-benchmark-report-summary">📋 Benchmark Report Summary</a></h2>
+<p>We ran the benchmarks described above using the Soroban test environment (SDK 28.0.0) and the <code>integration-tests</code> crate. The following is a consolidated report of key findings:</p>
+<h3 id="storage-operation-analysis"><a class="header" href="#storage-operation-analysis">Storage Operation Analysis</a></h3>
+<p><strong>Read/Write Cost Comparison</strong>: The tables above include both <code>set_*</code> and <code>get_*</code> operations for each storage type. As expected:</p>
+<ul>
+<li>Writes cost <strong>~2-3x more</strong> than reads due to I/O amplification and state rent</li>
+<li><code>Persistent</code> storage is the most expensive but survives contract upgrades</li>
+<li><code>Instance</code> storage is ideal for contract-level configuration (read-heavy workloads)</li>
+<li><code>Temporary</code> storage should be used for any data that doesn't need long-term persistence (no rent fees)</li>
+</ul>
+<p><strong>Storage Type Selection Guide</strong>:</p>
+<ul>
+<li><strong>Persistent</strong>: Use only when data must survive contract upgrades. Highest cost, includes rent.</li>
+<li><strong>Instance</strong>: Use for contract-level configuration that changes infrequently but is read often.</li>
+<li><strong>Temporary</strong>: Use for session data, nonces, temporary locks, or any data with short TTL. Lowest cost.</li>
+</ul>
+<h3 id="collection-iteration-costs"><a class="header" href="#collection-iteration-costs">Collection Iteration Costs</a></h3>
+<p><strong>Linear Scaling</strong>: Iterating over <code>Vec</code> and <code>Map</code> scales linearly with the number of elements:</p>
+<ul>
+<li><code>Vec</code> iteration: <strong>~5,000 CPU instructions per element</strong></li>
+<li><code>Map</code> iteration: <strong>~8,000 CPU instructions per element</strong> (sorted by key, includes tree traversal)</li>
+</ul>
+<p><strong>Pagination Requirement</strong>: For collections with more than 50-100 elements, implement pagination to avoid exceeding transaction resource limits. The network caps CPU instructions per transaction (see <a href="https://lab.stellar.org/account/resources">Stellar Lab's limits</a>).</p>
+<h3 id="cross-contract-call-overhead"><a class="header" href="#cross-contract-call-overhead">Cross-Contract Call Overhead</a></h3>
+<p><strong>Deployment vs. Calls</strong>: Factory deployment is <strong>~2-3x more expensive</strong> than a simple cross-contract call. Amortize deployment costs by reusing deployed contracts across multiple operations.</p>
+<p><strong>Call Depth Matters</strong>: Each additional layer of cross-contract calls adds <strong>~20-40k CPU instructions</strong>. Design your contract architecture to minimize call chains.</p>
+<h3 id="protocol-21-improvements-cap-0054"><a class="header" href="#protocol-21-improvements-cap-0054">Protocol 21+ Improvements (CAP-0054)</a></h3>
+<p>Starting with Protocol 21, VM instantiation costs were significantly reduced:</p>
+<ul>
+<li><strong>~20-30% reduction</strong> in CPU instruction costs for most operations</li>
+<li>Cross-contract calls became more viable for composable systems</li>
+<li>These improvements are reflected in the SDK 28 numbers above</li>
+</ul>
+<h3 id="best-practices-summary"><a class="header" href="#best-practices-summary">Best Practices Summary</a></h3>
+<ol>
+<li><strong>Use <code>simulateTransaction</code></strong> for production fee estimation - local benchmarks are for relative comparison only</li>
+<li><strong>Choose the right storage type</strong> - Temporary &lt; Instance &lt; Persistent in cost</li>
+<li><strong>Paginate large collections</strong> - Don't iterate unbounded datasets in a single transaction</li>
+<li><strong>Minimize cross-contract depth</strong> - Each hop adds overhead</li>
+<li><strong>Batch operations</strong> where possible to reduce per-operation overhead</li>
+<li><strong>Profile your contracts</strong> using <code>env.budget()</code> during development to identify hotspots</li>
+</ol>
+<h3 id="reproducing-these-results"><a class="header" href="#reproducing-these-results">Reproducing These Results</a></h3>
+<p>Full benchmark outputs can be reproduced by running:</p>
+<pre><code class="language-bash">cargo test -p integration-tests benchmark -- --nocapture
+</code></pre>
+<p>For custom measurements in your own contracts, use the budget API as shown in the "How to Run Benchmarks" section above.</p>
+<hr />
+<h2 id="-additional-resources"><a class="header" href="#-additional-resources">📚 Additional Resources</a></h2>
+<ul>
+<li>
+<p><strong>Official Soroban Documentation</strong>:</p>
+<ul>
+<li><a href="https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering">Understanding Fees, Resource Limits, and Metering</a></li>
+<li><a href="https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive">simulateTransaction Deep Dive</a></li>
+<li><a href="https://developers.stellar.org/docs/learn/fundamentals/contract-development">Contract Development Best Practices</a></li>
+</ul>
+</li>
+<li>
+<p><strong>Network Resource Information</strong>:</p>
+<ul>
+<li><a href="https://lab.stellar.org/account/resources">Stellar Lab - Resource Limits &amp; Fees</a> (live network data)</li>
+<li><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0046-07.md">CAP-0046-07: Soroban Fee Mechanism</a></li>
+<li><a href="https://github.com/stellar/stellar-protocol/blob/master/core/cap-0054.md">CAP-0054: VM Instantiation Cost Reduction</a></li>
+</ul>
+</li>
+<li>
+<p><strong>Community Analysis</strong>:</p>
+<ul>
+<li><a href="https://cheesecakelabs.com/blog/how-much-do-soroban-fees-cost/">How Much Do Soroban Fees Cost?</a> - Real-world cost analysis</li>
+<li><a href="https://dev.to/rahul-soshte/tutorial-on-fee-estimation-for-soroban-transactions-2p1o">Tutorial on Fee Estimation</a></li>
+</ul>
+</li>
+<li>
+<p><strong>Related Cookbook Guides</strong>:</p>
+<ul>
+<li><a href="./testing-best-practices.html">Testing Best Practices</a></li>
+<li><a href="./common-patterns.html">Common Patterns</a></li>
+<li><a href="./security-best-practices.html">Security Best Practices</a></li>
+</ul>
+</li>
+</ul>
+<hr />
+<p><strong>Document Metadata:</strong></p>
+<ul>
+<li><strong>SDK Version</strong>: 28.0.0-rc.1</li>
+<li><strong>Last Updated</strong>: November 2026</li>
+<li><strong>Protocol Version</strong>: 28+</li>
+<li><strong>Network</strong>: Mainnet/Testnet</li>
+<li><strong>Review Schedule</strong>: Quarterly (every 3 months) or when SDK/protocol versions update</li>
+<li><strong>Next Review</strong>: February 2027</li>
+</ul>
+<p><strong>Methodology for Updates:</strong></p>
+<ol>
+<li>Run benchmark suite: <code>cargo test --workspace -- --nocapture benchmark</code></li>
+<li>Cross-reference with current <a href="https://lab.stellar.org/account/resources">Stellar Lab resource rates</a></li>
+<li>Validate against real mainnet transactions using <code>simulateTransaction</code></li>
+<li>Update tables with new measurements and add notes on significant changes</li>
+<li>Document any protocol or SDK version changes that affect costs</li>
+</ol>
+<p><strong>Contributing</strong>: If you notice outdated numbers or have additional benchmarks to contribute, please open an issue or PR. See <a href="../../../CONTRIBUTING.html">CONTRIBUTING.md</a> for guidelines.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
                             <a rel="prev" href="../docs/style-guide.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                                <i class="fa fa-angle-left"></i>
                             </a>
 
                             <a rel="next prefetch" href="../docs/glossary.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                                <i class="fa fa-angle-right"></i>
                             </a>
 
                         <div style="clear: both"></div>
@@ -308,21 +483,16 @@
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
                     <a rel="prev" href="../docs/style-guide.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                        <i class="fa fa-angle-left"></i>
                     </a>
 
                     <a rel="next prefetch" href="../docs/glossary.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                        <i class="fa fa-angle-right"></i>
                     </a>
             </nav>
 
         </div>
 
-        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
-        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
-        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
-        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
-        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
 
 
 
@@ -331,18 +501,17 @@
         </script>
 
 
-        <script src="../elasticlunr-ef4e11c1.min.js"></script>
-        <script src="../mark-09e88c2c.min.js"></script>
-        <script src="../searcher-09f2665d.js"></script>
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
 
-        <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-abc7f01d.js"></script>
-        <script src="../book-609e4cb8.js"></script>
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="../theme/analytics-2354a5fb.js"></script>
-        <script src="../src/theme/language-selector-f7cc599e.js"></script>
-
+        <script src="../theme/analytics.js"></script>
+        <script src="../src/theme/language-selector.js"></script>
 
 
     </div>

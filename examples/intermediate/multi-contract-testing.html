@@ -1,0 +1,765 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Multi-Contract Testing - Soroban Cookbook</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="A comprehensive guide to building smart contracts on Stellar with Soroban">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon.svg">
+        <link rel="shortcut icon" href="../../favicon.png">
+        <link rel="stylesheet" href="../../css/variables.css">
+        <link rel="stylesheet" href="../../css/general.css">
+        <link rel="stylesheet" href="../../css/chrome.css">
+        <link rel="stylesheet" href="../../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="../../highlight.css">
+        <link rel="stylesheet" href="../../tomorrow-night.css">
+        <link rel="stylesheet" href="../../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../src/theme/language-selector.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "rust";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="../../index.html">Introduction</a></li><li class="chapter-item expanded affix "><li class="part-title">Getting Started</li><li class="chapter-item expanded "><a href="../../guides/getting-started.html"><strong aria-hidden="true">1.</strong> Setup Environment</a></li><li class="chapter-item expanded "><a href="../../guides/macos-setup.html"><strong aria-hidden="true">2.</strong> macOS Setup Guide</a></li><li class="chapter-item expanded affix "><li class="part-title">Community</li><li class="chapter-item expanded "><a href="../../community-calls.html"><strong aria-hidden="true">3.</strong> Community Calls</a></li><li class="chapter-item expanded affix "><li class="part-title">Guides</li><li class="chapter-item expanded "><a href="../../guides/testing.html"><strong aria-hidden="true">4.</strong> Testing Guide</a></li><li class="chapter-item expanded "><a href="../../guides/mobile-testing.html"><strong aria-hidden="true">5.</strong> Mobile Testing Guide</a></li><li class="chapter-item expanded "><a href="../../guides/local-simulation.html"><strong aria-hidden="true">6.</strong> Local Simulation</a></li><li class="chapter-item expanded "><a href="../../guides/deployment.html"><strong aria-hidden="true">7.</strong> Deployment Guide</a></li><li class="chapter-item expanded "><a href="../../docs/deployment-best-practices.html"><strong aria-hidden="true">8.</strong> Deployment Best Practices</a></li><li class="chapter-item expanded "><a href="../../guides/ethereum-to-soroban.html"><strong aria-hidden="true">9.</strong> Ethereum to Soroban</a></li><li class="chapter-item expanded "><a href="../../guides/solana-to-soroban.html"><strong aria-hidden="true">10.</strong> Solana to Soroban</a></li><li class="chapter-item expanded "><a href="../../docs/project-templates.html"><strong aria-hidden="true">11.</strong> Project Templates</a></li><li class="chapter-item expanded "><a href="../../guides/video-creation.html"><strong aria-hidden="true">12.</strong> Video Creation Tools</a></li><li class="chapter-item expanded "><a href="../../guides/introduction-video.html"><strong aria-hidden="true">13.</strong> Introduction Video</a></li><li class="chapter-item expanded affix "><li class="part-title">Playground</li><li class="chapter-item expanded "><a href="../../playground.html"><strong aria-hidden="true">14.</strong> Playground Infrastructure</a></li><li class="chapter-item expanded "><a href="../../examples/playground-intermediate.html"><strong aria-hidden="true">15.</strong> Interactive Playground — Intermediate Examples</a></li><li class="chapter-item expanded "><a href="../../guides/playground-tutorial-01-hello-world.html"><strong aria-hidden="true">16.</strong> Tutorial 1: Hello World</a></li><li class="chapter-item expanded "><a href="../../guides/playground-tutorial-02-storage.html"><strong aria-hidden="true">17.</strong> Tutorial 2: Contract Storage</a></li><li class="chapter-item expanded "><a href="../../guides/playground-tutorial-03-error-handling.html"><strong aria-hidden="true">18.</strong> Tutorial 3: Error Handling</a></li><li class="chapter-item expanded "><a href="../../guides/playground-tutorial-04-authentication.html"><strong aria-hidden="true">19.</strong> Tutorial 4: Authentication</a></li><li class="chapter-item expanded "><a href="../../guides/playground-tutorial-05-multi-contract.html"><strong aria-hidden="true">20.</strong> Tutorial 5: Multi-Contract Interactions</a></li><li class="chapter-item expanded affix "><li class="part-title">Examples</li><li class="chapter-item expanded "><a href="../../examples-index.html"><strong aria-hidden="true">21.</strong> All Examples Index</a></li><li class="chapter-item expanded "><a href="../../examples/basics/01-hello-world.html"><strong aria-hidden="true">22.</strong> 01 · Hello World (canonical intro)</a></li><li class="chapter-item expanded "><a href="../../examples/basics.html"><strong aria-hidden="true">23.</strong> Overview & listing</a></li><li class="chapter-item expanded "><a href="../../examples/playground.html"><strong aria-hidden="true">24.</strong> Interactive Playground</a></li><li class="chapter-item expanded "><a href="../../examples/storage-patterns.html"><strong aria-hidden="true">25.</strong> Storage Patterns</a></li><li class="chapter-item expanded "><a href="../../examples/error-handling.html"><strong aria-hidden="true">26.</strong> Error Handling</a></li><li class="chapter-item expanded "><a href="../../examples/events.html"><strong aria-hidden="true">27.</strong> Events</a></li><li class="chapter-item expanded "><a href="../../examples/intermediate.html"><strong aria-hidden="true">28.</strong> Multi-sig patterns</a></li><li class="chapter-item expanded "><a href="../../examples/intermediate/multi-contract-testing.html" class="active"><strong aria-hidden="true">29.</strong> Multi-Contract Testing</a></li><li class="chapter-item expanded "><a href="../../examples/ajo-factory.html"><strong aria-hidden="true">30.</strong> Ajo Factory</a></li><li class="chapter-item expanded "><a href="../../examples/pause-unpause.html"><strong aria-hidden="true">31.</strong> Pause / Unpause</a></li><li class="chapter-item expanded "><a href="../../examples/advanced.html"><strong aria-hidden="true">32.</strong> Multi-party auth</a></li><li class="chapter-item expanded "><a href="../../examples/oracle-pattern.html"><strong aria-hidden="true">33.</strong> Oracle Pattern</a></li><li class="chapter-item expanded "><a href="../../examples/off-chain-signatures.html"><strong aria-hidden="true">34.</strong> Off-chain Signatures</a></li><li class="chapter-item expanded "><a href="../../examples/advanced/38-diamond-pattern.html"><strong aria-hidden="true">35.</strong> Diamond Pattern (canonical)</a></li><li class="chapter-item expanded "><a href="../../examples/advanced/19-diamond-security.html"><strong aria-hidden="true">36.</strong> Diamond Security (security-focused)</a></li><li class="chapter-item expanded "><a href="../../examples/advanced/18-diamond-facets.html"><strong aria-hidden="true">37.</strong> Diamond Facets (router orchestration)</a></li><li class="chapter-item expanded affix "><li class="part-title">Use Cases</li><li class="chapter-item expanded "><a href="../../examples/defi.html"><strong aria-hidden="true">38.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../../examples/defi/01-simple-swap.html"><strong aria-hidden="true">39.</strong> 01 Â· Simple Swap</a></li><li class="chapter-item expanded "><a href="../../examples/defi/02-constant-product-amm.html"><strong aria-hidden="true">40.</strong> 02 Â· Constant-Product AMM</a></li><li class="chapter-item expanded "><a href="../../examples/defi/03-lending-pool.html"><strong aria-hidden="true">41.</strong> 03 Â· Lending Pool</a></li><li class="chapter-item expanded "><a href="../../examples/defi/04-collateralized-lending.html"><strong aria-hidden="true">42.</strong> 04 Â· Collateralized Lending</a></li><li class="chapter-item expanded "><a href="../../examples/defi/05-flash-loans.html"><strong aria-hidden="true">43.</strong> 05 Â· Flash Loans</a></li><li class="chapter-item expanded "><a href="../../examples/defi/06-flash-loan-use-cases.html"><strong aria-hidden="true">44.</strong> 06 Â· Flash Loan Use Cases</a></li><li class="chapter-item expanded "><a href="../../examples/defi/07-staking-pool.html"><strong aria-hidden="true">45.</strong> 07 Â· Staking Pool</a></li><li class="chapter-item expanded "><a href="../../examples/defi/08-liquidity-mining.html"><strong aria-hidden="true">46.</strong> 08 Â· Liquidity Mining</a></li><li class="chapter-item expanded "><a href="../../examples/defi/09-vault-strategies.html"><strong aria-hidden="true">47.</strong> 09 Â· Vault Strategies</a></li><li class="chapter-item expanded "><a href="../../examples/defi/10-swap-liquidity.html"><strong aria-hidden="true">48.</strong> 10 Â· Swap Liquidity</a></li><li class="chapter-item expanded "><a href="../../examples/defi/11-amm-price-oracle.html"><strong aria-hidden="true">49.</strong> 11 Â· AMM Price Oracle</a></li><li class="chapter-item expanded "><a href="../../examples/defi/12-farming-pool.html"><strong aria-hidden="true">50.</strong> 12 Â· Farming Pool</a></li><li class="chapter-item expanded "><a href="../../examples/defi/13-amm-router.html"><strong aria-hidden="true">51.</strong> 13 Â· AMM Router</a></li><li class="chapter-item expanded "><a href="../../examples/nfts.html"><strong aria-hidden="true">52.</strong> Overview & Patterns</a></li><li class="chapter-item expanded "><a href="../../examples/nfts/01-basic-nft.html"><strong aria-hidden="true">53.</strong> 01 Â· Basic NFT</a></li><li class="chapter-item expanded "><a href="../../examples/nfts/02-nft-metadata.html"><strong aria-hidden="true">54.</strong> 02 Â· NFT Metadata</a></li><li class="chapter-item expanded "><a href="../../examples/nfts/03-nft-metadata-standards.html"><strong aria-hidden="true">55.</strong> 03 Â· NFT Metadata Standards</a></li><li class="chapter-item expanded "><a href="../../examples/nfts/04-nft-marketplace.html"><strong aria-hidden="true">56.</strong> 04 Â· NFT Marketplace</a></li><li class="chapter-item expanded "><a href="../../docs/nft-patterns.html"><strong aria-hidden="true">57.</strong> NFT Patterns Reference</a></li><li class="chapter-item expanded "><a href="../../docs/nft-best-practices.html"><strong aria-hidden="true">58.</strong> NFT Best Practices</a></li><li class="chapter-item expanded "><a href="../../docs/nft-development-video.html"><strong aria-hidden="true">59.</strong> NFT Development Video Walkthrough</a></li><li class="chapter-item expanded "><a href="../../examples/governance.html"><strong aria-hidden="true">60.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../../docs/governance-patterns.html"><strong aria-hidden="true">61.</strong> Governance Patterns Guide</a></li><li class="chapter-item expanded "><a href="../../docs/governance-security-checklist.html"><strong aria-hidden="true">62.</strong> Governance Security Checklist</a></li><li class="chapter-item expanded "><a href="../../docs/governance-best-practices.html"><strong aria-hidden="true">63.</strong> Governance Best Practices</a></li><li class="chapter-item expanded "><a href="../../examples/governance/01-simple-voting.html"><strong aria-hidden="true">64.</strong> 01 · Simple Voting</a></li><li class="chapter-item expanded "><a href="../../examples/governance/02-token-voting.html"><strong aria-hidden="true">65.</strong> 02 · Token Voting</a></li><li class="chapter-item expanded "><a href="../../examples/governance/03-voting-time-constraints.html"><strong aria-hidden="true">66.</strong> 03 · Voting Time Constraints</a></li><li class="chapter-item expanded "><a href="../../examples/governance/04-proposal-lifecycle.html"><strong aria-hidden="true">67.</strong> 04 · Proposal Lifecycle</a></li><li class="chapter-item expanded "><a href="../../examples/governance/05-proposal-validation.html"><strong aria-hidden="true">68.</strong> 05 · Proposal Validation</a></li><li class="chapter-item expanded "><a href="../../examples/governance/06-vote-delegation.html"><strong aria-hidden="true">69.</strong> 06 · Vote Delegation</a></li><li class="chapter-item expanded "><a href="../../examples/governance/07-delegation.html"><strong aria-hidden="true">70.</strong> 07 · Enhanced Delegation</a></li><li class="chapter-item expanded "><a href="../../examples/governance/08-delegation-marketplace.html"><strong aria-hidden="true">71.</strong> 08 · Delegation Marketplace</a></li><li class="chapter-item expanded "><a href="../../examples/governance/09-timelock-governance.html"><strong aria-hidden="true">72.</strong> 09 · Timelock Governance</a></li><li class="chapter-item expanded "><a href="../../examples/governance/10-dao-treasury.html"><strong aria-hidden="true">73.</strong> 10 · DAO Treasury</a></li><li class="chapter-item expanded "><a href="../../examples/governance/11-automatic-snapshot-triggers.html"><strong aria-hidden="true">74.</strong> 11 · Automatic Snapshot Triggers</a></li><li class="chapter-item expanded "><a href="../../examples/tokens.html"><strong aria-hidden="true">75.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../../docs/token-security-checklist.html"><strong aria-hidden="true">76.</strong> Token Security Checklist</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/01-sep41-token.html"><strong aria-hidden="true">77.</strong> 01 Â· SEP-41 Token</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/02-sep41-extensions.html"><strong aria-hidden="true">78.</strong> 02 Â· SEP-41 Extensions</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/03-optimized-operations.html"><strong aria-hidden="true">79.</strong> 03 Â· Optimized Operations</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/04-mint-burn.html"><strong aria-hidden="true">80.</strong> 04 Â· Mint / Burn</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/05-allowance-pattern.html"><strong aria-hidden="true">81.</strong> 05 Â· Allowance Pattern</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/06-token-wrapper.html"><strong aria-hidden="true">82.</strong> 06 Â· Token Wrapper</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/07-token-metadata.html"><strong aria-hidden="true">83.</strong> 07 Â· Token Metadata</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/08-multi-token-balance-manager.html"><strong aria-hidden="true">84.</strong> 08 Â· Multi-Token Balance Manager</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/09-optimized-token-ops.html"><strong aria-hidden="true">85.</strong> 09 Â· Optimized Token Ops</a></li><li class="chapter-item expanded "><a href="../../examples/tokens/11-authorized-token.html"><strong aria-hidden="true">86.</strong> 11 · Authorized Token</a></li><li class="chapter-item expanded affix "><li class="part-title">Analytics</li><li class="chapter-item expanded "><a href="../../docs/documentation-analytics.html"><strong aria-hidden="true">87.</strong> Documentation Analytics</a></li><li class="chapter-item expanded affix "><li class="part-title">API Reference</li><li class="chapter-item expanded "><a href="../../docs/code-examples.html"><strong aria-hidden="true">88.</strong> Code Examples</a></li><li class="chapter-item expanded "><a href="../../docs/quick-reference.html"><strong aria-hidden="true">89.</strong> Quick Reference</a></li><li class="chapter-item expanded "><a href="../../docs/best-practices.html"><strong aria-hidden="true">90.</strong> Best Practices</a></li><li class="chapter-item expanded "><a href="../../docs/review-checklist.html"><strong aria-hidden="true">91.</strong> Code Review Checklist</a></li><li class="chapter-item expanded "><a href="../../docs/testing-best-practices.html"><strong aria-hidden="true">92.</strong> Testing Best Practices</a></li><li class="chapter-item expanded "><a href="../../docs/testing-pitfalls.html"><strong aria-hidden="true">93.</strong> Testing Pitfalls</a></li><li class="chapter-item expanded "><a href="../../docs/documentation-platform-evaluation.html"><strong aria-hidden="true">94.</strong> Documentation Platform Evaluation</a></li><li class="chapter-item expanded "><a href="../../docs/defi-best-practices.html"><strong aria-hidden="true">95.</strong> DeFi Best Practices</a></li><li class="chapter-item expanded "><a href="../../docs/defi-security-checklist.html"><strong aria-hidden="true">96.</strong> DeFi Security Checklist</a></li><li class="chapter-item expanded "><a href="../../docs/security-pitfalls.html"><strong aria-hidden="true">97.</strong> Security Pitfalls</a></li><li class="chapter-item expanded "><a href="../../docs/storage-pitfalls.html"><strong aria-hidden="true">98.</strong> Storage Pitfalls</a></li><li class="chapter-item expanded "><a href="../../docs/ecosystem-partnerships.html"><strong aria-hidden="true">99.</strong> Ecosystem Partnerships</a></li><li class="chapter-item expanded "><a href="../../docs/featured-projects.html"><strong aria-hidden="true">100.</strong> Featured Projects</a></li><li class="chapter-item expanded "><a href="../../docs/common-pitfalls.html"><strong aria-hidden="true">101.</strong> Common Pitfalls</a></li><li class="chapter-item expanded "><a href="../../docs/style-guide.html"><strong aria-hidden="true">102.</strong> Style Guide</a></li><li class="chapter-item expanded "><a href="../../docs/benchmarks.html"><strong aria-hidden="true">103.</strong> Performance Benchmarks</a></li><li class="chapter-item expanded "><a href="../../docs/glossary.html"><strong aria-hidden="true">104.</strong> Glossary</a></li><li class="chapter-item expanded "><a href="../../docs/translation-infrastructure.html"><strong aria-hidden="true">105.</strong> Translation Infrastructure</a></li><li class="chapter-item expanded "><a href="../../docs/translation-workflow.html"><strong aria-hidden="true">106.</strong> Translation Workflow</a></li><li class="chapter-item expanded "><a href="../../docs/common-patterns.html"><strong aria-hidden="true">107.</strong> Common Patterns</a></li><li class="chapter-item expanded "><a href="../../docs/cross-contract-patterns.html"><strong aria-hidden="true">108.</strong> Factory, Proxy, and Registry Patterns</a></li><li class="chapter-item expanded "><a href="../../docs/troubleshooting.html"><strong aria-hidden="true">109.</strong> Troubleshooting</a></li><li class="chapter-item expanded "><a href="../../docs/token-development-video.html"><strong aria-hidden="true">110.</strong> Token Development Walkthrough</a></li><li class="chapter-item expanded "><a href="../../docs/defi-development-video.html"><strong aria-hidden="true">111.</strong> DeFi Development Walkthrough</a></li><li class="chapter-item expanded "><a href="../../docs/wallet-ecosystem.html"><strong aria-hidden="true">112.</strong> Wallet Ecosystem Survey</a></li><li class="chapter-item expanded "><a href="../../docs/wallet-integration.html"><strong aria-hidden="true">113.</strong> Wallet Integration Guide</a></li><li class="chapter-item expanded "><a href="../../docs/security-best-practices.html"><strong aria-hidden="true">114.</strong> Security Best Practices</a></li><li class="chapter-item expanded "><a href="../../docs/search.html"><strong aria-hidden="true">115.</strong> Site Search</a></li><li class="chapter-item expanded affix "><li class="part-title">Languages</li><li class="chapter-item expanded "><a href="../../language-support.html"><strong aria-hidden="true">116.</strong> Language Support</a></li><li class="chapter-item expanded affix "><li class="part-title">Community</li><li class="chapter-item expanded "><a href="../../community-guidelines.html"><strong aria-hidden="true">117.</strong> Community Guidelines</a></li><li class="chapter-item expanded "><a href="../../docs/quality-dashboard.html"><strong aria-hidden="true">118.</strong> Quality Dashboard</a></li><li class="chapter-item expanded "><a href="../../CONTRIBUTING.html"><strong aria-hidden="true">119.</strong> How to Contribute</a></li><li class="chapter-item expanded "><a href="../../CODE_OF_CONDUCT.html"><strong aria-hidden="true">120.</strong> Code of Conduct</a></li><li class="chapter-item expanded "><a href="../../governance/index.html"><strong aria-hidden="true">121.</strong> Governance</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../../governance/monthly-call-agenda-template.html"><strong aria-hidden="true">121.1.</strong> Agenda Template</a></li><li class="chapter-item expanded "><a href="../../governance/monthly-call-format-guidelines.html"><strong aria-hidden="true">121.2.</strong> Format Guidelines</a></li><li class="chapter-item expanded "><a href="../../governance/monthly-call-moderation-guide.html"><strong aria-hidden="true">121.3.</strong> Moderation Guide</a></li><li class="chapter-item expanded "><a href="../../governance/monthly-call-qa-process.html"><strong aria-hidden="true">121.4.</strong> Q&A Process</a></li><li class="chapter-item expanded "><a href="../../governance/monthly-call-followup-process.html"><strong aria-hidden="true">121.5.</strong> Follow-up Process</a></li><li class="chapter-item expanded "><a href="../../governance/notes/index.html"><strong aria-hidden="true">121.6.</strong> Community Call Archive</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../../governance/notes/TEMPLATE.html"><strong aria-hidden="true">121.6.1.</strong> Call Notes Template</a></li></ol></li></ol></li><li class="chapter-item expanded "><li class="part-title">ä¸­æ–‡æ–‡æ¡£</li><li class="chapter-item expanded "><a href="../../zh/index.html"><strong aria-hidden="true">122.</strong> ç®€ä»‹</a></li><li class="chapter-item expanded "><a href="../../zh/SUMMARY.html"><strong aria-hidden="true">123.</strong> ç›®å½•</a></li><li class="chapter-item expanded affix "><li class="part-title">Architecture Decisions</li><li class="chapter-item expanded "><a href="../../adr/index.html"><strong aria-hidden="true">124.</strong> ADR Index</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../../adr/001-record-architecture-decisions.html"><strong aria-hidden="true">124.1.</strong> ADR-001: Record Architecture Decisions</a></li><li class="chapter-item expanded "><a href="../../adr/002-workspace-structure.html"><strong aria-hidden="true">124.2.</strong> ADR-002: Workspace Structure</a></li><li class="chapter-item expanded "><a href="../../adr/003-testing-approach.html"><strong aria-hidden="true">124.3.</strong> ADR-003: Testing Approach</a></li><li class="chapter-item expanded "><a href="../../adr/004-ci-cd.html"><strong aria-hidden="true">124.4.</strong> ADR-004: CI/CD</a></li><li class="chapter-item expanded "><a href="../../adr/005-documentation-publishing.html"><strong aria-hidden="true">124.5.</strong> ADR-005: Documentation Publishing</a></li><li class="chapter-item expanded "><a href="../../adr/002-rust-version.html"><strong aria-hidden="true">124.6.</strong> ADR-002: Rust Version</a></li><li class="chapter-item expanded "><a href="../../adr/003-soroban-sdk-version.html"><strong aria-hidden="true">124.7.</strong> ADR-003: Soroban SDK Version</a></li><li class="chapter-item expanded "><a href="../../adr/004-testing-framework.html"><strong aria-hidden="true">124.8.</strong> ADR-004: Testing Framework</a></li><li class="chapter-item expanded "><a href="../../adr/005-documentation-platform.html"><strong aria-hidden="true">124.9.</strong> ADR-005: Documentation Platform</a></li><li class="chapter-item expanded "><a href="../../adr/002-select-storage-tier.html"><strong aria-hidden="true">124.10.</strong> ADR-002: Select Storage Tier by Lifetime</a></li><li class="chapter-item expanded "><a href="../../adr/003-stable-storage-keys-and-ttl.html"><strong aria-hidden="true">124.11.</strong> ADR-003: Stable Storage Keys and TTL</a></li><li class="chapter-item expanded "><a href="../../adr/004-authenticate-before-state-changes.html"><strong aria-hidden="true">124.12.</strong> ADR-004: Authenticate Before State Changes</a></li><li class="chapter-item expanded "><a href="../../adr/005-use-least-privilege-access-control.html"><strong aria-hidden="true">124.13.</strong> ADR-005: Least-Privilege Access Control</a></li><li class="chapter-item expanded "><a href="../../adr/006-guard-contract-upgrades.html"><strong aria-hidden="true">124.14.</strong> ADR-006: Guard Contract Code Upgrades</a></li><li class="chapter-item expanded "><a href="../../adr/007-version-state-migrations.html"><strong aria-hidden="true">124.15.</strong> ADR-007: Versioned State Migrations</a></li><li class="chapter-item expanded "><a href="../../adr/008-mdbook-documentation-platform.html"><strong aria-hidden="true">124.16.</strong> ADR-008: Use mdBook for Documentation</a></li><li class="chapter-item expanded "><a href="../../adr/009-workspace-structure-and-ci-exclusion.html"><strong aria-hidden="true">124.17.</strong> ADR-009: Workspace Structure and CI Exclusion</a></li><li class="chapter-item expanded "><a href="../../adr/010-sdk-version-migration-strategy.html"><strong aria-hidden="true">124.18.</strong> ADR-010: SDK Version Migration Strategy</a></li><li class="chapter-item expanded "><a href="../../adr/011-code-coverage-toolchain.html"><strong aria-hidden="true">124.19.</strong> ADR-011: Code Coverage Toolchain</a></li><li class="chapter-item expanded "><a href="../../adr/012-example-naming-convention.html"><strong aria-hidden="true">124.20.</strong> ADR-012: Example Naming Convention</a></li><li class="chapter-item expanded "><a href="../../adr/template.html"><strong aria-hidden="true">124.21.</strong> ADR Template</a></li></ol></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Soroban Cookbook</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook/edit/main/book/src/examples/intermediate/multi-contract-testing.md" title="Suggest an edit" aria-label="Suggest an edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="multi-contract-testing-patterns"><a class="header" href="#multi-contract-testing-patterns">Multi-Contract Testing Patterns</a></h1>
+<p>This example demonstrates how to test cross-contract interactions using Soroban's mock test environment, including registering multiple contracts, testing cross-contract calls, and verifying state across contract boundaries.</p>
+<h2 id="-what-youll-learn"><a class="header" href="#-what-youll-learn">📖 What You'll Learn</a></h2>
+<ul>
+<li><strong>Registering Multiple Contracts</strong>: Set up two or more contracts in the same test environment</li>
+<li><strong>Cross-Contract Calls</strong>: Test Contract A calling Contract B's methods</li>
+<li><strong>State Verification</strong>: Verify state changes on both sides of a cross-contract call</li>
+<li><strong>Mock All Auths</strong>: Use <code>env.mock_all_auths()</code> for automatic authorization</li>
+<li><strong>Targeted Mock Auths</strong>: Use <code>env.mock_auths()</code> for precise authorization control</li>
+<li><strong>Authorization Verification</strong>: Inspect the authorization call tree</li>
+<li><strong>Error Handling</strong>: Test cross-contract call failures and state consistency</li>
+</ul>
+<h2 id="-example-contracts"><a class="header" href="#-example-contracts">🔍 Example Contracts</a></h2>
+<p>This example includes two interacting contracts that demonstrate a realistic multi-contract scenario:</p>
+<h3 id="1-treasury-contract"><a class="header" href="#1-treasury-contract">1. Treasury Contract</a></h3>
+<p>A treasury that holds funds and allows authorized withdrawals:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub fn initialize(env: Env, admin: Address) -&gt; Result&lt;(), TreasuryError&gt;
+pub fn deposit(env: Env, depositor: Address, amount: i128) -&gt; Result&lt;(), TreasuryError&gt;
+pub fn withdraw(env: Env, admin: Address, recipient: Address, amount: i128) -&gt; Result&lt;(), TreasuryError&gt;
+pub fn balance(env: Env) -&gt; i128
+pub fn total_withdrawn(env: Env) -&gt; i128
+<span class="boring">}</span></code></pre></pre>
+<p><strong>Key Features:</strong></p>
+<ul>
+<li>Admin-controlled withdrawals</li>
+<li>Balance tracking</li>
+<li>Event emission for deposits and withdrawals</li>
+<li>Authorization checks with <code>require_auth()</code></li>
+</ul>
+<h3 id="2-governance-contract"><a class="header" href="#2-governance-contract">2. Governance Contract</a></h3>
+<p>A governance system that can authorize treasury withdrawals through proposals:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>pub fn initialize(env: Env, treasury: Address, voters: Vec&lt;Address&gt;, threshold: u32) -&gt; Result&lt;(), GovernanceError&gt;
+pub fn propose(env: Env, proposer: Address, recipient: Address, amount: i128) -&gt; Result&lt;u32, GovernanceError&gt;
+pub fn vote(env: Env, proposal_id: u32, voter: Address) -&gt; Result&lt;(), GovernanceError&gt;
+pub fn execute(env: Env, proposal_id: u32, executor: Address) -&gt; Result&lt;(), GovernanceError&gt;
+pub fn get_proposal(env: Env, proposal_id: u32) -&gt; Option&lt;Proposal&gt;
+<span class="boring">}</span></code></pre></pre>
+<p><strong>Key Features:</strong></p>
+<ul>
+<li>Proposal-based treasury withdrawals</li>
+<li>Vote threshold requirements</li>
+<li>Cross-contract calls to Treasury</li>
+<li>State tracking for proposals</li>
+</ul>
+<h2 id="-key-testing-patterns"><a class="header" href="#-key-testing-patterns">💡 Key Testing Patterns</a></h2>
+<h3 id="pattern-1-registering-multiple-contracts"><a class="header" href="#pattern-1-registering-multiple-contracts">Pattern 1: Registering Multiple Contracts</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let env = Env::default();
+
+// Register both contracts in the same environment
+let treasury_id = env.register_contract(None, Treasury);
+let governance_id = env.register_contract(None, Governance);
+
+// Create clients for both contracts
+let treasury = TreasuryClient::new(&amp;env, &amp;treasury_id);
+let governance = GovernanceClient::new(&amp;env, &amp;governance_id);
+<span class="boring">}</span></code></pre></pre>
+<p><strong>What This Demonstrates:</strong></p>
+<ul>
+<li>Multiple contracts can share the same test environment</li>
+<li>Each contract has its own contract ID and storage</li>
+<li>Clients allow easy interaction with registered contracts</li>
+</ul>
+<h3 id="pattern-2-cross-contract-call-with-state-verification"><a class="header" href="#pattern-2-cross-contract-call-with-state-verification">Pattern 2: Cross-Contract Call with State Verification</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Initialize governance as treasury admin
+treasury.initialize(&amp;governance_id);
+governance.initialize(&amp;treasury_id, &amp;voters, &amp;2);
+
+// Fund treasury
+treasury.deposit(&amp;depositor, &amp;1000);
+
+// Create and execute proposal (triggers cross-contract call)
+let proposal_id = governance.propose(&amp;voter1, &amp;recipient, &amp;300);
+governance.vote(&amp;proposal_id, &amp;voter1);
+governance.vote(&amp;proposal_id, &amp;voter2);
+governance.execute(&amp;proposal_id, &amp;voter1);  // Calls treasury.withdraw()
+
+// Verify state on BOTH contracts
+assert_eq!(treasury.balance(), 700);  // Treasury state updated
+assert!(governance.is_executed(&amp;proposal_id));  // Governance state updated
+<span class="boring">}</span></code></pre></pre>
+<p><strong>What This Demonstrates:</strong></p>
+<ul>
+<li>Cross-contract calls work seamlessly in test environment</li>
+<li>State changes on both contracts can be verified</li>
+<li>The calling contract (Governance) can invoke the called contract (Treasury)</li>
+</ul>
+<h3 id="pattern-3-using-mock_all_auths"><a class="header" href="#pattern-3-using-mock_all_auths">Pattern 3: Using <code>mock_all_auths()</code></a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let env = Env::default();
+env.mock_all_auths();  // Automatically mock all authorization checks
+
+// Now any address can pass require_auth() checks
+let depositor = Address::generate(&amp;env);
+treasury.deposit(&amp;depositor, &amp;500);  // No explicit auth setup needed
+
+let admin = Address::generate(&amp;env);
+treasury.withdraw(&amp;admin, &amp;recipient, &amp;200);  // Works automatically
+<span class="boring">}</span></code></pre></pre>
+<p><strong>When to Use <code>mock_all_auths()</code>:</strong></p>
+<ul>
+<li>✅ Testing happy path workflows</li>
+<li>✅ Complex multi-step scenarios where auth isn't the focus</li>
+<li>✅ Rapid prototyping and development</li>
+<li>❌ Testing authorization logic specifically</li>
+<li>❌ When you need to verify auth was called correctly</li>
+</ul>
+<h3 id="pattern-4-using-mock_auths-for-targeted-control"><a class="header" href="#pattern-4-using-mock_auths-for-targeted-control">Pattern 4: Using <code>mock_auths()</code> for Targeted Control</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Mock authorization for ONLY a specific call
+env.mock_auths(&amp;[soroban_sdk::MockAuth {
+    address: &amp;depositor,
+    invoke: &amp;soroban_sdk::MockAuthInvoke {
+        contract: &amp;treasury_id,
+        fn_name: "deposit",
+        args: (depositor.clone(), 1000i128).into_val(&amp;env),
+        sub_invokes: &amp;[],  // No sub-invocations
+    },
+}]);
+
+treasury.deposit(&amp;depositor, &amp;1000);
+<span class="boring">}</span></code></pre></pre>
+<p><strong>When to Use <code>mock_auths()</code>:</strong></p>
+<ul>
+<li>✅ Testing authorization failures</li>
+<li>✅ Verifying specific auth patterns</li>
+<li>✅ Testing cross-contract authorization chains</li>
+<li>✅ Fine-grained control over which calls are authorized</li>
+</ul>
+<h3 id="pattern-5-cross-contract-authorization-with-sub-invocations"><a class="header" href="#pattern-5-cross-contract-authorization-with-sub-invocations">Pattern 5: Cross-Contract Authorization with Sub-Invocations</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Mock voter authorization with sub-invocation for cross-contract call
+env.mock_auths(&amp;[soroban_sdk::MockAuth {
+    address: &amp;voter1,
+    invoke: &amp;soroban_sdk::MockAuthInvoke {
+        contract: &amp;governance_id,
+        fn_name: "execute",
+        args: (proposal_id, voter1.clone()).into_val(&amp;env),
+        sub_invokes: &amp;[soroban_sdk::MockAuth {
+            address: &amp;governance_id,  // Governance authorizes treasury call
+            invoke: &amp;soroban_sdk::MockAuthInvoke {
+                contract: &amp;treasury_id,
+                fn_name: "withdraw",
+                args: (governance_id.clone(), recipient.clone(), 800i128).into_val(&amp;env),
+                sub_invokes: &amp;[],
+            },
+        }],
+    },
+}]);
+
+governance.execute(&amp;proposal_id, &amp;voter1);
+<span class="boring">}</span></code></pre></pre>
+<p><strong>What This Demonstrates:</strong></p>
+<ul>
+<li>Authorization chains across contract boundaries</li>
+<li>The calling contract (Governance) authorizes the treasury call</li>
+<li>Sub-invocations allow modeling complex auth trees</li>
+</ul>
+<h3 id="pattern-6-verifying-authorization-calls"><a class="header" href="#pattern-6-verifying-authorization-calls">Pattern 6: Verifying Authorization Calls</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>env.mock_all_auths();
+
+// Perform operations
+treasury.deposit(&amp;depositor, &amp;1000);
+governance.execute(&amp;proposal_id, &amp;voter1);
+
+// Inspect authorization structure
+let auth_snapshot = env.auths();
+
+// Verify specific authorizations occurred
+let voter_auth = auth_snapshot
+    .iter()
+    .find(|(addr, _)| addr == &amp;voter1)
+    .expect("Should have auth for voter1");
+
+assert_eq!(
+    voter_auth.1.first().unwrap().function,
+    AuthorizedFunction::Contract((
+        governance_id.clone(),
+        Symbol::new(&amp;env, "execute"),
+        (proposal_id, voter1.clone()).into_val(&amp;env),
+    ))
+);
+<span class="boring">}</span></code></pre></pre>
+<p><strong>What This Demonstrates:</strong></p>
+<ul>
+<li>Verification that authorization was called correctly</li>
+<li>Inspection of the authorization tree structure</li>
+<li>Validation of function arguments in auth calls</li>
+</ul>
+<h2 id="-testing-error-scenarios"><a class="header" href="#-testing-error-scenarios">🔒 Testing Error Scenarios</a></h2>
+<h3 id="cross-contract-call-failures"><a class="header" href="#cross-contract-call-failures">Cross-Contract Call Failures</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Proposal requests more than treasury has
+let proposal_id = governance.propose(&amp;voter1, &amp;recipient, &amp;1000);
+governance.vote(&amp;proposal_id, &amp;voter1);
+
+// Execute fails due to insufficient balance
+let result = governance.try_execute(&amp;proposal_id, &amp;voter1);
+assert!(result.is_err());
+
+// Verify states are consistent - proposal NOT executed
+assert!(!governance.is_executed(&amp;proposal_id));
+assert_eq!(treasury.balance(), 0);  // Unchanged
+<span class="boring">}</span></code></pre></pre>
+<p><strong>What This Tests:</strong></p>
+<ul>
+<li>Cross-contract call errors are propagated correctly</li>
+<li>Failed calls don't corrupt state</li>
+<li>Both contracts remain in consistent state after failure</li>
+</ul>
+<h3 id="unauthorized-cross-contract-calls"><a class="header" href="#unauthorized-cross-contract-calls">Unauthorized Cross-Contract Calls</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Initialize treasury with DIFFERENT admin (not governance)
+let other_admin = Address::generate(&amp;env);
+treasury.initialize(&amp;other_admin);
+
+// Governance can't withdraw because it's not the admin
+let result = governance.try_execute(&amp;proposal_id, &amp;voter1);
+assert_eq!(result, Err(Ok(GovernanceError::TreasuryCallFailed)));
+<span class="boring">}</span></code></pre></pre>
+<p><strong>What This Tests:</strong></p>
+<ul>
+<li>Authorization is enforced across contract boundaries</li>
+<li>Unauthorized cross-contract calls fail appropriately</li>
+<li>Error types are preserved through contract boundaries</li>
+</ul>
+<h2 id="-test-coverage"><a class="header" href="#-test-coverage">🧪 Test Coverage</a></h2>
+<p>The example includes 15 comprehensive tests:</p>
+<h3 id="basic-setup"><a class="header" href="#basic-setup">Basic Setup</a></h3>
+<ul>
+<li>✅ Registering multiple contracts in one environment</li>
+<li>✅ Contract state isolation</li>
+</ul>
+<h3 id="cross-contract-interactions"><a class="header" href="#cross-contract-interactions">Cross-Contract Interactions</a></h3>
+<ul>
+<li>✅ Cross-contract call with state verification on both sides</li>
+<li>✅ Cross-contract call failure handling</li>
+<li>✅ Unauthorized cross-contract call attempts</li>
+</ul>
+<h3 id="authorization-patterns"><a class="header" href="#authorization-patterns">Authorization Patterns</a></h3>
+<ul>
+<li>✅ <code>mock_all_auths()</code> for simple scenarios</li>
+<li>✅ <code>mock_all_auths()</code> with complex workflows</li>
+<li>✅ Targeted <code>mock_auths()</code> for specific calls</li>
+<li>✅ Cross-contract authorization with sub-invocations</li>
+<li>✅ Authorization call tree verification</li>
+</ul>
+<h3 id="business-logic"><a class="header" href="#business-logic">Business Logic</a></h3>
+<ul>
+<li>✅ Multi-voter threshold requirements</li>
+<li>✅ Double-voting prevention</li>
+<li>✅ Proposal execution after threshold met</li>
+</ul>
+<h3 id="edge-cases"><a class="header" href="#edge-cases">Edge Cases</a></h3>
+<ul>
+<li>✅ Insufficient votes for execution</li>
+<li>✅ State consistency after failures</li>
+<li>✅ Multiple contract instances with isolated state</li>
+</ul>
+<h2 id="-running-the-tests"><a class="header" href="#-running-the-tests">🚀 Running the Tests</a></h2>
+<pre><code class="language-bash"># Run all tests
+cargo test
+
+# Run with output
+cargo test -- --nocapture
+
+# Run specific test
+cargo test test_cross_contract_call_with_state_verification
+
+# Run tests matching pattern
+cargo test cross_contract
+</code></pre>
+<h3 id="expected-output"><a class="header" href="#expected-output">Expected Output</a></h3>
+<pre><code>running 15 tests
+test test::test_contract_state_isolation ... ok
+test test::test_cross_contract_call_failure_handling ... ok
+test test::test_cross_contract_call_with_state_verification ... ok
+test test::test_cross_contract_with_targeted_auth ... ok
+test test::test_double_voting_prevention ... ok
+test test::test_mock_all_auths_complex_workflow ... ok
+test test::test_mock_all_auths_pattern ... ok
+test test::test_multi_voter_threshold ... ok
+test test::test_register_multiple_contracts ... ok
+test test::test_targeted_mock_auths ... ok
+test test::test_unauthorized_cross_contract_call ... ok
+test test::test_verify_authorization_calls ... ok
+
+test result: ok. 15 passed; 0 failed
+</code></pre>
+<h2 id="-best-practices"><a class="header" href="#-best-practices">💡 Best Practices</a></h2>
+<h3 id="do-"><a class="header" href="#do-">DO ✅</a></h3>
+<ol>
+<li>
+<p><strong>Register all contracts at the start of each test</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let treasury_id = env.register_contract(None, Treasury);
+let governance_id = env.register_contract(None, Governance);
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Use <code>mock_all_auths()</code> for happy path testing</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>env.mock_all_auths();  // Simple and effective for most tests
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Verify state on both sides of cross-contract calls</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Check both contracts after cross-contract interaction
+assert_eq!(treasury.balance(), expected_balance);
+assert!(governance.is_executed(&amp;proposal_id));
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Test error propagation across contract boundaries</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let result = governance.try_execute(&amp;proposal_id, &amp;voter);
+assert!(result.is_err());
+// Verify both contracts are in consistent state
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Use descriptive test names</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[test]
+fn test_cross_contract_call_with_state_verification() { ... }
+<span class="boring">}</span></code></pre></pre>
+</li>
+</ol>
+<h3 id="dont-"><a class="header" href="#dont-">DON'T ❌</a></h3>
+<ol>
+<li>
+<p><strong>Don't share test state between tests</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Bad: Reusing env across tests
+static ENV: Env = ...;
+
+// Good: Create fresh env per test
+let env = Env::default();
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Don't forget to test both success and failure cases</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Test both paths
+governance.execute(&amp;valid_proposal_id, &amp;voter);  // Should succeed
+let result = governance.try_execute(&amp;invalid_id, &amp;voter);  // Should fail
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Don't use <code>mock_all_auths()</code> when testing authorization logic</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Bad: Can't test auth failures with mock_all_auths
+env.mock_all_auths();
+treasury.withdraw(&amp;unauthorized, &amp;recipient, &amp;100);  // Won't fail!
+
+// Good: Use targeted mocks or no mocks when testing auth
+let result = treasury.try_withdraw(&amp;unauthorized, &amp;recipient, &amp;100);
+assert!(result.is_err());
+<span class="boring">}</span></code></pre></pre>
+</li>
+<li>
+<p><strong>Don't forget to initialize contracts before testing</strong></p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Always initialize before using
+treasury.initialize(&amp;admin);
+governance.initialize(&amp;treasury_id, &amp;voters, &amp;threshold);
+<span class="boring">}</span></code></pre></pre>
+</li>
+</ol>
+<h2 id="-common-patterns"><a class="header" href="#-common-patterns">🔍 Common Patterns</a></h2>
+<h3 id="pattern-testing-a-multi-contract-protocol"><a class="header" href="#pattern-testing-a-multi-contract-protocol">Pattern: Testing a Multi-Contract Protocol</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[test]
+fn test_full_protocol_flow() {
+    let env = Env::default();
+    env.mock_all_auths();
+    
+    // 1. Register all contracts
+    let treasury_id = env.register_contract(None, Treasury);
+    let governance_id = env.register_contract(None, Governance);
+    
+    // 2. Initialize with correct relationships
+    treasury.initialize(&amp;governance_id);  // Governance is admin
+    governance.initialize(&amp;treasury_id, &amp;voters, &amp;2);
+    
+    // 3. Test the full workflow
+    treasury.deposit(&amp;depositor, &amp;1000);
+    let proposal_id = governance.propose(&amp;voter1, &amp;recipient, &amp;300);
+    governance.vote(&amp;proposal_id, &amp;voter1);
+    governance.vote(&amp;proposal_id, &amp;voter2);
+    governance.execute(&amp;proposal_id, &amp;voter1);  // Cross-contract call
+    
+    // 4. Verify end state
+    assert_eq!(treasury.balance(), 700);
+    assert!(governance.is_executed(&amp;proposal_id));
+}
+<span class="boring">}</span></code></pre></pre>
+<h3 id="pattern-testing-authorization-chains"><a class="header" href="#pattern-testing-authorization-chains">Pattern: Testing Authorization Chains</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[test]
+fn test_authorization_chain() {
+    let env = Env::default();
+    
+    // Use targeted mocks to test exact auth flow
+    env.mock_auths(&amp;[soroban_sdk::MockAuth {
+        address: &amp;caller,
+        invoke: &amp;soroban_sdk::MockAuthInvoke {
+            contract: &amp;contract_a_id,
+            fn_name: "method_a",
+            args: (param1, param2).into_val(&amp;env),
+            sub_invokes: &amp;[soroban_sdk::MockAuth {
+                address: &amp;contract_a_id,
+                invoke: &amp;soroban_sdk::MockAuthInvoke {
+                    contract: &amp;contract_b_id,
+                    fn_name: "method_b",
+                    args: (param3,).into_val(&amp;env),
+                    sub_invokes: &amp;[],
+                },
+            }],
+        },
+    }]);
+    
+    contract_a_client.method_a(&amp;param1, &amp;param2);
+    
+    // Verify auth was called correctly
+    let auths = env.auths();
+    assert!(!auths.is_empty());
+}
+<span class="boring">}</span></code></pre></pre>
+<h3 id="pattern-testing-multiple-instances"><a class="header" href="#pattern-testing-multiple-instances">Pattern: Testing Multiple Instances</a></h3>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[test]
+fn test_multiple_instances() {
+    let env = Env::default();
+    env.mock_all_auths();
+    
+    // Create two instances of the same contract
+    let treasury1_id = env.register_contract(None, Treasury);
+    let treasury2_id = env.register_contract(None, Treasury);
+    
+    let treasury1 = TreasuryClient::new(&amp;env, &amp;treasury1_id);
+    let treasury2 = TreasuryClient::new(&amp;env, &amp;treasury2_id);
+    
+    // Each instance has isolated state
+    treasury1.deposit(&amp;depositor, &amp;1000);
+    treasury2.deposit(&amp;depositor, &amp;2000);
+    
+    assert_eq!(treasury1.balance(), 1000);
+    assert_eq!(treasury2.balance(), 2000);
+}
+<span class="boring">}</span></code></pre></pre>
+<h2 id="-additional-resources"><a class="header" href="#-additional-resources">📚 Additional Resources</a></h2>
+<ul>
+<li><a href="https://soroban.stellar.org/docs/getting-started/hello-world#tests">Soroban Testing Documentation</a></li>
+<li><a href="https://soroban.stellar.org/docs/learn/authorization">Authorization Guide</a></li>
+<li><a href="https://soroban.stellar.org/docs/learn/interacting-with-contracts">Contract Clients</a></li>
+<li><a href="../../docs/testing-best-practices.html">Testing Best Practices</a></li>
+</ul>
+<h2 id="-real-world-applications"><a class="header" href="#-real-world-applications">🎯 Real-World Applications</a></h2>
+<p>This pattern is essential for testing:</p>
+<ul>
+<li><strong>DeFi Protocols</strong>: DEX calling lending pools, routers calling AMMs</li>
+<li><strong>DAO Governance</strong>: Governance contracts controlling treasury contracts</li>
+<li><strong>Multi-Contract Systems</strong>: Any protocol involving multiple interacting contracts</li>
+<li><strong>Proxy Patterns</strong>: Proxy contracts calling implementation contracts</li>
+<li><strong>Factory Patterns</strong>: Factory contracts deploying and initializing child contracts</li>
+</ul>
+<h2 id="-troubleshooting"><a class="header" href="#-troubleshooting">🔧 Troubleshooting</a></h2>
+<h3 id="contract-not-found-errors"><a class="header" href="#contract-not-found-errors">"Contract not found" errors</a></h3>
+<p><strong>Cause</strong>: Trying to call a contract that wasn't registered or using the wrong ID.</p>
+<p><strong>Solution</strong>: Ensure you register the contract and use the returned ID:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let contract_id = env.register_contract(None, MyContract);
+let client = MyContractClient::new(&amp;env, &amp;contract_id);
+<span class="boring">}</span></code></pre></pre>
+<h3 id="authorization-failures-with-mock_all_auths"><a class="header" href="#authorization-failures-with-mock_all_auths">Authorization failures with <code>mock_all_auths()</code></a></h3>
+<p><strong>Cause</strong>: Authorization setup happens after the contract call.</p>
+<p><strong>Solution</strong>: Call <code>env.mock_all_auths()</code> before making contract calls:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let env = Env::default();
+env.mock_all_auths();  // Before any contract calls
+contract.some_method();
+<span class="boring">}</span></code></pre></pre>
+<h3 id="cross-contract-call-fails-but-should-succeed"><a class="header" href="#cross-contract-call-fails-but-should-succeed">Cross-contract call fails but should succeed</a></h3>
+<p><strong>Cause</strong>: The called contract might not be initialized or relationship not set up correctly.</p>
+<p><strong>Solution</strong>: Ensure both contracts are initialized with correct parameters:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>treasury.initialize(&amp;governance_id);  // Set governance as admin
+governance.initialize(&amp;treasury_id, ...);  // Set treasury address
+<span class="boring">}</span></code></pre></pre>
+<h3 id="state-changes-dont-persist-across-calls"><a class="header" href="#state-changes-dont-persist-across-calls">State changes don't persist across calls</a></h3>
+<p><strong>Cause</strong>: Using instance storage incorrectly or not setting TTL.</p>
+<p><strong>Solution</strong>: Use persistent storage for data that needs to survive:</p>
+<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>env.storage().persistent().set(&amp;key, &amp;value);
+<span class="boring">}</span></code></pre></pre>
+<hr />
+<p><strong>Need Help?</strong> Check out the <a href="../../docs/testing-best-practices.html">Testing Best Practices</a> or ask in the <a href="https://discord.gg/stellardev">Stellar Discord</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../examples/intermediate.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../../examples/ajo-factory.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../examples/intermediate.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../../examples/ajo-factory.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr.min.js"></script>
+        <script src="../../mark.min.js"></script>
+        <script src="../../searcher.js"></script>
+
+        <script src="../../clipboard.min.js"></script>
+        <script src="../../highlight.js"></script>
+        <script src="../../book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../../theme/analytics.js"></script>
+        <script src="../../src/theme/language-selector.js"></script>
+
+
+    </div>
+    </body>
+</html>
