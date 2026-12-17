@@ -82,7 +82,6 @@ To uphold high code quality and user trust, prospective partners must satisfy fo
 ### Open Source & Security Standards
 - **Permissive Open Source Licensing**: Public repositories licensed under MIT, Apache 2.0, or dual MIT/Apache.
 - **Independent Security Review**: Documented internal audit checklist or formal third-party audit report.
-- **Public Issue Tracking**: Clear security vulnerability disclosure policy (`SECURITY.md`).
 
 ### Community Engagement & Maintenance Commitments
 - **Designated Technical Liaison**: A primary point of contact responsible for responding to recipe updates and version deprecations.

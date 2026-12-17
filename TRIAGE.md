@@ -8,7 +8,7 @@ This document outlines the operational process, response Service Level Agreement
 
 To ensure all community contributions and vulnerability reports are processed efficiently, we define the following roles:
 
-*   **Lead Triager:** First responder to incoming GitHub issues and security advisories. Responsible for initial screening, reproducing bugs, and assigning severity.
+*   **Lead Triager:** First responder to incoming GitHub issues. Responsible for initial screening, reproducing bugs, and assigning severity.
 *   **Security Reviewers:** Core developers who evaluate high/critical security reports, review code patches, and audit proposed fixes.
 *   **Community Manager:** Coordinates public communication, and updates the changelog.
 
@@ -16,8 +16,7 @@ To ensure all community contributions and vulnerability reports are processed ef
 
 ## ⏱️ Response Targets
 
-Reports are handled on a best-effort basis, most severe first. See
-[SECURITY.md](./SECURITY.md) for the reporting channel.
+Reports are handled on a best-effort basis, most severe first.
 
 ---
 

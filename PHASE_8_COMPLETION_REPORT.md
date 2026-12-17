@@ -34,7 +34,6 @@ All Phase 8 acceptance criteria and milestone targets have been achieved with ze
 
 ### 1.2 Security Audit Program (#386, #388) ✅
 - **Location:** `SECURITY_AUDIT.md`, `AUDIT_CHECKLIST.md`
-- Documented the responsible disclosure protocol.
 
 ### 1.3 10+ Projects Built Showcase (#441) ✅
 - **Location:** `SHOWCASE.md`

@@ -222,7 +222,6 @@ The Soroban Cookbook has a structured process for community members to propose a
 - [Testing Requirements](#-testing-requirements)
 - [Example Contribution Template](#-example-contribution-template)
 - [Validation Steps](#-validation-steps)
-- [Security Reports](#️-security-reports)
 - [Recognition System](#-recognition-system)
 - [Community Metrics](#-community-metrics)
 
@@ -239,14 +238,6 @@ The onboarding guide covers:
 - Answers to common first-timer questions
 
 Once you have worked through the onboarding guide and run `cargo test --workspace` successfully, come back here for the full contribution process.
-
----
-
-## 🛡️ Security Reports
-
-Report security problems privately, as described in [SECURITY.md](./SECURITY.md).
-Never post vulnerability details in a public issue. This project does not offer
-paid rewards.
 
 ---
 
