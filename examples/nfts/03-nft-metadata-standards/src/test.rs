@@ -667,14 +667,14 @@ fn test_json_schema_compliance() {
     NftMetadataContract::validate_metadata(&env, &meta).unwrap();
 
     // Verify field presence
-    assert!(meta.name.len() > 0);
-    assert!(meta.description.len() > 0);
-    assert!(meta.image.len() > 0);
+    assert!(!meta.name.is_empty());
+    assert!(!meta.description.is_empty());
+    assert!(!meta.image.is_empty());
     assert_eq!(meta.attributes.len(), 2);
 
     // Verify attribute schema
     for attr in meta.attributes.iter() {
-        assert!(attr.trait_type.len() > 0);
-        assert!(attr.value.len() > 0);
+        assert!(!attr.trait_type.is_empty());
+        assert!(!attr.value.is_empty());
     }
 }

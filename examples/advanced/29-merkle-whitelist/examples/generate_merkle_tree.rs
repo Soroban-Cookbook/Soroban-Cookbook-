@@ -7,7 +7,7 @@
 //! Usage:
 //!   cargo run --example generate_merkle_tree
 
-use soroban_sdk::{Address, Bytes, BytesN, Env, Vec};
+use soroban_sdk::{Bytes, BytesN, Env, Vec};
 
 /// Example: Build a Merkle tree for a whitelist and generate proofs
 fn main() {
@@ -18,7 +18,7 @@ fn main() {
     // Step 1: Define whitelist entries
     println!("Step 1: Defining whitelist entries...");
 
-    let addresses = vec![
+    let addresses = [
         "GABC...", // Replace with actual addresses
         "GDEF...", "GHIJ...", "GKLM...",
     ];
@@ -138,7 +138,11 @@ fn generate_proof(env: &Env, leaves: &Vec<BytesN<32>>, leaf_index: u32) -> Vec<B
     let mut index = leaf_index;
 
     while current_level.len() > 1 {
-        let sibling_index = if index % 2 == 0 { index + 1 } else { index - 1 };
+        let sibling_index = if index.is_multiple_of(2) {
+            index + 1
+        } else {
+            index - 1
+        };
 
         if sibling_index < current_level.len() {
             proof.push_back(current_level.get(sibling_index).unwrap());

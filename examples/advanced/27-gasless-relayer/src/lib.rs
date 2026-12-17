@@ -88,7 +88,7 @@ impl GaslessRelayerContract {
     }
 
     pub fn add_trusted_relayer(env: Env, relayer: Address) -> Result<(), RelayerError> {
-        let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
+        let _admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
         env.storage()
             .instance()
             .set(&DataKey::TrustedRelayer(relayer), &true);

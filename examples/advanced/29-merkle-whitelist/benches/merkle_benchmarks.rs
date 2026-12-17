@@ -5,10 +5,7 @@
 
 #![cfg(test)]
 
-use soroban_sdk::{
-    testutils::{Address as _, Ledger},
-    token, Address, Bytes, BytesN, Env, Vec,
-};
+use soroban_sdk::{testutils::Address as _, token, Address, Bytes, BytesN, Env, Vec};
 
 // Import contract
 extern crate merkle_whitelist;
@@ -44,10 +41,7 @@ fn build_simple_merkle_tree(env: &Env, size: u32) -> (Vec<BytesN<32>>, BytesN<32
 
     for i in 0..size {
         let mut buf = Bytes::new(env);
-        buf.append(&Bytes::from_slice(
-            env,
-            &format!("address_{}", i).as_bytes(),
-        ));
+        buf.append(&Bytes::from_slice(env, format!("address_{}", i).as_bytes()));
         buf.append(&Bytes::from_slice(env, &0u64.to_be_bytes()));
         buf.append(&Bytes::from_slice(env, b"metadata"));
 
@@ -101,7 +95,11 @@ fn generate_proof(env: &Env, leaves: &Vec<BytesN<32>>, leaf_index: u32) -> Vec<B
     let mut index = leaf_index;
 
     while current_level.len() > 1 {
-        let sibling_index = if index % 2 == 0 { index + 1 } else { index - 1 };
+        let sibling_index = if index.is_multiple_of(2) {
+            index + 1
+        } else {
+            index - 1
+        };
 
         if sibling_index < current_level.len() {
             proof.push_back(current_level.get(sibling_index).unwrap());

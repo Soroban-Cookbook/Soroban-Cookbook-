@@ -202,7 +202,7 @@ fn reward_per_token_monotonic_with_extreme_timestamp_jump() {
 /// the pending rewards at stake time (no phantom time-based emission).
 #[test]
 fn zero_elapsed_time_produces_no_new_rewards() {
-    let (env, staker, pool) = staking_setup(100);
+    let (_env, staker, pool) = staking_setup(100);
 
     // No time has advanced since stake; earned should be ~0.
     let earned = pool.earned(&staker);

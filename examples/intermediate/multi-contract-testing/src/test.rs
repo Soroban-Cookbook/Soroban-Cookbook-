@@ -9,9 +9,9 @@
 //! - Using mock_auths() for targeted authorization control
 
 use crate::governance::{Governance, GovernanceClient, GovernanceError};
-use crate::treasury::{Treasury, TreasuryClient, TreasuryError};
+use crate::treasury::{Treasury, TreasuryClient};
 use soroban_sdk::{
-    testutils::{Address as _, AuthorizedFunction, AuthorizedInvocation},
+    testutils::{Address as _, AuthorizedFunction},
     vec, Address, Env, IntoVal, Symbol,
 };
 

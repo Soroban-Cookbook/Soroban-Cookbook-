@@ -1,7 +1,7 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, String,
+    contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, Env, String,
 };
 
 #[contracttype]
@@ -24,6 +24,7 @@ pub struct Listing {
 pub enum DataKey {
     Admin,
     NextTokenId,
+    PaymentToken,
     NFT(u32),
     Listing(u32),
 }
@@ -219,7 +220,29 @@ impl NFTMarketplaceContract {
         Ok(())
     }
 
-    /// Buy a listed NFT
+    /// Set the token buyers pay with. Admin only.
+    pub fn set_payment_token(
+        env: Env,
+        admin: Address,
+        payment_token: Address,
+    ) -> Result<(), MarketplaceError> {
+        admin.require_auth();
+        let stored: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .ok_or(MarketplaceError::NotInitialized)?;
+        if stored != admin {
+            return Err(MarketplaceError::Unauthorized);
+        }
+        env.storage()
+            .instance()
+            .set(&DataKey::PaymentToken, &payment_token);
+        Ok(())
+    }
+
+    /// Buy a listed NFT. The buyer pays the listing price to the seller in the
+    /// configured payment token; without one the purchase fails.
     pub fn buy_item(env: Env, buyer: Address, token_id: u32) -> Result<(), MarketplaceError> {
         buyer.require_auth();
 
@@ -236,6 +259,21 @@ impl NFTMarketplaceContract {
             .persistent()
             .get(&nft_key)
             .ok_or(MarketplaceError::NFTNotFound)?;
+
+        // Take payment first, so a failed payment leaves the NFT in escrow.
+        let payment_token: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::PaymentToken)
+            .ok_or(MarketplaceError::PaymentFailed)?;
+        let payment = token::Client::new(&env, &payment_token).try_transfer(
+            &buyer,
+            &listing.seller,
+            &listing.price,
+        );
+        if !matches!(payment, Ok(Ok(()))) {
+            return Err(MarketplaceError::PaymentFailed);
+        }
 
         // Transfer NFT ownership to buyer
         nft.owner = buyer.clone();

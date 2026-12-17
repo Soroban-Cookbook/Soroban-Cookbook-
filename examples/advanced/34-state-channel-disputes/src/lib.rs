@@ -12,6 +12,7 @@ const CONTRACT_NS: Symbol = symbol_short!("dispute");
 const ACTION_OPEN: Symbol = symbol_short!("open");
 const ACTION_CHALLENGE: Symbol = symbol_short!("challenge");
 const ACTION_RESPONSE: Symbol = symbol_short!("respond");
+#[allow(dead_code)]
 const ACTION_FRAUD: Symbol = symbol_short!("fraud");
 const ACTION_FINALIZE: Symbol = symbol_short!("finalize");
 

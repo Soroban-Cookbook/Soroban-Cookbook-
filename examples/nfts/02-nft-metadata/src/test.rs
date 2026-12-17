@@ -4,6 +4,7 @@
 use super::*;
 use soroban_sdk::{testutils::Address as _, Address, Env, String, Vec};
 
+#[allow(dead_code)]
 struct Fixture {
     env: Env,
     contract: NFTMetadataContractClient<'static>,
@@ -56,7 +57,7 @@ fn initialize_sets_contract_options() {
         f.contract.base_uri(),
         String::from_str(&f.env, "https://metadata.example.com/nft")
     );
-    assert_eq!(f.contract.is_on_chain_metadata(), false);
+    assert!(!f.contract.is_on_chain_metadata());
 }
 
 #[test]

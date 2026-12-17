@@ -1,4 +1,5 @@
 #![cfg_attr(target_family = "wasm", no_std)]
+#![allow(clippy::too_many_arguments)]
 #![allow(deprecated)]
 
 use soroban_sdk::{

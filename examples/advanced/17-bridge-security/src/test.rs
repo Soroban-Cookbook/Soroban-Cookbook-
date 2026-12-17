@@ -22,6 +22,7 @@ const RATE_WINDOW: u64 = 60;
 // 120s is comfortably above the 60s floor; see the note above.
 const CHALLENGE_PERIOD: u64 = 120;
 
+#[allow(dead_code)]
 struct Fixture {
     env: Env,
     client: BridgeSecurityContractClient<'static>,

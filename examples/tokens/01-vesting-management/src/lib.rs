@@ -216,7 +216,7 @@ impl VestingContract {
 
         token::Client::new(&env, &resolved_token).transfer(
             &admin,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &total_amount,
         );
 

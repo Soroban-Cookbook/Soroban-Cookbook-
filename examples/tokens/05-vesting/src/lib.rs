@@ -113,7 +113,7 @@ impl VestingContract {
             .ok_or(VestingError::NotInitialized)?;
         token::Client::new(&env, &token_address).transfer(
             &admin,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &total_allocation,
         );
 

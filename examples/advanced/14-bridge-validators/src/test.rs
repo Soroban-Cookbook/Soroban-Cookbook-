@@ -167,7 +167,7 @@ fn test_process_message_threshold_met() {
     sigs.set(pub2, sig2);
 
     let res = client.process_message(&msg_hash, &sigs);
-    assert_eq!(res, true);
+    assert!(res);
 
     let res2 = client.try_process_message(&msg_hash, &sigs);
     assert_eq!(res2, Err(Ok(Error::MessageAlreadyProcessed)));

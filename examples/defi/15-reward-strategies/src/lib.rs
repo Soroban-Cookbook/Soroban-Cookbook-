@@ -13,6 +13,7 @@
 //! their registered weight relative to the sum of all registered weights.
 
 #![no_std]
+#![allow(clippy::too_many_arguments)]
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,

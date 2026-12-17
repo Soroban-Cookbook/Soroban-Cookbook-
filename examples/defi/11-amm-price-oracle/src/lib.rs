@@ -335,7 +335,7 @@ impl AmmOracleContract {
         };
         let start_ts = this.start_timestamp(env);
         let cumulative = this.cumulative(env);
-        let duration = last_ts.checked_sub(start_ts).unwrap_or(0) as i128;
+        let duration = last_ts.saturating_sub(start_ts) as i128;
         if duration == 0 {
             return 0;
         }

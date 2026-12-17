@@ -46,7 +46,7 @@ fuzz_target!(|input: Input| {
     assert_eq!(decoded.len(), client.auth_vec_len(&encoded));
     assert_eq!(encoded, client.encode_auth_vec(&decoded));
 
-    if decoded.len() > 0 {
+    if !decoded.is_empty() {
         assert!(client.auth_vec_contains(&encoded, &decoded.get(0).unwrap()));
     }
 });

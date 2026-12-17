@@ -1,4 +1,5 @@
 #![cfg_attr(target_family = "wasm", no_std)]
+#![allow(clippy::too_many_arguments)]
 #![allow(deprecated)]
 
 use soroban_sdk::{
@@ -76,7 +77,7 @@ impl CustomToken {
         if initial_supply < 0 {
             return Err(TokenError::InvalidAmount);
         }
-        if threshold == 0 || threshold > signers.len() as u32 {
+        if threshold == 0 || threshold > signers.len() {
             return Err(TokenError::InvalidThreshold);
         }
 
@@ -302,7 +303,7 @@ impl CustomToken {
         if admin != read_admin(&env)? {
             return Err(TokenError::Unauthorized);
         }
-        if threshold == 0 || threshold > signers.len() as u32 {
+        if threshold == 0 || threshold > signers.len() {
             return Err(TokenError::InvalidThreshold);
         }
 
@@ -342,7 +343,7 @@ impl CustomToken {
 
         let (threshold, authorized): (u32, Vec<Address>) = Self::get_signers(env.clone())?;
 
-        if signers.len() as u32 != threshold {
+        if signers.len() != threshold {
             return Err(TokenError::InsufficientApprovals);
         }
 

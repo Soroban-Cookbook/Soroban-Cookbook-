@@ -41,7 +41,7 @@ fuzz_target!(|input: Input| {
     let reserve_x = (input.reserve_x % MAX_AMOUNT).max(1) as i128;
     let reserve_y = (input.reserve_y % MAX_AMOUNT).max(1) as i128;
     let sell_amount = (input.sell_amount % MAX_AMOUNT) as i128;
-    let min_buy_amount = if input.min_buy_amount % 2 == 0 {
+    let min_buy_amount = if input.min_buy_amount.is_multiple_of(2) {
         0
     } else {
         MAX_AMOUNT as i128

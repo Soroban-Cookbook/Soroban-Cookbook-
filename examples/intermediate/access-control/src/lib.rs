@@ -131,7 +131,7 @@ impl AccessControl {
         if threshold == 0 || threshold > signers.len() {
             return Err(AccessControlError::InvalidThreshold);
         }
-        if timelock_delay < DEFAULT_MIN_DELAY || timelock_delay > DEFAULT_MAX_DELAY {
+        if !(DEFAULT_MIN_DELAY..=DEFAULT_MAX_DELAY).contains(&timelock_delay) {
             return Err(AccessControlError::Unauthorized);
         }
 
@@ -279,8 +279,7 @@ impl AccessControl {
             .get(&DataKey::MaxDelay)
             .unwrap_or(DEFAULT_MAX_DELAY);
 
-        if delay < ABSOLUTE_MIN_DELAY
-            || delay > ABSOLUTE_MAX_DELAY
+        if !(ABSOLUTE_MIN_DELAY..=ABSOLUTE_MAX_DELAY).contains(&delay)
             || delay < min_delay
             || delay > max_delay
         {

@@ -30,7 +30,7 @@ cargo test
 
 ## Repository Structure
 
-```
+```text
 Soroban-Cookbook/
 ├── examples/               # Smart contract examples
 │   ├── basics/             # Beginner-friendly fundamentals

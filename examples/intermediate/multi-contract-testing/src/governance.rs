@@ -5,7 +5,7 @@
 
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, Address, Env, Vec};
 
-use crate::treasury::{self, TreasuryClient};
+use crate::treasury::TreasuryClient;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -188,7 +188,7 @@ impl Governance {
             .ok_or(GovernanceError::TreasuryCallFailed)?;
 
         // Call treasury withdraw - this demonstrates cross-contract invocation
-        treasury_client
+        let _ = treasury_client
             .try_withdraw(&admin, &proposal.recipient, &proposal.amount)
             .map_err(|_| GovernanceError::TreasuryCallFailed)?;
 

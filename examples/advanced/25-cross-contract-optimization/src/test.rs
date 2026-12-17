@@ -36,7 +36,7 @@ fn build_updates(env: &Env) -> Vec<PackedUpdate> {
 fn test_sequential_and_batched_cross_contract_updates_match() {
     let env = Env::default();
     env.mock_all_auths();
-    let caller = Address::generate(&env);
+    let _caller = Address::generate(&env);
     let (target, unoptimized, optimized) = setup_contracts(&env);
     let target_client = TargetContractClient::new(&env, &target);
     let unoptimized_client = UnoptimizedCallerClient::new(&env, &unoptimized);

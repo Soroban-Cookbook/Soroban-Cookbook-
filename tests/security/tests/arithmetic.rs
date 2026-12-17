@@ -109,7 +109,7 @@ fn amm_env_with_reserves(
 /// not a panic or silent wrapping.
 #[test]
 fn amm_swap_i128_max_returns_overflow_error() {
-    let (env, tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
+    let (_env, tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
 
     // The AMM uses checked_mul; overflow should produce ArithmeticOverflow.
     let res = amm.try_swap(&alice, &tx_id, &i128::MAX, &0);
@@ -119,7 +119,7 @@ fn amm_swap_i128_max_returns_overflow_error() {
 /// Swapping a negative amount must be rejected as InvalidAmount.
 #[test]
 fn amm_swap_negative_amount_rejected() {
-    let (env, tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
+    let (_env, tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
 
     let res = amm.try_swap(&alice, &tx_id, &-1, &0);
     assert_eq!(
@@ -132,7 +132,7 @@ fn amm_swap_negative_amount_rejected() {
 /// Swapping zero tokens must be rejected as InvalidAmount.
 #[test]
 fn amm_swap_zero_amount_rejected() {
-    let (env, tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
+    let (_env, tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
 
     let res = amm.try_swap(&alice, &tx_id, &0, &0);
     assert_eq!(
@@ -169,7 +169,7 @@ fn amm_add_liquidity_product_overflow_rejected() {
 /// Removing more LP tokens than the user holds must return an error.
 #[test]
 fn amm_remove_liquidity_exceeds_balance_rejected() {
-    let (env, _tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
+    let (_env, _tx_id, alice, amm) = amm_env_with_reserves(1_000_000, 1_000_000);
     let lp = amm.lp_balance(&alice);
 
     let res = amm.try_remove_liquidity(&alice, &(lp + 1));

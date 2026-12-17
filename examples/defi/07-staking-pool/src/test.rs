@@ -10,7 +10,7 @@
 #![allow(deprecated)]
 #![cfg(test)]
 
-use super::{DataKey, StakingPoolContract, StakingPoolContractClient};
+use super::{StakingPoolContract, StakingPoolContractClient};
 use proptest::prelude::*;
 use soroban_sdk::{
     contract, contractimpl, contracttype, testutils::Address as _, testutils::Ledger as _, Address,
@@ -76,6 +76,7 @@ impl Tok {
 // Fixture helpers
 // ---------------------------------------------------------------------------
 
+#[allow(dead_code)]
 struct F {
     env: Env,
     stake_tok: TokClient<'static>,
@@ -155,7 +156,6 @@ proptest! {
             stakers.push(s);
         }
 
-        let total_supply = f.pool.balance_of(&stakers[0]) * 0; // start from 0 — computed below
         let mut computed_total: i128 = 0;
         for s in &stakers {
             computed_total += f.pool.balance_of(s);
