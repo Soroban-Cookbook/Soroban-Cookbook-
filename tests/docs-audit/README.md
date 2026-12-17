@@ -97,7 +97,6 @@ illustrative.
 - **Add a page for new examples.** New example categories should get a page
   under `book/src/` and an entry in `book/src/SUMMARY.md`; otherwise the
   snippet is never tested.
-=======
 
 ## When this should fail
 

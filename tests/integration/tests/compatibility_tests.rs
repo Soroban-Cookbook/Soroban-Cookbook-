@@ -142,10 +142,7 @@ fn test_upgrade_compatibility_state_preservation() {
     let admin = Address::generate(&env);
 
     // Register v1 implementation and proxy
-    let v1_id = env.register_contract(
-        None,
-        upgradeable_proxy_implementation_v1::ImplementationV1,
-    );
+    let v1_id = env.register_contract(None, upgradeable_proxy_implementation_v1::ImplementationV1);
     let proxy_id = env.register_contract(None, upgradeable_proxy::proxy::ProxyContract);
     let proxy = upgradeable_proxy::proxy::ProxyContractClient::new(&env, &proxy_id);
 
@@ -158,10 +155,7 @@ fn test_upgrade_compatibility_state_preservation() {
     assert_eq!(proxy.subtract(&20, &8), 12);
 
     // Deploy an upgraded implementation contract
-    let v2_id = env.register_contract(
-        None,
-        upgradeable_proxy_implementation_v1::ImplementationV1,
-    );
+    let v2_id = env.register_contract(None, upgradeable_proxy_implementation_v1::ImplementationV1);
 
     // Perform upgrade
     proxy.upgrade(&v2_id);

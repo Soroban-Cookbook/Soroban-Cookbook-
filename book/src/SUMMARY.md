@@ -51,7 +51,7 @@
 
 ## Intermediate (4 examples)
 - [Multi-sig patterns](./examples/intermediate.md)
-- [Multi-Contract Testing](../examples/intermediate/multi-contract-testing/README.md)
+- [Multi-Contract Testing](./examples/intermediate/multi-contract-testing.md)
 - [Ajo Factory](./examples/ajo-factory.md)
 - [Pause / Unpause](./examples/pause-unpause.md)
 
@@ -140,7 +140,6 @@
 - [Best Practices](./docs/best-practices.md)
 - [Code Review Checklist](./docs/review-checklist.md)
 - [Testing Best Practices](./docs/testing-best-practices.md)
-- [Multi-Contract Testing Patterns](../examples/intermediate/multi-contract-testing/README.md)
 - [Testing Pitfalls](./docs/testing-pitfalls.md)
 - [Documentation Platform Evaluation](./docs/documentation-platform-evaluation.md)
 - [DeFi Best Practices](./docs/defi-best-practices.md)

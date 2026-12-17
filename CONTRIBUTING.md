@@ -245,10 +245,9 @@ Once you have worked through the onboarding guide and run `cargo test --workspac
 
 Your name is added to the "Everyone Who Has Contributed" list in
 [CONTRIBUTORS.md](./CONTRIBUTORS.md) and to the book's
-[Contributors](./book/src/contributors.md) page automatically, usually within
-minutes of your PR merging to `main` (and always within 24 hours). The
-[Contributors workflow](./.github/workflows/contributors.yml) builds both lists
-from Git history with `scripts/generate-contributors.sh`, so commit with an
+[Contributors](./book/src/contributors.md) page when maintainers regenerate
+them. Both lists are built from Git history with
+`scripts/generate-contributors.sh`, so commit with an
 email linked to your GitHub account (or your GitHub noreply address) to get a
 profile link. To regenerate locally:
 
@@ -269,8 +268,6 @@ the impact of their work and maintainers can identify friction early.
 | [Community Metrics](./docs/community-metrics.md) | Full metric definitions, targets, and alert thresholds |
 | [Community Dashboard](./docs/community-dashboard.md) | Rolling weekly data table + monthly narrative reports |
 | [Documentation Metrics](./docs/documentation-metrics.md) | Page views, search queries, popular content, user paths |
-| [Automated Workflow](./.github/workflows/community-metrics.yml) | GitHub Actions job that collects community data every Monday |
-| [Docs Metrics Workflow](./.github/workflows/documentation-metrics.yml) | GitHub Actions job that collects docs usage data every Monday |
 
 ### What We Track
 
@@ -455,13 +452,13 @@ both hooks during setup so these checks run automatically.
 - **Fuzz target** (`tests/fuzz/`): for property-based testing of parsing/serialization boundaries. Only needed when you're adding a new fuzzable surface, not for typical example changes.
 - **Documentation consistency** (`tests/docs-audit/`): for checks that a maintained document (e.g. an audit-scope or checklist file) stays in sync with the filesystem it describes. See `tests/docs-audit/README.md`.
 
-Coverage is measured with `cargo tarpaulin` in CI and uploaded to Codecov; run `cargo tarpaulin` locally if you want to check coverage before pushing. The [Coverage Dashboard](./docs/coverage-dashboard.md) shows coverage per example and how it changes week to week; it is regenerated every Monday by [`coverage.yml`](./.github/workflows/coverage.yml).
+Run `cargo tarpaulin` locally if you want to check coverage before pushing. CI does not measure coverage.
 
 ### Mutation Testing
 
 Coverage tells you which lines ran; it does not tell you the tests assert on the right things. For the security-critical examples (DeFi, tokens, governance) we run [`cargo-mutants`](https://mutants.rs), which flips operators, deletes function bodies, and otherwise perturbs the code to check that the test suite catches the change.
 
-CI runs mutation testing weekly and on PRs that touch `examples/defi/**`, `examples/tokens/**`, or `examples/governance/**` (see `.github/workflows/mutation-testing.yml`). PRs touching those crates must keep a mutation score of at least 70%; scheduled runs report scores without blocking.
+CI does not run mutation testing. Run it locally on the crates you change; aim for a mutation score of at least 70% on security-critical examples.
 
 To run it locally:
 

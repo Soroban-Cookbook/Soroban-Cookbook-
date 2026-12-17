@@ -12,7 +12,13 @@ fn create_token(env: &Env) -> Address {
         .address()
 }
 
-fn setup() -> (Env, Address, Address, StakingPoolContractClient<'static>, Address) {
+fn setup() -> (
+    Env,
+    Address,
+    Address,
+    StakingPoolContractClient<'static>,
+    Address,
+) {
     let env = Env::default();
     env.mock_all_auths();
 

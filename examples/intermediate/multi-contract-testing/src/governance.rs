@@ -57,7 +57,9 @@ impl Governance {
 
         env.storage().instance().set(&DataKey::Treasury, &treasury);
         env.storage().instance().set(&DataKey::Voters, &voters);
-        env.storage().instance().set(&DataKey::Threshold, &threshold);
+        env.storage()
+            .instance()
+            .set(&DataKey::Threshold, &threshold);
         env.storage().instance().set(&DataKey::ProposalCount, &0u32);
 
         Ok(())
@@ -102,10 +104,8 @@ impl Governance {
             .instance()
             .set(&DataKey::ProposalCount, &(count + 1));
 
-        env.events().publish(
-            (soroban_sdk::symbol_short!("propose"),),
-            (count, amount),
-        );
+        env.events()
+            .publish((soroban_sdk::symbol_short!("propose"),), (count, amount));
 
         Ok(count)
     }
@@ -143,10 +143,8 @@ impl Governance {
             .persistent()
             .set(&DataKey::Proposal(proposal_id), &proposal);
 
-        env.events().publish(
-            (soroban_sdk::symbol_short!("vote"),),
-            proposal_id,
-        );
+        env.events()
+            .publish((soroban_sdk::symbol_short!("vote"),), proposal_id);
 
         Ok(())
     }

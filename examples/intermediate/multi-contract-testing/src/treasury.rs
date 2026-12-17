@@ -35,7 +35,9 @@ impl Treasury {
 
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Balance, &0i128);
-        env.storage().instance().set(&DataKey::TotalWithdrawn, &0i128);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalWithdrawn, &0i128);
 
         Ok(())
     }
@@ -44,11 +46,7 @@ impl Treasury {
     pub fn deposit(env: Env, depositor: Address, amount: i128) -> Result<(), TreasuryError> {
         depositor.require_auth();
 
-        let current_balance: i128 = env
-            .storage()
-            .instance()
-            .get(&DataKey::Balance)
-            .unwrap_or(0);
+        let current_balance: i128 = env.storage().instance().get(&DataKey::Balance).unwrap_or(0);
 
         env.storage()
             .instance()
@@ -82,11 +80,7 @@ impl Treasury {
 
         admin.require_auth();
 
-        let current_balance: i128 = env
-            .storage()
-            .instance()
-            .get(&DataKey::Balance)
-            .unwrap_or(0);
+        let current_balance: i128 = env.storage().instance().get(&DataKey::Balance).unwrap_or(0);
 
         if current_balance < amount {
             return Err(TreasuryError::InsufficientBalance);
@@ -115,10 +109,7 @@ impl Treasury {
 
     /// Get current balance
     pub fn balance(env: Env) -> i128 {
-        env.storage()
-            .instance()
-            .get(&DataKey::Balance)
-            .unwrap_or(0)
+        env.storage().instance().get(&DataKey::Balance).unwrap_or(0)
     }
 
     /// Get total amount withdrawn

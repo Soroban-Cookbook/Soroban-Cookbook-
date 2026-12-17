@@ -11,11 +11,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 #![cfg(test)]
 
-use soroban_sdk::{
-    symbol_short,
-    testutils::Address as _,
-    Address, BytesN, Env, String, Symbol,
-};
+use soroban_sdk::{symbol_short, testutils::Address as _, Address, BytesN, Env, String, Symbol};
 
 // ---------------------------------------------------------------------------
 // 1. Basics Regression: Authentication, Storage Patterns & Custom Errors

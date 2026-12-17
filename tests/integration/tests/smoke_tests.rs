@@ -250,5 +250,7 @@ fn smoke_amm_liquidity_and_swap() {
     assert_eq!(ry_after, ry_before - bought);
 
     // Slippage guard: demanding more than the pool can give must fail.
-    assert!(amm.try_swap(&trader, &token_x, &10_000, &1_000_000).is_err());
+    assert!(amm
+        .try_swap(&trader, &token_x, &10_000, &1_000_000)
+        .is_err());
 }

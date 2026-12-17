@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run a cargo command against the workspace, excluding crates pending SDK 26 migration.
+# Run a cargo command against the workspace, excluding crates listed in ci-exclude-packages.txt.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

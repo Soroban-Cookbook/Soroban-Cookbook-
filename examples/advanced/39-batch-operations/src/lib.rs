@@ -104,7 +104,10 @@ impl BatchOperations {
         Ok(())
     }
 
-    pub fn execute_batch_partial(env: Env, operations: Vec<BatchOperation>) -> Result<BatchExecution, BatchError> {
+    pub fn execute_batch_partial(
+        env: Env,
+        operations: Vec<BatchOperation>,
+    ) -> Result<BatchExecution, BatchError> {
         Self::require_admin(&env)?;
         let mut statuses = Vec::new(&env);
         let mut applied = 0u32;

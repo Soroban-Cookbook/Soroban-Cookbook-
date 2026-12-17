@@ -63,11 +63,7 @@ fuzz_target!(|input: Input| {
     ));
 
     let (before_x, before_y) = amm.reserves();
-    let sell_token = if input.sell_x {
-        token_x_id
-    } else {
-        token_y_id
-    };
+    let sell_token = if input.sell_x { token_x_id } else { token_y_id };
     let result = amm.try_swap(&trader, &sell_token, &sell_amount, &min_buy_amount);
 
     match result {

@@ -67,10 +67,7 @@ fn execute_rejected_one_second_before_deadline() {
     // Set timestamp to one second before deadline.
     env.ledger().set_timestamp(4_999);
     let res = client.try_execute(&id);
-    assert!(
-        res.is_err(),
-        "execute one second before deadline must fail"
-    );
+    assert!(res.is_err(), "execute one second before deadline must fail");
 }
 
 /// Executing a proposal exactly at the deadline must succeed.
@@ -117,7 +114,9 @@ impl Tok {
             .persistent()
             .get(&TokKey::Bal(to.clone()))
             .unwrap_or(0);
-        env.storage().persistent().set(&TokKey::Bal(to), &(cur + amount));
+        env.storage()
+            .persistent()
+            .set(&TokKey::Bal(to), &(cur + amount));
     }
     pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
         from.require_auth();
@@ -131,15 +130,28 @@ impl Tok {
             .persistent()
             .get(&TokKey::Bal(to.clone()))
             .unwrap_or(0);
-        env.storage().persistent().set(&TokKey::Bal(from), &(f - amount));
-        env.storage().persistent().set(&TokKey::Bal(to), &(t + amount));
+        env.storage()
+            .persistent()
+            .set(&TokKey::Bal(from), &(f - amount));
+        env.storage()
+            .persistent()
+            .set(&TokKey::Bal(to), &(t + amount));
     }
     pub fn balance(env: Env, who: Address) -> i128 {
-        env.storage().persistent().get(&TokKey::Bal(who)).unwrap_or(0)
+        env.storage()
+            .persistent()
+            .get(&TokKey::Bal(who))
+            .unwrap_or(0)
     }
 }
 
-fn staking_setup(rate: i128) -> (Env, Address, staking_pool::StakingPoolContractClient<'static>) {
+fn staking_setup(
+    rate: i128,
+) -> (
+    Env,
+    Address,
+    staking_pool::StakingPoolContractClient<'static>,
+) {
     let env = Env::default();
     env.mock_all_auths();
     env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -181,7 +193,8 @@ fn reward_per_token_monotonic_with_extreme_timestamp_jump() {
     assert!(
         rpt_after >= rpt_before,
         "reward_per_token decreased after clock jump: {} -> {}",
-        rpt_before, rpt_after
+        rpt_before,
+        rpt_after
     );
 }
 

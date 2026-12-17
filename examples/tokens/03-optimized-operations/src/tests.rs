@@ -40,7 +40,8 @@ fn test_standard_initialize_twice_fails() {
 fn test_standard_initialize_requires_underlying_auth() {
     let env = Env::default();
     let underlying = Address::generate(&env);
-    let standard = StandardTokenOpsClient::new(&env, &env.register_contract(None, StandardTokenOps));
+    let standard =
+        StandardTokenOpsClient::new(&env, &env.register_contract(None, StandardTokenOps));
 
     env.set_auths(&[]);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

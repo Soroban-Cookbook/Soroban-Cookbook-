@@ -3,9 +3,8 @@
 ///
 /// Provides reusable test data generation utilities for creating
 /// random and edge-case test scenarios across multiple contract tests.
-
 use proptest::prelude::*;
-use soroban_sdk::{Address, Env, Symbol, String as SorobanString};
+use soroban_sdk::{Address, Env, String as SorobanString, Symbol};
 use std::collections::HashMap;
 
 /// Configuration for test data generation
@@ -121,11 +120,11 @@ impl ContractDataGenerator {
     /// Generate amounts with realistic DeFi values
     pub fn generate_defi_amounts() -> Vec<u128> {
         vec![
-            1_000_000,           // 1 token (6 decimals)
-            10_000_000,          // 10 tokens
-            100_000_000,         // 100 tokens
-            1_000_000_000,       // 1000 tokens
-            1_000_000_000_000,   // 1M tokens
+            1_000_000,             // 1 token (6 decimals)
+            10_000_000,            // 10 tokens
+            100_000_000,           // 100 tokens
+            1_000_000_000,         // 1000 tokens
+            1_000_000_000_000,     // 1M tokens
             1_000_000_000_000_000, // 1B tokens
         ]
     }
@@ -142,36 +141,36 @@ impl ContractDataGenerator {
     /// Generate rate/fee values for testing
     pub fn generate_rate_values() -> Vec<u128> {
         vec![
-            0,            // 0%
-            100,          // 0.1%
-            500,          // 0.5%
-            1000,         // 1%
-            5000,         // 5%
-            10000,        // 10%
+            0,     // 0%
+            100,   // 0.1%
+            500,   // 0.5%
+            1000,  // 1%
+            5000,  // 5%
+            10000, // 10%
         ]
     }
 
     /// Generate duration values (in seconds)
     pub fn generate_duration_values() -> Vec<u64> {
         vec![
-            0,               // immediate
-            60,              // 1 minute
-            3600,            // 1 hour
-            86400,           // 1 day
-            604800,          // 1 week
-            2592000,         // 30 days
-            31536000,        // 1 year
+            0,        // immediate
+            60,       // 1 minute
+            3600,     // 1 hour
+            86400,    // 1 day
+            604800,   // 1 week
+            2592000,  // 30 days
+            31536000, // 1 year
         ]
     }
 
     /// Generate collection scenarios
     pub fn generate_collection_scenarios() -> Vec<Vec<u128>> {
         vec![
-            vec![],                           // empty
-            vec![1],                          // single element
-            vec![1, 2, 3, 4, 5],             // small collection
-            (1..=50).collect(),              // medium collection
-            (1..=100).collect(),             // large collection
+            vec![],              // empty
+            vec![1],             // single element
+            vec![1, 2, 3, 4, 5], // small collection
+            (1..=50).collect(),  // medium collection
+            (1..=100).collect(), // large collection
         ]
     }
 
@@ -217,7 +216,7 @@ impl ScenarioDataGenerator {
         LendingScenario {
             borrow_amount: 5_000_000,
             collateral_amount: 10_000_000,
-            interest_rate: 500,  // 0.5%
+            interest_rate: 500,    // 0.5%
             loan_duration: 604800, // 1 week
         }
     }
@@ -226,8 +225,8 @@ impl ScenarioDataGenerator {
     pub fn generate_governance_scenario() -> GovernanceScenario {
         GovernanceScenario {
             proposal_threshold: 100_000,
-            voting_period: 259200,  // 3 days
-            execution_delay: 86400, // 1 day
+            voting_period: 259200,   // 3 days
+            execution_delay: 86400,  // 1 day
             quorum_percentage: 4000, // 40%
         }
     }
@@ -352,10 +351,7 @@ mod tests {
     #[test]
     fn test_contract_data_generator_creation() {
         let generator = ContractDataGenerator::new();
-        assert_eq!(
-            generator.config.max_string_length,
-            256
-        );
+        assert_eq!(generator.config.max_string_length, 256);
         assert!(generator.config.include_edge_cases);
     }
 

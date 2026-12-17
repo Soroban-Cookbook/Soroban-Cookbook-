@@ -10,8 +10,8 @@
 
 #![cfg_attr(target_family = "wasm", no_std)]
 
-pub mod treasury;
 pub mod governance;
+pub mod treasury;
 
 #[cfg(test)]
 mod test;

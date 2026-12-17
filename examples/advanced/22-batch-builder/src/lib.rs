@@ -114,11 +114,13 @@ impl BatchBuilderContract {
             panic!("already initialized");
         }
         admin.require_auth();
-        let limit = if max_ops == 0 { MAX_BATCH_SIZE } else { max_ops };
+        let limit = if max_ops == 0 {
+            MAX_BATCH_SIZE
+        } else {
+            max_ops
+        };
         env.storage().instance().set(&DataKey::Admin, &admin);
-        env.storage()
-            .instance()
-            .set(&DataKey::MaxBatchSize, &limit);
+        env.storage().instance().set(&DataKey::MaxBatchSize, &limit);
         env.storage().instance().set(&DataKey::NextBatchId, &1u32);
     }
 

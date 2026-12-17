@@ -46,7 +46,7 @@ fn test_sequential_and_batched_cross_contract_updates_match() {
 
     env.budget().reset_default();
     println!("--- Sequential cross-contract invocation ---");
-    let sequential_last = unoptimized_client.invoke_updates_sequential(&caller, &target, &updates);
+    let sequential_last = unoptimized_client.invoke_updates_sequential(&target, &updates);
     env.budget().print();
 
     assert_eq!(sequential_last, 15);
@@ -60,7 +60,7 @@ fn test_sequential_and_batched_cross_contract_updates_match() {
 
     env.budget().reset_default();
     println!("--- Batched cross-contract invocation ---");
-    let batched_last = optimized_client.invoke_updates_batched(&caller, &optimized_target, &updates);
+    let batched_last = optimized_client.invoke_updates_batched(&optimized_target, &updates);
     env.budget().print();
 
     assert_eq!(batched_last, sequential_last);

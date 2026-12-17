@@ -4,13 +4,8 @@
 extern crate std;
 
 use super::*;
-<<<<<<< HEAD:examples/advanced/15-oracle-integration/src/test.rs
 use soroban_sdk::testutils::{Address as _, Events as _, Ledger};
-use soroban_sdk::{symbol_short, Address, Env, Event};
-=======
-use soroban_sdk::testutils::{Address as _, Ledger, Events};
-use soroban_sdk::{symbol_short, Address, Env, Symbol, TryFromVal, Val};
->>>>>>> 8c99210 (Create Pattern Selection ADRs):examples/advanced/04-oracle-integration/src/test.rs
+use soroban_sdk::{symbol_short, Address, Env, Event, Symbol, TryFromVal, Val};
 
 fn setup() -> (
     Env,
@@ -45,8 +40,14 @@ fn has_event(env: &Env, contract: &Address, topic: &str) -> bool {
     let all_events = binding.events();
     for event in all_events.iter() {
         if let Some(hash) = &event.contract_id {
-            if let Ok(addr) = Address::try_from_val(env, &soroban_sdk::xdr::ScAddress::Contract(hash.clone())) {
-                std::println!("has_event: comparing addr={:?} with contract={:?}", addr, contract);
+            if let Ok(addr) =
+                Address::try_from_val(env, &soroban_sdk::xdr::ScAddress::Contract(hash.clone()))
+            {
+                std::println!(
+                    "has_event: comparing addr={:?} with contract={:?}",
+                    addr,
+                    contract
+                );
                 if addr == *contract {
                     let soroban_sdk::xdr::ContractEventBody::V0(v0) = &event.body;
                     if let Some(first_topic) = v0.topics.get(0) {
@@ -58,7 +59,11 @@ fn has_event(env: &Env, contract: &Address, topic: &str) -> bool {
                                     if sym == Symbol::new(env, topic) {
                                         return true;
                                     } else {
-                                        std::println!("has_event: sym mismatch: expected {}, got {:?}", topic, sym);
+                                        std::println!(
+                                            "has_event: sym mismatch: expected {}, got {:?}",
+                                            topic,
+                                            sym
+                                        );
                                     }
                                 }
                                 Err(e) => {
@@ -120,30 +125,14 @@ fn test_request_data_success() {
     let req_id2 = consumer.request_price(&query);
     assert_eq!(req_id2, 2);
 
-<<<<<<< HEAD:examples/advanced/15-oracle-integration/src/test.rs
-    // Print all events in the log
-    let binding = env.events().all();
-    let all_events = binding.events();
-    for (i, event) in all_events.iter().enumerate() {
-        std::println!(
-            "DEBUG EVENT {}: contract={:?}, body={:?}",
-            i,
-            event.contract_id,
-            event.body
-        );
-    }
-    std::println!("DEBUG oracle.address = {:?}", oracle.address);
+    // Events are only visible until the next contract call.
+    assert!(has_event(&env, &oracle.address, "oracle_request_event"));
 
-=======
->>>>>>> 8c99210 (Create Pattern Selection ADRs):examples/advanced/04-oracle-integration/src/test.rs
     // Check storage state on Oracle
     let req1 = oracle.get_request(&1).unwrap();
     assert_eq!(req1.id, 1);
     assert_eq!(req1.query, query);
     assert_eq!(req1.status, RequestStatus::Pending);
-
-    // Verify event emission from Oracle request using has_event
-    assert!(has_event(&env, &oracle.address, "oracle_request_event"));
 }
 
 #[test]
@@ -176,6 +165,10 @@ fn test_fulfill_request_success() {
     let res = oracle.try_fulfill_request(&updater, &req_id, &value, &timestamp);
     assert!(res.is_ok());
 
+    // Events are only visible until the next contract call.
+    assert!(has_event(&env, &oracle.address, "oracle_fulfill_event"));
+    assert!(has_event(&env, &consumer.address, "consumer_update_event"));
+
     // Verify consumer received and updated the price feed state
     assert_eq!(consumer.get_price(&query), Some(value));
     assert_eq!(consumer.get_timestamp(&query), Some(timestamp));
@@ -183,10 +176,6 @@ fn test_fulfill_request_success() {
     // Verify request is marked as Fulfilled
     let req = oracle.get_request(&req_id).unwrap();
     assert_eq!(req.status, RequestStatus::Fulfilled);
-
-    // Verify event emissions using has_event
-    assert!(has_event(&env, &oracle.address, "oracle_fulfill_event"));
-    assert!(has_event(&env, &consumer.address, "consumer_update_event"));
 }
 
 #[test]
@@ -227,7 +216,7 @@ fn test_fulfill_request_expired() {
     let result = oracle.try_fulfill_request(&updater, &req_id, &100i128, &timestamp);
     assert_eq!(result, Err(Ok(OracleError::RequestExpired)));
 
-    // Note: Request status remains Pending in contract persistent storage because 
+    // Note: Request status remains Pending in contract persistent storage because
     // the transaction failed and reverted state changes back to before the call.
     let req = oracle.get_request(&req_id).unwrap();
     assert_eq!(req.status, RequestStatus::Pending);

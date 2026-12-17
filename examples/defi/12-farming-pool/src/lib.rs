@@ -251,7 +251,9 @@ impl FarmingPoolContract {
             .expect("overflow")
             / 1_000_000_000_000;
         if accrued > user_info.reward_debt {
-            accrued.checked_sub(user_info.reward_debt).expect("underflow")
+            accrued
+                .checked_sub(user_info.reward_debt)
+                .expect("underflow")
         } else {
             0
         }
@@ -294,10 +296,7 @@ impl FarmingPoolContract {
             .expect("overflow");
 
         // Scale by 1e12 for precision
-        let accrued = reward
-            .checked_mul(1_000_000_000_000)
-            .expect("overflow")
-            / pool.total_staked;
+        let accrued = reward.checked_mul(1_000_000_000_000).expect("overflow") / pool.total_staked;
         pool.acc_reward_per_share = pool
             .acc_reward_per_share
             .checked_add(accrued)

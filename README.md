@@ -176,8 +176,6 @@ unambiguous words (like words after a `\` escape).
 ### 📊 Community Health & Metrics
 The weekly GitHub metrics track repository stars and forks, contributor activity, and issue and pull request activity. Definitions, snapshots, and collection details are linked below:
 
-[![Coverage workflow](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/actions/workflows/coverage.yml/badge.svg)](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/actions/workflows/coverage.yml)
-[![codecov](https://codecov.io/gh/Soroban-Cookbook/Soroban-Cookbook-/branch/main/graph/badge.svg)](./docs/coverage-dashboard.md)
 
 | Resource | Description |
 |---|---|

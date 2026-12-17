@@ -66,7 +66,7 @@ let yield_amount = client.estimate_yield(&10_000, &365);
 
 ## Playground Use Cases
 
-The [Playground Use Cases](../playground-use-cases.md) page walks through complete, runnable DeFi scenarios — swaps, liquidity provision, and yield vaults — that you can try in the playground and then reproduce locally.
+The Playground Use Cases page walks through complete, runnable DeFi scenarios — swaps, liquidity provision, and yield vaults — that you can try in the playground and then reproduce locally.
 
 Run any DeFi example interactively from the repository:
 

@@ -433,7 +433,7 @@ mod proptest_voting {
             let (client, admin) = make_client(&env);
             client.create_prop(&admin, &title(&env, "P"), &2_000);
 
-            let mut counts = [0u32; 3];
+            let mut counts = [0i128; 3];
             for raw in &choices {
                 let voter = Address::generate(&env);
                 let (choice, idx) = choice_from_u8(&env, *raw);

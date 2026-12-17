@@ -171,9 +171,10 @@ impl StorageLayoutValidator {
             return Err(LayoutError::MalformedLayout);
         }
 
-        let missing_required = current.fields.iter().any(|field| {
-            field.required && find_field_type(&next.fields, &field.key).is_none()
-        });
+        let missing_required = current
+            .fields
+            .iter()
+            .any(|field| field.required && find_field_type(&next.fields, &field.key).is_none());
         if missing_required {
             return Err(LayoutError::MissingRequiredKey);
         }

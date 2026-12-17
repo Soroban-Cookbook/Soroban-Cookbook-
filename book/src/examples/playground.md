@@ -886,7 +886,7 @@ cargo test
 ### NFT — Basic NFT
 
 > **Example:** [`examples/nft/basic-nft`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nft/basic-nft)
-> **Book page:** [NFT Examples →](./nft.md)
+> **Book page:** NFT Examples →
 
 A minimal non-fungible token implementing `mint`, `owner_of`, `transfer`, and
 `approve`, with per-token metadata stored under persistent keys.

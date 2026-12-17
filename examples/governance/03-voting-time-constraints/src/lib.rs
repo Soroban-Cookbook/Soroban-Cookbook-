@@ -478,7 +478,8 @@ impl VotingContract {
     }
 
     fn proposal_passed(proposal: &Proposal) -> bool {
-        proposal.votes_for >= proposal.quorum_threshold && proposal.votes_for > proposal.votes_against
+        proposal.votes_for >= proposal.quorum_threshold
+            && proposal.votes_for > proposal.votes_against
     }
 
     fn require_admin(env: &Env, caller: &Address) -> Result<(), VotingError> {

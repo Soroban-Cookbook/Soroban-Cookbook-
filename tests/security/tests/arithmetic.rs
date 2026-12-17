@@ -11,8 +11,8 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{
-    contract, contractimpl, contracttype, testutils::Address as _,
-    testutils::Ledger as _, Address, Env,
+    contract, contractimpl, contracttype, testutils::Address as _, testutils::Ledger as _, Address,
+    Env,
 };
 
 // ---------------------------------------------------------------------------
@@ -39,7 +39,9 @@ impl Tok {
             .persistent()
             .get(&TokKey::Bal(to.clone()))
             .unwrap_or(0);
-        env.storage().persistent().set(&TokKey::Bal(to), &(cur + amount));
+        env.storage()
+            .persistent()
+            .set(&TokKey::Bal(to), &(cur + amount));
     }
     pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
         from.require_auth();
@@ -53,11 +55,18 @@ impl Tok {
             .persistent()
             .get(&TokKey::Bal(to.clone()))
             .unwrap_or(0);
-        env.storage().persistent().set(&TokKey::Bal(from), &(f - amount));
-        env.storage().persistent().set(&TokKey::Bal(to), &(t + amount));
+        env.storage()
+            .persistent()
+            .set(&TokKey::Bal(from), &(f - amount));
+        env.storage()
+            .persistent()
+            .set(&TokKey::Bal(to), &(t + amount));
     }
     pub fn balance(env: Env, who: Address) -> i128 {
-        env.storage().persistent().get(&TokKey::Bal(who)).unwrap_or(0)
+        env.storage()
+            .persistent()
+            .get(&TokKey::Bal(who))
+            .unwrap_or(0)
     }
 }
 
@@ -65,7 +74,15 @@ impl Tok {
 // AMM overflow tests
 // ---------------------------------------------------------------------------
 
-fn amm_env_with_reserves(rx: i128, ry: i128) -> (Env, Address, Address, constant_product_amm::ConstantProductAmmClient<'static>) {
+fn amm_env_with_reserves(
+    rx: i128,
+    ry: i128,
+) -> (
+    Env,
+    Address,
+    Address,
+    constant_product_amm::ConstantProductAmmClient<'static>,
+) {
     let env = Env::default();
     env.mock_all_auths();
 
@@ -96,10 +113,7 @@ fn amm_swap_i128_max_returns_overflow_error() {
 
     // The AMM uses checked_mul; overflow should produce ArithmeticOverflow.
     let res = amm.try_swap(&alice, &tx_id, &i128::MAX, &0);
-    assert!(
-        res.is_err(),
-        "swap of i128::MAX must fail, got Ok"
-    );
+    assert!(res.is_err(), "swap of i128::MAX must fail, got Ok");
 }
 
 /// Swapping a negative amount must be rejected as InvalidAmount.
@@ -159,17 +173,19 @@ fn amm_remove_liquidity_exceeds_balance_rejected() {
     let lp = amm.lp_balance(&alice);
 
     let res = amm.try_remove_liquidity(&alice, &(lp + 1));
-    assert!(
-        res.is_err(),
-        "removing more LP than held must fail"
-    );
+    assert!(res.is_err(), "removing more LP than held must fail");
 }
 
 // ---------------------------------------------------------------------------
 // Staking pool overflow / boundary tests
 // ---------------------------------------------------------------------------
 
-fn staking_env() -> (Env, Address, Address, staking_pool::StakingPoolContractClient<'static>) {
+fn staking_env() -> (
+    Env,
+    Address,
+    Address,
+    staking_pool::StakingPoolContractClient<'static>,
+) {
     let env = Env::default();
     env.mock_all_auths();
     env.ledger().with_mut(|l| l.timestamp = 1_000);

@@ -189,10 +189,10 @@ fn measure_cpu_instructions() {
 ### Advanced Analysis
 
 For detailed cost analysis across multiple operations, see:
-- [`tests/integration/storage_benchmarks.rs`](../../tests/integration/storage_benchmarks.rs) - Storage operation patterns
-- [`tests/integration/token_benchmarks.rs`](../../tests/integration/token_benchmarks.rs) - Token operation costs
-- [`tests/integration/tests/defi_benchmarks.rs`](../../tests/integration/tests/defi_benchmarks.rs) - DeFi protocol costs
-- [`examples/tokens/03-optimized-operations/benches/`](../../examples/tokens/03-optimized-operations/benches/) - Optimization comparisons
+- [`tests/integration/storage_benchmarks.rs`](../../../tests/integration/storage_benchmarks.rs) - Storage operation patterns
+- [`tests/integration/token_benchmarks.rs`](../../../tests/integration/token_benchmarks.rs) - Token operation costs
+- [`tests/integration/tests/defi_benchmarks.rs`](../../../tests/integration/tests/defi_benchmarks.rs) - DeFi protocol costs
+- [`examples/tokens/03-optimized-operations/benches/`](../../../examples/tokens/03-optimized-operations/) - Optimization comparisons
 
 ## 📋 Benchmark Report Summary
 

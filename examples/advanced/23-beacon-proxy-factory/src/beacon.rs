@@ -279,10 +279,8 @@ impl BeaconContract {
         env.storage().persistent().set(&DELAY_KEY, &delay);
 
         #[allow(deprecated)]
-        env.events().publish(
-            (symbol_short!("beacon"), symbol_short!("delay_set")),
-            delay,
-        );
+        env.events()
+            .publish((symbol_short!("beacon"), symbol_short!("delay_set")), delay);
     }
 
     // -----------------------------------------------------------------------

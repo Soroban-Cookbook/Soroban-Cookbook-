@@ -65,8 +65,16 @@ fn setup() -> (
 #[test]
 fn test_add_liquidity_initializes_pool() {
     let (
-        env, _owner, alice, _bob, _token_a_id, _token_b_id, _lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        _bob,
+        _token_a_id,
+        _token_b_id,
+        _lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
 
     env.mock_all_auths();
@@ -83,8 +91,16 @@ fn test_add_liquidity_initializes_pool() {
 #[test]
 fn test_add_liquidity_mints_lp_shares() {
     let (
-        env, _owner, alice, _bob, _token_a_id, _token_b_id, lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        _bob,
+        _token_a_id,
+        _token_b_id,
+        lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
     let lp_token = token::Client::new(&env, &lp_token_id);
 
@@ -99,8 +115,16 @@ fn test_add_liquidity_mints_lp_shares() {
 #[test]
 fn test_remove_liquidity_returns_tokens() {
     let (
-        env, _owner, alice, _bob, token_a_id, token_b_id, lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        _bob,
+        token_a_id,
+        token_b_id,
+        lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
     let token_a = token::Client::new(&env, &token_a_id);
     let token_b = token::Client::new(&env, &token_b_id);
@@ -122,8 +146,16 @@ fn test_remove_liquidity_returns_tokens() {
 #[test]
 fn test_pool_share_reflects_lp_holdings() {
     let (
-        env, _owner, alice, _bob, _token_a_id, _token_b_id, _lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        _bob,
+        _token_a_id,
+        _token_b_id,
+        _lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
 
     env.mock_all_auths();
@@ -138,8 +170,16 @@ fn test_pool_share_reflects_lp_holdings() {
 #[test]
 fn test_add_liquidity_rejects_off_ratio_deposit() {
     let (
-        env, _owner, alice, _bob, _token_a_id, _token_b_id, _lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        _bob,
+        _token_a_id,
+        _token_b_id,
+        _lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
 
     env.mock_all_auths();
@@ -177,8 +217,16 @@ fn test_remove_liquidity_rejects_too_many_shares() {
 #[test]
 fn test_liquidity_events_are_emitted() {
     let (
-        env, _owner, alice, _bob, _token_a_id, _token_b_id, _lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        _bob,
+        _token_a_id,
+        _token_b_id,
+        _lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
 
     env.mock_all_auths();
@@ -191,8 +239,16 @@ fn test_liquidity_events_are_emitted() {
 #[test]
 fn test_liquidity_shares_scale_with_pool_size() {
     let (
-        env, _owner, alice, bob, _token_a_id, _token_b_id, _lp_token_id, token_a_admin,
-        token_b_admin, client,
+        env,
+        _owner,
+        alice,
+        bob,
+        _token_a_id,
+        _token_b_id,
+        _lp_token_id,
+        token_a_admin,
+        token_b_admin,
+        client,
     ) = setup();
 
     env.mock_all_auths();

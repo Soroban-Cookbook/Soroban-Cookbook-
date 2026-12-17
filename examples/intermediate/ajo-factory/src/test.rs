@@ -48,10 +48,7 @@ fn test_ajo_factory_workflow() {
     assert!(f.factory.try_create_ajo(&1_000, &10, &creator).is_err());
     assert_eq!(f.factory.get_deployed_ajos().len(), 0);
     assert_eq!(f.factory.get_deployed_instances().len(), 0);
-    assert_eq!(
-        f.factory.get_template(&TEMPLATE_AJO).wasm_hash,
-        f.ajo_hash
-    );
+    assert_eq!(f.factory.get_template(&TEMPLATE_AJO).wasm_hash, f.ajo_hash);
 }
 
 // ---------------------------------------------------------------------------
@@ -140,7 +137,9 @@ fn test_deployment_fee_collection_and_admin_withdrawal() {
     token.approve(&payer, &factory_id, &fee, &(env.ledger().sequence() + 100));
 
     // Run the same internal collection routine used by both deployment paths.
-    env.as_contract(&factory_id, || AjoFactory::collect_fee(&env, &payer).unwrap());
+    env.as_contract(&factory_id, || {
+        AjoFactory::collect_fee(&env, &payer).unwrap()
+    });
     assert_eq!(token.balance(&payer), 75);
     assert_eq!(token.balance(&factory_id), fee);
 

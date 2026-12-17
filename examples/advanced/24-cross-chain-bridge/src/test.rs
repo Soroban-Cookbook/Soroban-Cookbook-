@@ -70,7 +70,7 @@ fn get_token_balance(env: &Env, token_id: &Address, address: &Address) -> i128 {
     token_client.balance(address)
 }
 
-fn validator(env: &Env, seed: u8) -> BytesN<32> {
+fn new_validator(env: &Env, seed: u8) -> BytesN<32> {
     let signing_key = SigningKey::from_bytes(&[seed; 32]);
     BytesN::from_array(env, &signing_key.verifying_key().to_bytes())
 }
@@ -94,7 +94,7 @@ fn sign_transfer(env: &Env, transfer: &BridgeTransfer, signing_key: &SigningKey)
 fn test_mint_rejects_invalid_signature() {
     let env = Env::default();
     env.mock_all_auths();
-    let validator = validator(&env, 1);
+    let validator = new_validator(&env, 1);
     let validators = Vec::from_array(&env, [validator.clone()]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
@@ -124,7 +124,7 @@ fn test_mint_rejects_invalid_signature() {
 fn test_release_rejects_invalid_signature() {
     let env = Env::default();
     env.mock_all_auths();
-    let validator = validator(&env, 1);
+    let validator = new_validator(&env, 1);
     let validators = Vec::from_array(&env, [validator.clone()]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
@@ -154,8 +154,8 @@ fn test_initialize() {
     let env = Env::default();
     env.mock_all_auths();
     let admin = Address::generate(&env);
-    let validator1 = validator(&env, 1);
-    let validator2 = validator(&env, 2);
+    let validator1 = new_validator(&env, 1);
+    let validator2 = new_validator(&env, 2);
     let validators = Vec::from_array(&env, [validator1.clone(), validator2.clone()]);
 
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
@@ -176,7 +176,7 @@ fn test_initialize_twice_panics() {
     let env = Env::default();
     env.mock_all_auths();
     let admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
 
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
     let client = CrossChainBridgeContractClient::new(&env, &contract_id);
@@ -198,7 +198,7 @@ fn test_lock_tokens() {
 
     // Setup bridge
     let bridge_admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
@@ -245,7 +245,7 @@ fn test_lock_zero_amount_panics() {
 
     let token_id = env.register_contract(None, MockTokenContract);
     let bridge_admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
@@ -267,13 +267,13 @@ fn test_add_validator() {
     env.mock_all_auths();
 
     let admin = Address::generate(&env);
-    let initial_validator = validator(&env, 1);
+    let initial_validator = new_validator(&env, 1);
     let validators = Vec::from_array(&env, [initial_validator.clone()]);
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
     let client = CrossChainBridgeContractClient::new(&env, &contract_id);
     client.initialize(&admin, &validators, &1u32);
 
-    let new_validator = validator(&env, 2);
+    let new_validator = new_validator(&env, 2);
     client.add_validator(&admin, &new_validator);
 
     assert!(client.is_validator(&new_validator));
@@ -290,7 +290,7 @@ fn test_add_duplicate_validator_panics() {
     env.mock_all_auths();
 
     let admin = Address::generate(&env);
-    let validator = validator(&env, 1);
+    let validator = new_validator(&env, 1);
     let validators = Vec::from_array(&env, [validator.clone()]);
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
     let client = CrossChainBridgeContractClient::new(&env, &contract_id);
@@ -308,9 +308,9 @@ fn test_set_threshold() {
     let validators = Vec::from_array(
         &env,
         [
-            validator(&env, 1),
-            validator(&env, 2),
-            validator(&env, 3),
+            new_validator(&env, 1),
+            new_validator(&env, 2),
+            new_validator(&env, 3),
         ],
     );
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
@@ -328,7 +328,7 @@ fn test_set_threshold_zero_panics() {
     env.mock_all_auths();
 
     let admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
     let client = CrossChainBridgeContractClient::new(&env, &contract_id);
     client.initialize(&admin, &validators, &1u32);
@@ -342,7 +342,7 @@ fn test_map_token() {
     env.mock_all_auths();
 
     let admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let contract_id = env.register_contract(None, CrossChainBridgeContract);
     let client = CrossChainBridgeContractClient::new(&env, &contract_id);
     client.initialize(&admin, &validators, &1u32);
@@ -370,7 +370,7 @@ fn test_burn_tokens() {
 
     // Setup bridge
     let bridge_admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
@@ -405,7 +405,7 @@ fn test_burn_zero_amount_panics() {
 
     let token_id = env.register_contract(None, MockTokenContract);
     let bridge_admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
@@ -435,7 +435,7 @@ fn test_mint_tokens() {
     // Setup bridge
     let bridge_admin = Address::generate(&env);
     let (signer1, validator1) = validator_keypair(&env, 1);
-    let validator2 = validator(&env, 2);
+    let validator2 = new_validator(&env, 2);
     let validators = Vec::from_array(&env, [validator1.clone(), validator2]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
@@ -486,7 +486,7 @@ fn test_mint_duplicate_transfer_panics() {
 
     let bridge_admin = Address::generate(&env);
     let (signer, validator) = validator_keypair(&env, 1);
-    let second_validator = validator(&env, 2);
+    let second_validator = new_validator(&env, 2);
     let validators = Vec::from_array(&env, [validator.clone(), second_validator]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
@@ -530,7 +530,7 @@ fn test_release_tokens() {
     // Setup bridge
     let bridge_admin = Address::generate(&env);
     let (signer, validator) = validator_keypair(&env, 1);
-    let second_validator = validator(&env, 2);
+    let second_validator = new_validator(&env, 2);
     let validators = Vec::from_array(&env, [validator.clone(), second_validator]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
@@ -590,7 +590,7 @@ fn test_release_insufficient_signatures_panics() {
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
-    bridge_client.add_validator(&bridge_admin, &validator(&env, 2));
+    bridge_client.add_validator(&bridge_admin, &new_validator(&env, 2));
     bridge_client.set_threshold(&bridge_admin, &2u32);
 
     let transfer = BridgeTransfer {
@@ -691,7 +691,7 @@ fn test_event_emission() {
     token_client.initialize(&token_admin);
 
     let bridge_admin = Address::generate(&env);
-    let validators = Vec::from_array(&env, [validator(&env, 1)]);
+    let validators = Vec::from_array(&env, [new_validator(&env, 1)]);
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);

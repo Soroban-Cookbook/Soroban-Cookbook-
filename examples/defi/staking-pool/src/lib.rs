@@ -1,7 +1,9 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
 
-use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, token, Address, Env, Symbol, Vec};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, symbol_short, token, Address, Env, Symbol, Vec,
+};
 
 const LOCKUP_30_DAYS: u64 = 2_592_000;
 const LOCKUP_90_DAYS: u64 = 7_776_000;
@@ -173,15 +175,15 @@ impl StakingPoolContract {
                 .expect("overflow")
                 .checked_div(BASIS_POINTS_DENOMINATOR)
                 .expect("overflow");
-            (
-                stake.amount.checked_add(bonus).expect("overflow"),
-                0,
-                true,
-            )
+            (stake.amount.checked_add(bonus).expect("overflow"), 0, true)
         };
 
         let contract = env.current_contract_address();
-        token::Client::new(&env, &Self::staking_token(&env)).transfer(&contract, &staker, &net_amount);
+        token::Client::new(&env, &Self::staking_token(&env)).transfer(
+            &contract,
+            &staker,
+            &net_amount,
+        );
 
         env.events().publish(
             (CONTRACT_NS, ACTION_WITHDRAW, staker.clone()),

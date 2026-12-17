@@ -22,8 +22,8 @@
 use ajo::AjoClient;
 use soroban_sdk::xdr::ToXdr;
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, BytesN, Env,
-    Symbol, Vec, token,
+    contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, BytesN, Env,
+    Symbol, Vec,
 };
 
 // ---------------------------------------------------------------------------
@@ -158,11 +158,7 @@ impl AjoFactory {
     /// Automatically registers the `ajo` template so existing callers that
     /// only use `create_ajo` continue to work without calling
     /// `register_template` first.
-    pub fn initialize(
-        env: Env,
-        admin: Address,
-        wasm_hash: BytesN<32>,
-    ) -> Result<(), FactoryError> {
+    pub fn initialize(env: Env, admin: Address, wasm_hash: BytesN<32>) -> Result<(), FactoryError> {
         if env.storage().instance().has(&FactoryDataKey::WasmHash) {
             return Err(FactoryError::AlreadyInitialized);
         }
@@ -199,9 +195,13 @@ impl AjoFactory {
             .instance()
             .set(&FactoryDataKey::WasmHash, &wasm_hash);
         if let Some(fee_token) = fee_token {
-            env.storage().instance().set(&FactoryDataKey::FeeToken, &fee_token);
+            env.storage()
+                .instance()
+                .set(&FactoryDataKey::FeeToken, &fee_token);
         }
-        env.storage().instance().set(&FactoryDataKey::DeployFee, &deploy_fee);
+        env.storage()
+            .instance()
+            .set(&FactoryDataKey::DeployFee, &deploy_fee);
 
         // Legacy list kept for backward-compat with `get_deployed_ajos`.
         let ajos: Vec<Address> = Vec::new(&env);
@@ -255,11 +255,7 @@ impl AjoFactory {
     }
 
     /// Withdraw factory-held fee tokens to `recipient`. Only the admin may withdraw.
-    pub fn withdraw_fees(
-        env: Env,
-        recipient: Address,
-        amount: i128,
-    ) -> Result<(), FactoryError> {
+    pub fn withdraw_fees(env: Env, recipient: Address, amount: i128) -> Result<(), FactoryError> {
         if amount <= 0 {
             return Err(FactoryError::InvalidAmount);
         }

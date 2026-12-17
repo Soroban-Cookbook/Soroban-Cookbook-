@@ -21,7 +21,7 @@ New to Soroban? Start here:
 3. [Authentication](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/03-authentication) - Security basics
 4. [Events](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/04-events) - Event emission
 5. [Error Handling](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/05-error-handling) - Proper errors
-6. [Data Types](../examples/basics/06-data-types/) - Soroban types
+6. [Data Types](../../../examples/basics/12-data-types/) - Soroban types
 
 ### For Ethereum Developers
 
@@ -55,7 +55,7 @@ New to Soroban? Start here:
 - **[Translation Infrastructure](./translation-infrastructure.md)** - Crowdin-based workflow for managing translated documentation
 - **[Performance Benchmarks](./benchmarks.md)** - Resource usage comparison and optimization tips
 - **[Common Pitfalls](./common-pitfalls.md)** - Avoid these mistakes
-- **[Security Guide](./security.md)** - Security checklist
+- **Security Guide** - Security checklist
 - **[Token Development Walkthrough](./token-development-video.md)** - Video tutorial and script
 
 
@@ -76,10 +76,10 @@ See the **[Style Guide](./style-guide.md)** for snippet conventions and the **[D
 =======
 
 - **[Storage Types](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/storage-types.md)** - Persistent, Temporary, Instance
-- **[Authorization](./authorization.md)** - Auth patterns and security
-- **[Events](./events.md)** - Event emission and monitoring
+- **Authorization** - Auth patterns and security
+- **Events** - Event emission and monitoring
 - **[Error Handling](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/error-handling.md)** - Error types and recovery
-- **[Testing](./testing-reference.md)** - Testing utilities and patterns
+- **Testing** - Testing utilities and patterns
 
 ### Standards & Specifications
 
@@ -226,7 +226,7 @@ See the **[Style Guide](./style-guide.md)** for snippet conventions and the **[D
 | From Ethereum     | [Migration](../guides/ethereum-to-soroban.md) |
 | DeFi Examples     | [Directory](../examples/defi/)                |
 | Token Standards   | [Examples](../examples/tokens/)               |
-| Security          | [Guide](./security.md)                        |
+| Security          | Guide                        |
 
 ## 🆕 Latest Additions
 

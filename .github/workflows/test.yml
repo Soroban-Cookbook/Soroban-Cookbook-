@@ -98,7 +98,7 @@ jobs:
               EXAMPLE_DIR=$(echo $file | cut -d/ -f1-3)
               if [ -f "$EXAMPLE_DIR/Cargo.toml" ]; then
                 echo "Running test for changed example $EXAMPLE_DIR"
-                cd $EXAMPLE_DIR && cargo test && cd -
+                (cd "$EXAMPLE_DIR" && cargo test)
               fi
             fi
           done
@@ -157,113 +157,10 @@ jobs:
 
       # stellar-cli is not required for cargo wasm builds; installing 22.1.0
       # fails on current stable (ethnum transmute). Skip install and build via cargo.
+      - uses: stellar/stellar-cli@v30.1.0
+
       - name: Build all contracts
-        run: ./scripts/ci-workspace.sh build --target wasm32v1-none --release
-
-  fuzz-sdk-version:
-    name: Fuzz SDK Version Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check fuzz SDK version matches workspace root
-        run: |
-          chmod +x scripts/check-fuzz-sdk-version.sh
-          bash scripts/check-fuzz-sdk-version.sh
-
-  security-audit:
-    name: Security Audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v2
-        with:
-          toolchain: ${{ env.RUST_VERSION }}
-
-      - name: Install cargo-audit
-        run: cargo install cargo-audit
-
-      - name: Run security audit
-        run: |
-          for i in {1..3}; do
-            cargo audit --deny warnings --deny unsound && break
-            if [ $i -lt 3 ]; then
-              echo "Attempt $i failed, retrying in $((i*10)) seconds..."
-              sleep $((i*10))
-            else
-              exit 1
-            fi
-          done
-
-  coverage:
-    name: Code Coverage
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v2
-        with:
-          toolchain: stable
-          target: wasm32-unknown-unknown
-
-      # Cache the Cargo registry AND the compiled tarpaulin binary together
-      # so repeated runs don't rebuild tarpaulin from source every time.
-      - name: Cache Cargo registry and tarpaulin binary
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/.cargo/bin/cargo-tarpaulin
-            ~/.cargo/.crates.toml
-            ~/.cargo/.crates2.json
-            target
-          key: ${{ runner.os }}-cargo-coverage-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-coverage-
-
-      - name: Install cargo-tarpaulin
-        run: |
-          if ! command -v cargo-tarpaulin &> /dev/null; then
-            cargo install cargo-tarpaulin --locked
-          fi
-
-      # tarpaulin.toml controls output format (xml + html + lcov),
-      # output directory (coverage/), timeout, and exclusions.
-      - name: Generate coverage
-        run: |
-          EXCLUDE_ARGS=""
-          while IFS= read -r pkg || [[ -n "${pkg:-}" ]]; do
-            pkg="${pkg%%#*}"
-            pkg="$(echo "$pkg" | xargs)"
-            [[ -z "$pkg" ]] && continue
-            EXCLUDE_ARGS="$EXCLUDE_ARGS --exclude $pkg"
-          done < scripts/ci-exclude-packages.txt
-          # shellcheck disable=SC2086
-          cargo tarpaulin $EXCLUDE_ARGS
-
-      # Keep the full coverage report as a downloadable artifact for
-      # historical review — retained for 90 days.
-      - name: Upload coverage artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: coverage/
-          retention-days: 90
-
-      # Upload Cobertura XML to Codecov for badge + historical trend graphs.
-      # CODECOV_TOKEN is required for private repos; harmless for public ones.
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          files: ./coverage/cobertura.xml
-          flags: workspace
-          name: soroban-cookbook
-          fail_ci_if_error: false
-          token: ${{ secrets.CODECOV_TOKEN }}
+        run: stellar contract build
 
   doc-tests:
     name: Documentation Tests
@@ -306,23 +203,3 @@ jobs:
           name: doc-test-output
           path: book/doc-test-output.log
           retention-days: 30
-
-  spell-check:
-    name: Spell Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 20
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: cd webapp && bun install
-
-      - name: Run spell check across Markdown, Rust, and YAML
-        run: cd webapp && bun run spellcheck

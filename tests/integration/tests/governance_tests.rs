@@ -526,10 +526,7 @@ fn test_dao_treasury_over_withdrawal_guard() {
 
     env.ledger().with_mut(|l| l.sequence_number = 60);
     let result = client.try_execute(&voter, &proposal_id);
-    assert_eq!(
-        result,
-        Err(Ok(dao_treasury::DaoError::InvalidState))
-    );
+    assert_eq!(result, Err(Ok(dao_treasury::DaoError::InvalidState)));
 }
 
 // ===========================================================================

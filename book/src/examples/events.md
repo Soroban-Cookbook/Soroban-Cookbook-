@@ -201,7 +201,7 @@ deciding to process the event, it belongs in data.
 - Custom `#[contracttype]` payloads
 - `cargo test -p soroban-events-example`
 
-**[11-event-filtering](../examples/basics/11-event-filtering/)** — off-chain query patterns
+**[11-event-filtering](../../../examples/basics/14-event-filtering/)** — off-chain query patterns
 
 ---
 
