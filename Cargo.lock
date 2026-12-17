@@ -398,7 +398,7 @@ dependencies = [
 name = "bridge-validators"
 version = "0.1.0"
 dependencies = [
- "ed25519-dalek 2.2.0",
+ "ed25519-dalek 3.0.0",
  "soroban-sdk",
 ]
 
@@ -608,7 +608,7 @@ dependencies = [
 name = "cross-chain-bridge"
 version = "0.1.0"
 dependencies = [
- "ed25519-dalek 2.2.0",
+ "ed25519-dalek 3.0.0",
  "soroban-sdk",
 ]
 
@@ -2178,7 +2178,7 @@ dependencies = [
 name = "off-chain-signatures"
 version = "0.1.0"
 dependencies = [
- "ed25519-dalek 2.2.0",
+ "ed25519-dalek 3.0.0",
  "k256 0.14.0",
  "sha3 0.12.0",
  "soroban-sdk",
@@ -2270,7 +2270,7 @@ dependencies = [
 name = "payment-channels"
 version = "0.1.0"
 dependencies = [
- "ed25519-dalek 2.2.0",
+ "ed25519-dalek 3.0.0",
  "soroban-sdk",
 ]
 
