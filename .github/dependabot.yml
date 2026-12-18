@@ -42,3 +42,25 @@ updates:
     commit-message:
       prefix: "ci"
       include: "scope"
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Node.js / npm — webapp (Next.js, ESLint, TypeScript, etc.)
+  # ─────────────────────────────────────────────────────────────────────────
+  - package-ecosystem: "npm"
+    directory: "/webapp"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "javascript"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"

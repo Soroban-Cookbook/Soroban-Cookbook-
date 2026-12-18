@@ -1,5 +1,11 @@
 # Documentation Index
 
+> **Canonical location policy (issue #1382):**
+> `book/src/docs/` is the **single source of truth** for published documentation.
+> Files in this `docs/` directory are either stubs that redirect to `book/src/docs/`
+> or supplementary materials not yet incorporated into the book.
+> When editing documentation, always update `book/src/docs/` and not this directory.
+
 Welcome to the Soroban Cookbook documentation. This page gathers quick links, reference material, and pointers to guides and examples.
 
 ## Quick Links
