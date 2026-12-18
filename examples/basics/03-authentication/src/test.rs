@@ -1,5 +1,5 @@
 use super::*;
-use soroban_sdk::{symbol_short, testutils::Address as _, vec, Env};
+use soroban_sdk::{symbol_short, testutils::{Address as _, Events as _}, vec, Env, Symbol, TryFromVal};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -198,4 +198,106 @@ fn test_emit_event() {
     let user = Address::generate(&env);
     // Should not panic.
     client.emit_event(&user, &symbol_short!("hello"));
+}
+
+// ---------------------------------------------------------------------------
+// EVENT EMISSION TESTS
+// ---------------------------------------------------------------------------
+// These tests verify that authentication patterns correctly emit events
+// with proper topics and payloads for off-chain indexing and monitoring.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_emit_event_emits_event_with_proper_structure() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, AuthContract);
+    let client = AuthContractClient::new(&env, &contract_id);
+    env.mock_all_auths();
+
+    let user = Address::generate(&env);
+    let message = symbol_short!("action");
+
+    client.emit_event(&user, &message);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 1, "emit_event must emit exactly one event");
+
+    let (_contract_id, topics, data) = events.get(0).unwrap();
+
+    // Verify topic structure: ("event", user_address)
+    assert_eq!(topics.len(), 2, "emit_event event must have 2 topics");
+
+    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
+    assert_eq!(topic0, symbol_short!("event"));
+
+    // Topic 1 should be the user address (indexed for off-chain querying)
+    let topic1: Address = Address::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
+    assert_eq!(topic1, user);
+
+    // Data payload should contain the message
+    let data_message: Symbol = Symbol::try_from_val(&env, &data).unwrap();
+    assert_eq!(data_message, message);
+}
+
+#[test]
+fn test_emit_event_different_users_distinct_topics() {
+    // Verifies that different users result in different topic values,
+    // enabling off-chain indexers to filter events by user
+    let env = Env::default();
+    let contract_id = env.register_contract(None, AuthContract);
+    let client = AuthContractClient::new(&env, &contract_id);
+    env.mock_all_auths();
+
+    let user1 = Address::generate(&env);
+    let user2 = Address::generate(&env);
+
+    client.emit_event(&user1, &symbol_short!("action1"));
+    client.emit_event(&user2, &symbol_short!("action2"));
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 2);
+
+    // Both events have same event topic[0]
+    let (_cid1, topics1, _) = events.get(0).unwrap();
+    let (_cid2, topics2, _) = events.get(1).unwrap();
+
+    let t0_1: Symbol = Symbol::try_from_val(&env, &topics1.get(0).unwrap()).unwrap();
+    let t0_2: Symbol = Symbol::try_from_val(&env, &topics2.get(0).unwrap()).unwrap();
+    assert_eq!(t0_1, symbol_short!("event"));
+    assert_eq!(t0_2, symbol_short!("event"));
+
+    // But topic[1] differs (user address)
+    let t1_1: Address = Address::try_from_val(&env, &topics1.get(1).unwrap()).unwrap();
+    let t1_2: Address = Address::try_from_val(&env, &topics2.get(1).unwrap()).unwrap();
+    assert_ne!(
+        t1_1, t1_2,
+        "Different users must have different topic[1] values"
+    );
+}
+
+#[test]
+fn test_emit_event_different_messages_in_data() {
+    // Verifies that different messages appear in data payload
+    let env = Env::default();
+    let contract_id = env.register_contract(None, AuthContract);
+    let client = AuthContractClient::new(&env, &contract_id);
+    env.mock_all_auths();
+
+    let user = Address::generate(&env);
+
+    client.emit_event(&user, &symbol_short!("login"));
+    let events1 = env.events().all();
+
+    client.emit_event(&user, &symbol_short!("logout"));
+    let events2 = env.events().all();
+
+    // Extract data from both events
+    let (_cid1, _topics1, data1) = events1.get(0).unwrap();
+    let (_cid2, _topics2, data2) = events2.get(0).unwrap();
+
+    let msg1: Symbol = Symbol::try_from_val(&env, &data1).unwrap();
+    let msg2: Symbol = Symbol::try_from_val(&env, &data2).unwrap();
+
+    assert_eq!(msg1, symbol_short!("login"));
+    assert_eq!(msg2, symbol_short!("logout"));
 }

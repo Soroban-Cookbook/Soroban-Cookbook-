@@ -1,8 +1,10 @@
 //! Unit tests for Storage Patterns contract
+//!
+//! Includes both functional tests and event emission verification.
 
 use super::*;
-use soroban_sdk::testutils::Ledger as _;
-use soroban_sdk::{symbol_short, Env};
+use soroban_sdk::testutils::{Ledger as _, Events as _};
+use soroban_sdk::{symbol_short, Env, Symbol, TryFromVal};
 
 #[test]
 fn test_persistent_storage() {
@@ -248,4 +250,211 @@ fn test_cross_storage_overwrite_and_isolation() {
     assert_eq!(client.get_persistent(&key), Some(11u64));
     assert_eq!(client.get_temporary(&key), Some(20u64));
     assert_eq!(client.get_instance(&key), Some(30u64));
+}
+
+// ============================================================================
+// EVENT EMISSION TESTS
+// ============================================================================
+// These tests verify that the contract emits correctly structured events
+// with proper topics and data payloads for off-chain indexing.
+// ============================================================================
+
+#[test]
+fn test_set_persistent_emits_event() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, StorageContract);
+    let client = StorageContractClient::new(&env, &contract_id);
+
+    let key = symbol_short!("balance");
+    let value = 1000u64;
+
+    client.set_persistent(&key, &value);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 1, "set_persistent must emit exactly one event");
+
+    let (_id, topics, data) = events.get(0).unwrap();
+
+    // Verify topic structure: ("persist", "set")
+    assert_eq!(topics.len(), 2, "set_persistent event must have 2 topics");
+
+    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
+    let topic1: Symbol = Symbol::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
+
+    assert_eq!(topic0, symbol_short!("persist"));
+    assert_eq!(topic1, symbol_short!("set"));
+
+    // Verify data payload contains (key, value)
+    let (data_key, data_value): (Symbol, u64) = <(Symbol, u64)>::try_from_val(&env, &data).unwrap();
+    assert_eq!(data_key, key);
+    assert_eq!(data_value, value);
+}
+
+#[test]
+fn test_remove_persistent_emits_event() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, StorageContract);
+    let client = StorageContractClient::new(&env, &contract_id);
+
+    let key = symbol_short!("temp_key");
+
+    // First set a value
+    client.set_persistent(&key, &500u64);
+    env.events().all(); // Clear events
+
+    // Then remove it
+    client.remove_persistent(&key);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 1, "remove_persistent must emit exactly one event");
+
+    let (_id, topics, data) = events.get(0).unwrap();
+
+    // Verify topic structure: ("persist", "remove")
+    assert_eq!(topics.len(), 2);
+
+    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
+    let topic1: Symbol = Symbol::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
+
+    assert_eq!(topic0, symbol_short!("persist"));
+    assert_eq!(topic1, symbol_short!("remove"));
+
+    // Data payload should contain just the key
+    let data_key: Symbol = Symbol::try_from_val(&env, &data).unwrap();
+    assert_eq!(data_key, key);
+}
+
+#[test]
+fn test_set_temporary_emits_event() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, StorageContract);
+    let client = StorageContractClient::new(&env, &contract_id);
+
+    let key = symbol_short!("flag");
+    let value = 42u64;
+
+    client.set_temporary(&key, &value);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 1, "set_temporary must emit exactly one event");
+
+    let (_id, topics, data) = events.get(0).unwrap();
+
+    // Verify topic structure: ("temp", "set")
+    assert_eq!(topics.len(), 2);
+
+    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
+    let topic1: Symbol = Symbol::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
+
+    assert_eq!(topic0, symbol_short!("temp"));
+    assert_eq!(topic1, symbol_short!("set"));
+
+    // Verify data payload: (key, value)
+    let (data_key, data_value): (Symbol, u64) = <(Symbol, u64)>::try_from_val(&env, &data).unwrap();
+    assert_eq!(data_key, key);
+    assert_eq!(data_value, value);
+}
+
+#[test]
+fn test_set_instance_emits_event() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, StorageContract);
+    let client = StorageContractClient::new(&env, &contract_id);
+
+    let key = symbol_short!("admin");
+    let value = 777u64;
+
+    client.set_instance(&key, &value);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 1, "set_instance must emit exactly one event");
+
+    let (_id, topics, data) = events.get(0).unwrap();
+
+    // Verify topic structure: ("instance", "set")
+    assert_eq!(topics.len(), 2);
+
+    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
+    let topic1: Symbol = Symbol::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
+
+    assert_eq!(topic0, symbol_short!("instance"));
+    assert_eq!(topic1, symbol_short!("set"));
+
+    // Verify data payload: (key, value)
+    let (data_key, data_value): (Symbol, u64) = <(Symbol, u64)>::try_from_val(&env, &data).unwrap();
+    assert_eq!(data_key, key);
+    assert_eq!(data_value, value);
+}
+
+#[test]
+fn test_remove_instance_emits_event() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, StorageContract);
+    let client = StorageContractClient::new(&env, &contract_id);
+
+    let key = symbol_short!("config");
+
+    // First set a value
+    client.set_instance(&key, &100u64);
+    env.events().all(); // Clear events
+
+    // Then remove it
+    client.remove_instance(&key);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 1, "remove_instance must emit exactly one event");
+
+    let (_id, topics, data) = events.get(0).unwrap();
+
+    // Verify topic structure: ("instance", "remove")
+    assert_eq!(topics.len(), 2);
+
+    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
+    let topic1: Symbol = Symbol::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
+
+    assert_eq!(topic0, symbol_short!("instance"));
+    assert_eq!(topic1, symbol_short!("remove"));
+
+    // Data payload should contain the key
+    let data_key: Symbol = Symbol::try_from_val(&env, &data).unwrap();
+    assert_eq!(data_key, key);
+}
+
+#[test]
+fn test_multiple_events_emitted_in_sequence() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, StorageContract);
+    let client = StorageContractClient::new(&env, &contract_id);
+
+    // Perform multiple storage operations
+    let key1 = symbol_short!("k1");
+    let key2 = symbol_short!("k2");
+
+    client.set_persistent(&key1, &100u64);
+    client.set_temporary(&key2, &200u64);
+    client.set_instance(&key1, &300u64);
+
+    let events = env.events().all();
+    assert_eq!(events.len(), 3, "Should emit 3 events for 3 storage operations");
+
+    // Event 1: set_persistent
+    let (_id, topics1, _data1) = events.get(0).unwrap();
+    let t0_1: Symbol = Symbol::try_from_val(&env, &topics1.get(0).unwrap()).unwrap();
+    let t1_1: Symbol = Symbol::try_from_val(&env, &topics1.get(1).unwrap()).unwrap();
+    assert_eq!(t0_1, symbol_short!("persist"));
+    assert_eq!(t1_1, symbol_short!("set"));
+
+    // Event 2: set_temporary
+    let (_id, topics2, _data2) = events.get(1).unwrap();
+    let t0_2: Symbol = Symbol::try_from_val(&env, &topics2.get(0).unwrap()).unwrap();
+    let t1_2: Symbol = Symbol::try_from_val(&env, &topics2.get(1).unwrap()).unwrap();
+    assert_eq!(t0_2, symbol_short!("temp"));
+    assert_eq!(t1_2, symbol_short!("set"));
+
+    // Event 3: set_instance
+    let (_id, topics3, _data3) = events.get(2).unwrap();
+    let t0_3: Symbol = Symbol::try_from_val(&env, &topics3.get(0).unwrap()).unwrap();
+    let t1_3: Symbol = Symbol::try_from_val(&env, &topics3.get(1).unwrap()).unwrap();
+    assert_eq!(t0_3, symbol_short!("instance"));
+    assert_eq!(t1_3, symbol_short!("set"));
 }
