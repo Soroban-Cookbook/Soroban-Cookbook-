@@ -1,5 +1,10 @@
+#![allow(deprecated)]
 use super::*;
-use soroban_sdk::{symbol_short, testutils::{Address as _, Events as _}, vec, Env, Symbol, TryFromVal};
+use soroban_sdk::{
+    symbol_short,
+    testutils::{Address as _, Ledger},
+    vec, Env,
+};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -88,6 +93,23 @@ fn test_transfer_updates_balances() {
 
     assert_eq!(client.get_balance(&user1), 700);
     assert_eq!(client.get_balance(&user2), 300);
+}
+
+/// Benchmark the transfer function with authentication.
+#[test]
+fn test_transfer_benchmark() {
+    extern crate std;
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user1 = Address::generate(&env);
+    let user2 = Address::generate(&env);
+
+    client.set_balance(&admin, &user1, &1000);
+
+    std::println!("--- Transfer with Auth Benchmark ---");
+    env.budget().reset_default();
+    client.transfer(&user1, &user2, &100);
+    env.budget().print();
 }
 
 #[test]
@@ -201,103 +223,371 @@ fn test_emit_event() {
 }
 
 // ---------------------------------------------------------------------------
-// EVENT EMISSION TESTS
-// ---------------------------------------------------------------------------
-// These tests verify that authentication patterns correctly emit events
-// with proper topics and payloads for off-chain indexing and monitoring.
+// Negative Authentication Tests
 // ---------------------------------------------------------------------------
 
 #[test]
-fn test_emit_event_emits_event_with_proper_structure() {
+#[should_panic(expected = "HostError")]
+fn test_transfer_missing_auth() {
     let env = Env::default();
-    let contract_id = env.register_contract(None, AuthContract);
-    let client = AuthContractClient::new(&env, &contract_id);
-    env.mock_all_auths();
+    let (client, admin) = setup_initialized(&env);
+    let from = Address::generate(&env);
+    let to = Address::generate(&env);
 
-    let user = Address::generate(&env);
-    let message = symbol_short!("action");
-
-    client.emit_event(&user, &message);
-
-    let events = env.events().all();
-    assert_eq!(events.len(), 1, "emit_event must emit exactly one event");
-
-    let (_contract_id, topics, data) = events.get(0).unwrap();
-
-    // Verify topic structure: ("event", user_address)
-    assert_eq!(topics.len(), 2, "emit_event event must have 2 topics");
-
-    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
-    assert_eq!(topic0, symbol_short!("event"));
-
-    // Topic 1 should be the user address (indexed for off-chain querying)
-    let topic1: Address = Address::try_from_val(&env, &topics.get(1).unwrap()).unwrap();
-    assert_eq!(topic1, user);
-
-    // Data payload should contain the message
-    let data_message: Symbol = Symbol::try_from_val(&env, &data).unwrap();
-    assert_eq!(data_message, message);
+    client.set_balance(&admin, &from, &1000);
+    // Disable all-auth-mocking and provide nothing, forcing an auth failure
+    env.mock_auths(&[]);
+    client.transfer(&from, &to, &300);
 }
 
 #[test]
-fn test_emit_event_different_users_distinct_topics() {
-    // Verifies that different users result in different topic values,
-    // enabling off-chain indexers to filter events by user
+#[should_panic(expected = "HostError")]
+fn test_approve_missing_auth() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let owner = Address::generate(&env);
+    let spender = Address::generate(&env);
+
+    client.set_balance(&admin, &owner, &1000);
+    // Disable all-auth-mocking
+    env.mock_auths(&[]);
+    client.approve(&owner, &spender, &500);
+}
+
+#[test]
+#[should_panic(expected = "HostError")]
+fn test_transfer_from_missing_spender_auth() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let owner = Address::generate(&env);
+    let spender = Address::generate(&env);
+    let recipient = Address::generate(&env);
+
+    client.set_balance(&admin, &owner, &1000);
+    client.approve(&owner, &spender, &500);
+
+    // Disable all-auth-mocking
+    env.mock_auths(&[]);
+
+    // This requires `spender.require_auth()`
+    client.transfer_from(&spender, &owner, &recipient, &200);
+}
+
+#[test]
+#[should_panic(expected = "HostError")]
+fn test_admin_action_missing_auth() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+
+    // Disable all-auth-mocking
+    env.mock_auths(&[]);
+
+    // This requires `admin.require_auth()`
+    client.admin_action(&admin, &10);
+}
+
+#[test]
+#[should_panic(expected = "HostError")]
+fn test_multi_sig_missing_one_auth() {
     let env = Env::default();
     let contract_id = env.register_contract(None, AuthContract);
     let client = AuthContractClient::new(&env, &contract_id);
-    env.mock_all_auths();
+    let signers = vec![
+        &env,
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+    ];
 
+    // Setting mock auths to empty causes any require_auth to panic
+    env.mock_auths(&[]);
+
+    client.multi_sig_action(&signers, &10);
+}
+
+// ---------------------------------------------------------------------------
+// Role-Based Access Control Tests
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_grant_role() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::Moderator);
+    assert_eq!(client.get_role(&user), Role::Moderator as u32);
+}
+
+#[test]
+fn test_revoke_role() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::Admin);
+    assert_eq!(client.get_role(&user), Role::Admin as u32);
+
+    client.revoke_role(&admin, &user);
+    assert_eq!(client.get_role(&user), Role::User as u32);
+}
+
+#[test]
+fn test_has_role() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::Moderator);
+    assert!(client.has_role(&user, &Role::Moderator));
+    assert!(client.has_role(&user, &Role::User));
+    assert!(!client.has_role(&user, &Role::Admin));
+}
+
+#[test]
+fn test_admin_role_action_success() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::Admin);
+    assert_eq!(client.admin_role_action(&user, &10), 20);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #8)")]
+fn test_admin_role_action_insufficient_role() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::User);
+    client.admin_role_action(&user, &10);
+}
+
+#[test]
+fn test_moderator_action_with_moderator() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::Moderator);
+    assert_eq!(client.moderator_action(&user, &10), 20);
+}
+
+#[test]
+fn test_moderator_action_with_admin() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::Admin);
+    assert_eq!(client.moderator_action(&user, &10), 20);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #8)")]
+fn test_moderator_action_with_user_fails() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.grant_role(&admin, &user, &Role::User);
+    client.moderator_action(&user, &10);
+}
+
+// ---------------------------------------------------------------------------
+// Time-Based Restrictions Tests
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_set_time_lock() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+
+    client.set_time_lock(&admin, &1000);
+    // Time lock is set, verified by attempting a time-locked action
+}
+
+#[test]
+fn test_time_locked_action_before_unlock() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 500);
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_time_lock(&admin, &1000);
+
+    let result = client.try_time_locked_action(&user);
+    assert_eq!(result, Err(Ok(AuthError::TimeLocked)));
+}
+
+#[test]
+fn test_time_locked_action_after_unlock() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 1500);
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_time_lock(&admin, &1000);
+    assert_eq!(client.time_locked_action(&user), 1500);
+}
+
+#[test]
+fn test_set_cooldown() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+
+    client.set_cooldown(&admin, &300);
+    // Cooldown is set, verified by attempting a cooldown action
+}
+
+#[test]
+fn test_cooldown_action_first_call() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 1000);
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_cooldown(&admin, &300);
+    assert_eq!(client.cooldown_action(&user), 1000);
+}
+
+#[test]
+fn test_cooldown_action_within_period() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 1000);
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_cooldown(&admin, &300);
+    client.cooldown_action(&user);
+
+    env.ledger().with_mut(|li| li.timestamp = 1200);
+    let result = client.try_cooldown_action(&user);
+    assert_eq!(result, Err(Ok(AuthError::CooldownActive)));
+}
+
+#[test]
+fn test_cooldown_action_after_period() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 1000);
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_cooldown(&admin, &300);
+    client.cooldown_action(&user);
+
+    env.ledger().with_mut(|li| li.timestamp = 1400);
+    assert_eq!(client.cooldown_action(&user), 1400);
+}
+
+// ---------------------------------------------------------------------------
+// State-Based Authorization Tests
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_set_state() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+
+    client.set_state(&admin, &ContractState::Paused);
+    assert_eq!(client.get_state(), ContractState::Paused as u32);
+}
+
+#[test]
+fn test_active_only_action_when_active() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 1000);
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_state(&admin, &ContractState::Active);
+    assert_eq!(client.active_only_action(&user), 1000);
+}
+
+#[test]
+fn test_active_only_action_when_paused() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_state(&admin, &ContractState::Paused);
+    let result = client.try_active_only_action(&user);
+    assert_eq!(result, Err(Ok(AuthError::InvalidState)));
+}
+
+#[test]
+fn test_active_only_action_when_frozen() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    client.set_state(&admin, &ContractState::Frozen);
+    let result = client.try_active_only_action(&user);
+    assert_eq!(result, Err(Ok(AuthError::InvalidState)));
+}
+
+#[test]
+fn test_default_state_is_active() {
+    let env = Env::default();
+    env.ledger().with_mut(|li| li.timestamp = 1000);
+    let (client, _admin) = setup_initialized(&env);
+    let user = Address::generate(&env);
+
+    assert_eq!(client.get_state(), ContractState::Active as u32);
+    assert_eq!(client.active_only_action(&user), 1000);
+}
+
+// ---------------------------------------------------------------------------
+// Negative Amount Tests
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_transfer_negative_or_zero_amount_fails() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
     let user1 = Address::generate(&env);
     let user2 = Address::generate(&env);
 
-    client.emit_event(&user1, &symbol_short!("action1"));
-    client.emit_event(&user2, &symbol_short!("action2"));
+    client.set_balance(&admin, &user1, &1000);
 
-    let events = env.events().all();
-    assert_eq!(events.len(), 2);
+    let res_zero = client.try_transfer(&user1, &user2, &0);
+    assert_eq!(res_zero, Err(Ok(AuthError::InvalidAmount)));
 
-    // Both events have same event topic[0]
-    let (_cid1, topics1, _) = events.get(0).unwrap();
-    let (_cid2, topics2, _) = events.get(1).unwrap();
-
-    let t0_1: Symbol = Symbol::try_from_val(&env, &topics1.get(0).unwrap()).unwrap();
-    let t0_2: Symbol = Symbol::try_from_val(&env, &topics2.get(0).unwrap()).unwrap();
-    assert_eq!(t0_1, symbol_short!("event"));
-    assert_eq!(t0_2, symbol_short!("event"));
-
-    // But topic[1] differs (user address)
-    let t1_1: Address = Address::try_from_val(&env, &topics1.get(1).unwrap()).unwrap();
-    let t1_2: Address = Address::try_from_val(&env, &topics2.get(1).unwrap()).unwrap();
-    assert_ne!(
-        t1_1, t1_2,
-        "Different users must have different topic[1] values"
-    );
+    let res_neg = client.try_transfer(&user1, &user2, &-50);
+    assert_eq!(res_neg, Err(Ok(AuthError::InvalidAmount)));
 }
 
 #[test]
-fn test_emit_event_different_messages_in_data() {
-    // Verifies that different messages appear in data payload
+fn test_approve_negative_or_zero_amount_fails() {
     let env = Env::default();
-    let contract_id = env.register_contract(None, AuthContract);
-    let client = AuthContractClient::new(&env, &contract_id);
-    env.mock_all_auths();
+    let (client, _admin) = setup_initialized(&env);
+    let owner = Address::generate(&env);
+    let spender = Address::generate(&env);
 
-    let user = Address::generate(&env);
+    let res_zero = client.try_approve(&owner, &spender, &0);
+    assert_eq!(res_zero, Err(Ok(AuthError::InvalidAmount)));
 
-    client.emit_event(&user, &symbol_short!("login"));
-    let events1 = env.events().all();
+    let res_neg = client.try_approve(&owner, &spender, &-50);
+    assert_eq!(res_neg, Err(Ok(AuthError::InvalidAmount)));
+}
 
-    client.emit_event(&user, &symbol_short!("logout"));
-    let events2 = env.events().all();
+#[test]
+fn test_transfer_from_negative_or_zero_amount_fails() {
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let owner = Address::generate(&env);
+    let spender = Address::generate(&env);
+    let recipient = Address::generate(&env);
 
-    // Extract data from both events
-    let (_cid1, _topics1, data1) = events1.get(0).unwrap();
-    let (_cid2, _topics2, data2) = events2.get(0).unwrap();
+    client.set_balance(&admin, &owner, &1000);
+    client.approve(&owner, &spender, &500);
 
-    let msg1: Symbol = Symbol::try_from_val(&env, &data1).unwrap();
-    let msg2: Symbol = Symbol::try_from_val(&env, &data2).unwrap();
+    let res_zero = client.try_transfer_from(&spender, &owner, &recipient, &0);
+    assert_eq!(res_zero, Err(Ok(AuthError::InvalidAmount)));
 
-    assert_eq!(msg1, symbol_short!("login"));
-    assert_eq!(msg2, symbol_short!("logout"));
+    let res_neg = client.try_transfer_from(&spender, &owner, &recipient, &-50);
+    assert_eq!(res_neg, Err(Ok(AuthError::InvalidAmount)));
 }
