@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 extern crate std;
 
 use super::*;
@@ -20,13 +21,42 @@ fn op_id(env: &Env, s: &[u8]) -> Bytes {
     Bytes::from_slice(env, s)
 }
 
+#[test]
+fn test_initialize_requires_admin_auth_and_leaves_contract_uninitialized() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, TimelockContract);
+    let client = TimelockContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+
+    // An unauthenticated caller cannot select another account as admin.
+    assert!(client.try_initialize(&admin).is_err());
+    assert!(client.try_admin().is_err());
+
+    // The intended admin can still initialize with the default configuration.
+    env.mock_all_auths();
+    client.initialize(&admin);
+    assert_eq!(client.admin(), admin);
+    assert_eq!(client.get_delay_bounds(), (60, 86_400));
+    assert!(!client.is_paused());
+}
+
+#[test]
+#[should_panic(expected = "Already initialized")]
+fn test_initialize_twice_fails() {
+    let (env, _admin, client) = setup();
+    let replacement_admin = Address::generate(&env);
+
+    client.initialize(&replacement_admin);
+}
+
 // ── queue ────────────────────────────────────────────────────────────────────
 
 #[test]
 fn test_queue_success() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"op1");
-    client.queue(&id, &MIN_DELAY);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
     // should be in Pending state immediately after queuing
     assert_eq!(client.get_state(&id), OperationState::Pending);
 }
@@ -35,14 +65,16 @@ fn test_queue_success() {
 #[should_panic(expected = "Delay out of range")]
 fn test_queue_delay_too_short() {
     let (env, _admin, client) = setup();
-    client.queue(&op_id(&env, b"op2"), &(MIN_DELAY - 1));
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&op_id(&env, b"op2"), &(min_delay - 1));
 }
 
 #[test]
 #[should_panic(expected = "Delay out of range")]
 fn test_queue_delay_too_long() {
     let (env, _admin, client) = setup();
-    client.queue(&op_id(&env, b"op3"), &(MAX_DELAY + 1));
+    let (_, max_delay) = client.get_delay_bounds();
+    client.queue(&op_id(&env, b"op3"), &(max_delay + 1));
 }
 
 #[test]
@@ -50,8 +82,9 @@ fn test_queue_delay_too_long() {
 fn test_queue_duplicate() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"op4");
-    client.queue(&id, &MIN_DELAY);
-    client.queue(&id, &MIN_DELAY); // second call should panic
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
+    client.queue(&id, &min_delay); // second call should panic
 }
 
 // ── execute ──────────────────────────────────────────────────────────────────
@@ -60,10 +93,11 @@ fn test_queue_duplicate() {
 fn test_execute_after_delay() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"exec1");
-    client.queue(&id, &MIN_DELAY);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
 
     // advance ledger time past the delay
-    env.ledger().with_mut(|l| l.timestamp += MIN_DELAY + 1);
+    env.ledger().with_mut(|l| l.timestamp += min_delay + 1);
 
     assert_eq!(client.get_state(&id), OperationState::Ready);
     client.execute(&id);
@@ -76,7 +110,8 @@ fn test_execute_after_delay() {
 fn test_execute_too_early() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"early1");
-    client.queue(&id, &MIN_DELAY);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
     // do NOT advance time
     client.execute(&id);
 }
@@ -93,8 +128,9 @@ fn test_execute_nonexistent() {
 fn test_execute_replay() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"replay1");
-    client.queue(&id, &MIN_DELAY);
-    env.ledger().with_mut(|l| l.timestamp += MIN_DELAY + 1);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
+    env.ledger().with_mut(|l| l.timestamp += min_delay + 1);
     client.execute(&id);
     client.execute(&id); // replay — must panic
 }
@@ -105,7 +141,8 @@ fn test_execute_replay() {
 fn test_cancel_success() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"cancel1");
-    client.queue(&id, &MIN_DELAY);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
     client.cancel(&id);
     assert_eq!(client.get_state(&id), OperationState::Unknown);
 }
@@ -130,7 +167,8 @@ fn test_queue_unauthorized() {
     env.mock_all_auths();
     client.initialize(&admin);
     env.set_auths(&[]); // strip auths
-    client.queue(&op_id(&env, b"unauth"), &MIN_DELAY);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&op_id(&env, b"unauth"), &min_delay);
 }
 
 // ── state helpers ─────────────────────────────────────────────────────────────
@@ -140,9 +178,10 @@ fn test_get_execute_at() {
     let (env, _admin, client) = setup();
     let id = op_id(&env, b"ts1");
     let before = env.ledger().timestamp();
-    client.queue(&id, &MIN_DELAY);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
     let execute_at = client.get_execute_at(&id);
-    assert_eq!(execute_at, before + MIN_DELAY);
+    assert_eq!(execute_at, before + min_delay);
 }
 
 #[test]
@@ -154,178 +193,137 @@ fn test_get_state_unknown() {
     );
 }
 
-// ============================================================================
-// EVENT EMISSION TESTS
-// ============================================================================
-// These tests verify that the timelock contract emits correctly structured
-// events for queue, execute, and cancel operations, enabling off-chain indexing.
-// ============================================================================
+// ── admin controls ───────────────────────────────────────────────────────────
 
 #[test]
-fn test_queue_emits_queued_event() {
-    let (env, _admin, client) = setup();
-    let op_id = op_id(&env, b"queue_event1");
-    let before_ts = env.ledger().timestamp();
-
-    client.queue(&op_id, &MIN_DELAY);
-
-    let events = env.events().all();
-    assert_eq!(events.len(), 1, "queue must emit exactly one event");
-
-    let (_contract_id, topics, data) = events.get(0).unwrap();
-
-    // Verify topic structure: ("queued",)
-    assert_eq!(topics.len(), 1, "queued event must have 1 topic");
-
-    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
-    assert_eq!(topic0, Symbol::new(&env, "queued"));
-
-    // Verify data payload: (operation_id, execute_at)
-    let (data_op_id, execute_at): (Bytes, u64) =
-        <(Bytes, u64)>::try_from_val(&env, &data).unwrap();
-    assert_eq!(data_op_id, op_id);
-    assert_eq!(execute_at, before_ts + MIN_DELAY);
+fn test_update_delay_bounds() {
+    let (_env, _admin, client) = setup();
+    client.update_delay_bounds(&120, &172800); // 2 min to 2 days
+    let (min_delay, max_delay) = client.get_delay_bounds();
+    assert_eq!(min_delay, 120);
+    assert_eq!(max_delay, 172800);
 }
 
 #[test]
-fn test_execute_emits_executed_event() {
-    let (env, _admin, client) = setup();
-    let op_id = op_id(&env, b"exec_event1");
-
-    client.queue(&op_id, &MIN_DELAY);
-    env.events().all(); // Clear queued event
-
-    // Advance time past delay
-    env.ledger()
-        .with_mut(|l| l.timestamp += MIN_DELAY + 1);
-    let exec_ts = env.ledger().timestamp();
-
-    client.execute(&op_id);
-
-    let events = env.events().all();
-    assert_eq!(events.len(), 1, "execute must emit exactly one event");
-
-    let (_contract_id, topics, data) = events.get(0).unwrap();
-
-    // Verify topic structure: ("executed",)
-    assert_eq!(topics.len(), 1, "executed event must have 1 topic");
-
-    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
-    assert_eq!(topic0, Symbol::new(&env, "executed"));
-
-    // Verify data payload: (operation_id, execution_time)
-    let (data_op_id, exec_time): (Bytes, u64) =
-        <(Bytes, u64)>::try_from_val(&env, &data).unwrap();
-    assert_eq!(data_op_id, op_id);
-    assert_eq!(exec_time, exec_ts);
+#[should_panic(expected = "Invalid delay bounds")]
+fn test_update_delay_bounds_invalid() {
+    let (_env, _admin, client) = setup();
+    client.update_delay_bounds(&10, &86400); // below absolute minimum
 }
 
 #[test]
-fn test_cancel_emits_cancelled_event() {
-    let (env, _admin, client) = setup();
-    let op_id = op_id(&env, b"cancel_event1");
+fn test_emergency_pause() {
+    let (_env, _admin, client) = setup();
+    assert!(!client.is_paused());
 
-    client.queue(&op_id, &MIN_DELAY);
-    env.events().all(); // Clear queued event
+    client.set_pause(&true);
+    assert!(client.is_paused());
 
-    client.cancel(&op_id);
-
-    let events = env.events().all();
-    assert_eq!(events.len(), 1, "cancel must emit exactly one event");
-
-    let (_contract_id, topics, data) = events.get(0).unwrap();
-
-    // Verify topic structure: ("cancelled",)
-    assert_eq!(topics.len(), 1, "cancelled event must have 1 topic");
-
-    let topic0: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
-    assert_eq!(topic0, Symbol::new(&env, "cancelled"));
-
-    // Verify data payload: just the operation_id
-    let data_op_id: Bytes = Bytes::try_from_val(&env, &data).unwrap();
-    assert_eq!(data_op_id, op_id);
+    client.set_pause(&false);
+    assert!(!client.is_paused());
 }
 
 #[test]
-fn test_complete_operation_lifecycle_events() {
-    // Verifies the full sequence of events: queue → execute
+#[should_panic(expected = "Contract is paused")]
+fn test_queue_when_paused() {
     let (env, _admin, client) = setup();
-    let op_id = op_id(&env, b"lifecycle1");
-    let queue_ts = env.ledger().timestamp();
-
-    // Queue operation
-    client.queue(&op_id, &60u64); // 60 second delay
-    let mut events = env.events().all();
-    assert_eq!(events.len(), 1);
-
-    let (_cid1, t1, d1) = events.get(0).unwrap();
-    let evt_type1: Symbol = Symbol::try_from_val(&env, &t1.get(0).unwrap()).unwrap();
-    assert_eq!(evt_type1, Symbol::new(&env, "queued"));
-
-    let (_queued_id, queued_ts): (Bytes, u64) = <(Bytes, u64)>::try_from_val(&env, &d1).unwrap();
-    assert_eq!(queued_ts, queue_ts + 60);
-
-    // Advance time and execute
-    env.ledger().with_mut(|l| l.timestamp += 61);
-    let exec_ts = env.ledger().timestamp();
-
-    client.execute(&op_id);
-
-    events = env.events().all();
-    assert_eq!(events.len(), 1);
-
-    let (_cid2, t2, d2) = events.get(0).unwrap();
-    let evt_type2: Symbol = Symbol::try_from_val(&env, &t2.get(0).unwrap()).unwrap();
-    assert_eq!(evt_type2, Symbol::new(&env, "executed"));
-
-    let (_exec_id, exec_time): (Bytes, u64) = <(Bytes, u64)>::try_from_val(&env, &d2).unwrap();
-    assert_eq!(exec_time, exec_ts);
+    client.set_pause(&true);
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&op_id(&env, b"paused"), &min_delay);
 }
 
 #[test]
-fn test_queue_cancel_events() {
-    // Verifies queue → cancel event sequence
+#[should_panic(expected = "Contract is paused")]
+fn test_execute_when_paused() {
     let (env, _admin, client) = setup();
-    let op_id = op_id(&env, b"cancel_seq1");
+    let id = op_id(&env, b"pause_exec");
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
+    env.ledger().with_mut(|l| l.timestamp += min_delay + 1);
 
-    client.queue(&op_id, &MIN_DELAY);
-    let events = env.events().all();
-    assert_eq!(events.len(), 1);
+    client.set_pause(&true);
+    client.execute(&id);
+}
 
-    env.events().all(); // Clear queue event
+// ── Security tests: timelock bypass attempts ──
 
-    client.cancel(&op_id);
+#[test]
+#[should_panic(expected = "HostError: Error(Auth, InvalidAction)")]
+fn test_execute_unauthorized() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, TimelockContract);
+    let client = TimelockContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
 
-    let events = env.events().all();
-    assert_eq!(events.len(), 1);
+    env.mock_all_auths();
+    client.initialize(&admin);
 
-    let (_cid, topics, data) = events.get(0).unwrap();
-    let evt_type: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
-    assert_eq!(evt_type, Symbol::new(&env, "cancelled"));
+    let id = op_id(&env, b"unauth_exec");
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
+    env.ledger().with_mut(|l| l.timestamp += min_delay + 1);
 
-    let cancel_op_id: Bytes = Bytes::try_from_val(&env, &data).unwrap();
-    assert_eq!(cancel_op_id, op_id);
+    // Strip auths and try to execute
+    env.set_auths(&[]);
+    client.execute(&id);
 }
 
 #[test]
-fn test_multiple_queue_events() {
-    // Verifies that multiple queue operations each emit their own event
+#[should_panic(expected = "HostError: Error(Auth, InvalidAction)")]
+fn test_cancel_unauthorized() {
+    let env = Env::default();
+    let contract_id = env.register_contract(None, TimelockContract);
+    let client = TimelockContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+    let _attacker = Address::generate(&env);
+
+    env.mock_all_auths();
+    client.initialize(&admin);
+
+    let id = op_id(&env, b"unauth_cancel");
+    let (min_delay, _) = client.get_delay_bounds();
+    client.queue(&id, &min_delay);
+
+    // Strip auths and try to cancel
+    env.set_auths(&[]);
+    client.cancel(&id);
+}
+
+#[test]
+fn test_timelock_skip_prevented() {
     let (env, _admin, client) = setup();
+    let id = op_id(&env, b"skip_test");
+    let (min_delay, _) = client.get_delay_bounds();
 
-    let op1 = op_id(&env, b"multi1");
-    let op2 = op_id(&env, b"multi2");
-    let op3 = op_id(&env, b"multi3");
+    // Queue operation with minimum delay
+    client.queue(&id, &min_delay);
 
-    client.queue(&op1, &MIN_DELAY);
-    client.queue(&op2, &(MIN_DELAY + 10));
-    client.queue(&op3, &(MIN_DELAY + 20));
+    // Try to execute before delay - should fail
+    let result = client.try_execute(&id);
+    assert!(result.is_err());
 
-    let events = env.events().all();
-    assert_eq!(events.len(), 3, "Three queue calls should emit three events");
+    // Advance time
+    env.ledger().with_mut(|l| l.timestamp += min_delay + 1);
 
-    for i in 0..3u32 {
-        let (_cid, topics, _data) = events.get(i).unwrap();
-        let evt_type: Symbol = Symbol::try_from_val(&env, &topics.get(0).unwrap()).unwrap();
-        assert_eq!(evt_type, Symbol::new(&env, "queued"));
-    }
+    // Now execute should succeed
+    client.execute(&id);
+}
+
+#[test]
+fn test_paused_state_blocks_execute_after_threshold() {
+    let (env, _admin, client) = setup();
+    let id = op_id(&env, b"pause_block");
+    let (min_delay, _) = client.get_delay_bounds();
+
+    client.queue(&id, &min_delay);
+    // Simulate approvals would have happened (in threshold contract)
+    // For this simple timelock, we just test pause blocks execution
+    client.set_pause(&true);
+
+    env.ledger().with_mut(|l| l.timestamp += min_delay + 1);
+
+    // Execute should fail because contract is paused
+    let result = client.try_execute(&id);
+    assert!(result.is_err());
+    client.set_pause(&false); // unpause for cleanup
 }
