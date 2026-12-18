@@ -28,6 +28,11 @@
 - [Best Practices](./docs/best-practices.md)
 - [Glossary](./docs/glossary.md)
 
+# API Reference
+
+- [Soroban SDK](./api-reference/soroban-sdk.md)
+- [RPC Methods](./api-reference/rpc-methods.md)
+
 # Contributing
 
 - [How to Contribute](./CONTRIBUTING.md)
