@@ -3,8 +3,8 @@ extern crate std;
 
 use super::*;
 use soroban_sdk::{
-    testutils::{Address as _, Ledger},
-    Address, Bytes, Env,
+    testutils::{Address as _, Ledger, Events as _},
+    Address, Bytes, Env, Symbol, TryFromVal,
 };
 
 fn setup() -> (Env, Address, TimelockContractClient<'static>) {
