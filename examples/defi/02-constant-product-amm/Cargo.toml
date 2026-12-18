@@ -1,0 +1,16 @@
+[package]
+name = "constant-product-amm"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+insta = "1"
+soroban-sdk = { workspace = true, features = ["testutils"] }
+proptest = "1"
