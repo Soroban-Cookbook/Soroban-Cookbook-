@@ -11,8 +11,8 @@
 #   - issues: write    (to open metrics-alert issues)
 #
 # Related docs:
-#   - docs/community-metrics.md  — metric definitions and targets
-#   - docs/community-dashboard.md — the dashboard updated by this workflow
+#   - docs/community-metrics.md  ΓÇö metric definitions and targets
+#   - docs/community-dashboard.md ΓÇö the dashboard updated by this workflow
 
 name: Community Metrics
 
@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run — collect data but do not commit or open issues"
+        description: "Dry run ΓÇö collect data but do not commit or open issues"
         type: boolean
         default: false
 
@@ -73,7 +73,7 @@ jobs:
           echo "stars=$(echo "$REPO_DATA" | jq -r '.stars')" >> "$GITHUB_OUTPUT"
           echo "forks=$(echo "$REPO_DATA" | jq -r '.forks')" >> "$GITHUB_OUTPUT"
 
-          # Unique cloners (14-day window — requires maintainer token with repo scope)
+          # Unique cloners (14-day window ΓÇö requires maintainer token with repo scope)
           # Falls back to "N/A" if the token lacks traffic access
           CLONERS=$(gh api "repos/${REPO}/traffic/clones" --jq '.uniques' 2>/dev/null || echo "N/A")
           echo "unique_cloners=${CLONERS}" >> "$GITHUB_OUTPUT"
@@ -170,7 +170,7 @@ jobs:
 
           # Replace the placeholder row on first run, append thereafter
           if grep -q "_Pending first run_" docs/community-dashboard.md; then
-            sed -i "s/| _Pending first run_ | — | — | — | — | — | — | — | — | — |/${NEW_ROW}/" \
+            sed -i "s/| _Pending first run_ | ΓÇö | ΓÇö | ΓÇö | ΓÇö | ΓÇö | ΓÇö | ΓÇö | ΓÇö | ΓÇö |/${NEW_ROW}/" \
               docs/community-dashboard.md
           else
             # Insert after the table header (line containing "Week Ending")
@@ -193,7 +193,7 @@ jobs:
           if [ "$I_OPEN" -gt "0" ] 2>/dev/null; then
             CLOSE_RATE=$(echo "scale=0; $I_CLOSE * 100 / $I_OPEN" | bc)
             if [ "$CLOSE_RATE" -lt "50" ] 2>/dev/null; then
-              ALERTS="${ALERTS}Issues close rate is ${CLOSE_RATE}% (target ≥ 50%). "
+              ALERTS="${ALERTS}Issues close rate is ${CLOSE_RATE}% (target ΓëÑ 50%). "
             fi
           fi
 
@@ -223,7 +223,7 @@ jobs:
           BODY="${{ steps.alerts.outputs.alert_body }}"
 
           gh issue create \
-            --title "[metrics-alert] Community health threshold breached — week of ${WEEK}" \
+            --title "[metrics-alert] Community health threshold breached ΓÇö week of ${WEEK}" \
             --body "## Automated Community Metrics Alert
 
           The following thresholds were breached during the week ending **${WEEK}**:
@@ -248,7 +248,7 @@ jobs:
             echo "No changes to commit."
           else
             git add docs/community-dashboard.md
-            git commit -m "chore(metrics): weekly snapshot — ${{ steps.dates.outputs.week_ending }} [skip ci]"
+            git commit -m "chore(metrics): weekly snapshot ΓÇö ${{ steps.dates.outputs.week_ending }} [skip ci]"
             git push
           fi
 
@@ -257,7 +257,7 @@ jobs:
       # -----------------------------------------------------------------------
       - name: Print run summary
         run: |
-          echo "## Community Metrics — ${{ steps.dates.outputs.week_ending }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Community Metrics ΓÇö ${{ steps.dates.outputs.week_ending }}" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| Metric | Value |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"

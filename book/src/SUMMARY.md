@@ -27,7 +27,7 @@
 - [All Examples Index](./examples-index.md)
 
 ## Basics
-- [01 · Hello World (canonical intro)](../examples/basics/01-hello-world/README.md)
+- [01 ┬╖ Hello World (canonical intro)](../examples/basics/01-hello-world/README.md)
 - [Overview & listing](./examples/basics.md)
 - [Interactive Playground](./examples/playground.md)
 - [Storage Patterns](./examples/storage-patterns.md)
@@ -50,26 +50,26 @@
 
 ## DeFi (13 examples)
 - [Overview](./examples/defi.md)
-- [01 Â· Simple Swap](./examples/defi/01-simple-swap.md)
-- [02 Â· Constant-Product AMM](./examples/defi/02-constant-product-amm.md)
-- [03 Â· Lending Pool](./examples/defi/03-lending-pool.md)
-- [04 Â· Collateralized Lending](./examples/defi/04-collateralized-lending.md)
-- [05 Â· Flash Loans](./examples/defi/05-flash-loans.md)
-- [06 Â· Flash Loan Use Cases](./examples/defi/06-flash-loan-use-cases.md)
-- [07 Â· Staking Pool](./examples/defi/07-staking-pool.md)
-- [08 Â· Liquidity Mining](./examples/defi/08-liquidity-mining.md)
-- [09 Â· Vault Strategies](./examples/defi/09-vault-strategies.md)
-- [10 Â· Swap Liquidity](./examples/defi/10-swap-liquidity.md)
-- [11 Â· AMM Price Oracle](./examples/defi/11-amm-price-oracle.md)
-- [12 Â· Farming Pool](./examples/defi/12-farming-pool.md)
-- [13 Â· AMM Router](./examples/defi/13-amm-router.md)
+- [01 ├é┬╖ Simple Swap](./examples/defi/01-simple-swap.md)
+- [02 ├é┬╖ Constant-Product AMM](./examples/defi/02-constant-product-amm.md)
+- [03 ├é┬╖ Lending Pool](./examples/defi/03-lending-pool.md)
+- [04 ├é┬╖ Collateralized Lending](./examples/defi/04-collateralized-lending.md)
+- [05 ├é┬╖ Flash Loans](./examples/defi/05-flash-loans.md)
+- [06 ├é┬╖ Flash Loan Use Cases](./examples/defi/06-flash-loan-use-cases.md)
+- [07 ├é┬╖ Staking Pool](./examples/defi/07-staking-pool.md)
+- [08 ├é┬╖ Liquidity Mining](./examples/defi/08-liquidity-mining.md)
+- [09 ├é┬╖ Vault Strategies](./examples/defi/09-vault-strategies.md)
+- [10 ├é┬╖ Swap Liquidity](./examples/defi/10-swap-liquidity.md)
+- [11 ├é┬╖ AMM Price Oracle](./examples/defi/11-amm-price-oracle.md)
+- [12 ├é┬╖ Farming Pool](./examples/defi/12-farming-pool.md)
+- [13 ├é┬╖ AMM Router](./examples/defi/13-amm-router.md)
 
 ## NFTs (4 examples)
 - [Overview & Patterns](./examples/nfts.md)
-- [01 Â· Basic NFT](./examples/nfts/01-basic-nft.md)
-- [02 Â· NFT Metadata](./examples/nfts/02-nft-metadata.md)
-- [03 Â· NFT Metadata Standards](./examples/nfts/03-nft-metadata-standards.md)
-- [04 Â· NFT Marketplace](./examples/nfts/04-nft-marketplace.md)
+- [01 ├é┬╖ Basic NFT](./examples/nfts/01-basic-nft.md)
+- [02 ├é┬╖ NFT Metadata](./examples/nfts/02-nft-metadata.md)
+- [03 ├é┬╖ NFT Metadata Standards](./examples/nfts/03-nft-metadata-standards.md)
+- [04 ├é┬╖ NFT Marketplace](./examples/nfts/04-nft-marketplace.md)
 - [NFT Patterns Reference](./docs/nft-patterns.md)
 - [NFT Development Video Walkthrough](./docs/nft-development-video.md)
 
@@ -79,35 +79,35 @@
 - [Governance Security Checklist](./docs/governance-security-checklist.md)
 
 ### Core Learning Path
-- [01 · Simple Voting](./examples/governance/01-simple-voting.md)
-- [02 · Token Voting](./examples/governance/02-token-voting.md)
-- [03 · Voting Time Constraints](./examples/governance/03-voting-time-constraints.md)
-- [04 · Proposal Lifecycle](./examples/governance/04-proposal-lifecycle.md)
+- [01 ┬╖ Simple Voting](./examples/governance/01-simple-voting.md)
+- [02 ┬╖ Token Voting](./examples/governance/02-token-voting.md)
+- [03 ┬╖ Voting Time Constraints](./examples/governance/03-voting-time-constraints.md)
+- [04 ┬╖ Proposal Lifecycle](./examples/governance/04-proposal-lifecycle.md)
 
 ### Delegation & Authority
-- [05 · Proposal Validation](./examples/governance/05-proposal-validation.md)
-- [06 · Vote Delegation](./examples/governance/06-vote-delegation.md)
-- [07 · Enhanced Delegation](./examples/governance/07-delegation.md)
-- [08 · Delegation Marketplace](./examples/governance/08-delegation-marketplace.md)
+- [05 ┬╖ Proposal Validation](./examples/governance/05-proposal-validation.md)
+- [06 ┬╖ Vote Delegation](./examples/governance/06-vote-delegation.md)
+- [07 ┬╖ Enhanced Delegation](./examples/governance/07-delegation.md)
+- [08 ┬╖ Delegation Marketplace](./examples/governance/08-delegation-marketplace.md)
 
 ### Advanced Governance
-- [09 · Timelock Governance](./examples/governance/09-timelock-governance.md)
-- [10 · DAO Treasury](./examples/governance/10-dao-treasury.md)
-- [11 · Automatic Snapshot Triggers](./examples/governance/11-automatic-snapshot-triggers.md)
+- [09 ┬╖ Timelock Governance](./examples/governance/09-timelock-governance.md)
+- [10 ┬╖ DAO Treasury](./examples/governance/10-dao-treasury.md)
+- [11 ┬╖ Automatic Snapshot Triggers](./examples/governance/11-automatic-snapshot-triggers.md)
 
 
 ## Tokens (9 examples)
 - [Overview](./examples/tokens.md)
 - [Token Security Checklist](./docs/token-security-checklist.md)
-- [01 Â· SEP-41 Token](./examples/tokens/01-sep41-token.md)
-- [02 Â· SEP-41 Extensions](./examples/tokens/02-sep41-extensions.md)
-- [03 Â· Optimized Operations](./examples/tokens/03-optimized-operations.md)
-- [04 Â· Mint / Burn](./examples/tokens/04-mint-burn.md)
-- [05 Â· Allowance Pattern](./examples/tokens/05-allowance-pattern.md)
-- [06 Â· Token Wrapper](./examples/tokens/06-token-wrapper.md)
-- [07 Â· Token Metadata](./examples/tokens/07-token-metadata.md)
-- [08 Â· Multi-Token Balance Manager](./examples/tokens/08-multi-token-balance-manager.md)
-- [09 Â· Optimized Token Ops](./examples/tokens/09-optimized-token-ops.md)
+- [01 ├é┬╖ SEP-41 Token](./examples/tokens/01-sep41-token.md)
+- [02 ├é┬╖ SEP-41 Extensions](./examples/tokens/02-sep41-extensions.md)
+- [03 ├é┬╖ Optimized Operations](./examples/tokens/03-optimized-operations.md)
+- [04 ├é┬╖ Mint / Burn](./examples/tokens/04-mint-burn.md)
+- [05 ├é┬╖ Allowance Pattern](./examples/tokens/05-allowance-pattern.md)
+- [06 ├é┬╖ Token Wrapper](./examples/tokens/06-token-wrapper.md)
+- [07 ├é┬╖ Token Metadata](./examples/tokens/07-token-metadata.md)
+- [08 ├é┬╖ Multi-Token Balance Manager](./examples/tokens/08-multi-token-balance-manager.md)
+- [09 ├é┬╖ Optimized Token Ops](./examples/tokens/09-optimized-token-ops.md)
 
 # API Reference
 
@@ -141,7 +141,6 @@
 
 - [Community Guidelines](./community-guidelines.md)
 - [Quality Dashboard](./docs/quality-dashboard.md)
-- [Community Guidelines](./community-guidelines.md)
 - [How to Contribute](./CONTRIBUTING.md)
 - [Code of Conduct](./CODE_OF_CONDUCT.md)
 - [Grants Application Process](./docs/grants-process.md)
@@ -152,10 +151,10 @@
   - [Q&A Process](../GOVERNANCE/monthly-call-qa-process.md)
   - [Follow-up Process](../GOVERNANCE/monthly-call-followup-process.md)
 
-# ä¸­æ–‡æ–‡æ¡£
+# ├ñ┬╕┬¡├ªΓÇôΓÇí├ªΓÇôΓÇí├ª┬í┬ú
 
-- [ç®€ä»‹](./zh/README.md)
-- [ç›®å½•](./zh/SUMMARY.md)
+- [├º┬«Γé¼├ñ┬╗ΓÇ╣](./zh/README.md)
+- [├ºΓÇ║┬«├Ñ┬╜ΓÇó](./zh/SUMMARY.md)
 
 # Architecture Decisions
 
