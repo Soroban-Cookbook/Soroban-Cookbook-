@@ -5,7 +5,7 @@
 //! Features:
 //! - Flash loan function with callback mechanism
 //! - Fee collection (configurable basis points)
-//! - Reentrancy protection using transaction-scoped flags
+//! - Reentrancy protection using an instance-storage lock
 //! - Event emission for loan tracking
 
 #![cfg_attr(target_family = "wasm", no_std)]
@@ -50,11 +50,13 @@ impl FlashLoanContract {
             panic!("amount must be positive");
         }
 
+        receiver.require_auth();
+
         // 1. Reentrancy protection
-        if env.storage().temporary().has(&DataKey::Locked) {
+        if env.storage().instance().has(&DataKey::Locked) {
             panic!("reentrancy detected");
         }
-        env.storage().temporary().set(&DataKey::Locked, &true);
+        env.storage().instance().set(&DataKey::Locked, &true);
 
         // 2. Calculate fee
         let fee_bps: u32 = env.storage().instance().get(&DataKey::FeeBps).unwrap_or(0);
@@ -87,7 +89,7 @@ impl FlashLoanContract {
         token_client.transfer_from(&contract_address, &receiver, &contract_address, &repay);
 
         // 7. Release lock
-        env.storage().temporary().remove(&DataKey::Locked);
+        env.storage().instance().remove(&DataKey::Locked);
 
         // 8. Emit event
         env.events().publish(

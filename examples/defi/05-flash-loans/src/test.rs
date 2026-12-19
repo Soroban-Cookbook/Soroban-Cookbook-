@@ -112,6 +112,32 @@ fn test_successful_flash_loan() {
 }
 
 #[test]
+fn test_flash_loan_requires_receiver_auth_even_with_allowance() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let (_, _, flash_loan_address, flash_loan_client, token_client, token_admin_client) =
+        setup_test(&env);
+
+    let receiver_address = env.register(Receiver, ());
+    token_admin_client.mint(&flash_loan_address, &10_000);
+    token_admin_client.mint(&receiver_address, &5);
+    token_client.approve(
+        &receiver_address,
+        &flash_loan_address,
+        &1_005,
+        &(env.ledger().sequence() + 1),
+    );
+
+    env.set_auths(&[]);
+    assert!(flash_loan_client
+        .try_flash_loan(&receiver_address, &token_client.address, &1_000)
+        .is_err());
+
+    assert_eq!(token_client.balance(&flash_loan_address), 10_000);
+    assert_eq!(token_client.balance(&receiver_address), 5);
+}
+
+#[test]
 fn test_successful_flash_loan_zero_fee() {
     let env = Env::default();
     env.mock_all_auths();

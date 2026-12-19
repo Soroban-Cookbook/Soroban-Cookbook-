@@ -9,6 +9,11 @@ This example demonstrates a cross-chain bridge architecture on Soroban with lock
 - **Validator System**: Multi-signature validation for cross-chain transfers.
 - **Token Mapping**: Map tokens from different chains to Soroban tokens.
 
+Mapped Soroban tokens must be admin-mintable Stellar Asset contracts with the
+bridge contract set as their admin. `mint_tokens` mints the mapped wrapped
+asset after validator approval; `burn_tokens` burns the sender's wrapped
+balance, so neither operation relies on a pre-funded bridge balance.
+
 ## Usage
 
 ### Initialize the Bridge

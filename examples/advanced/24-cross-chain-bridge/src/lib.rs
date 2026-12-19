@@ -2,9 +2,11 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{
-    contract, contractimpl, contracttype, symbol_short, xdr::ToXdr, Address, Bytes, BytesN, Env,
-    Symbol, Vec,
+    auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
+    contract, contracterror, contractimpl, contracttype, symbol_short, vec, xdr::ToXdr, Address,
+    Bytes, BytesN, Env, IntoVal, Symbol, Vec,
 };
+use stellar_strkey::Strkey;
 
 #[contract]
 pub struct CrossChainBridgeContract;
@@ -23,6 +25,14 @@ pub struct BridgeTransfer {
     pub token: Address,
     pub amount: i128,
     pub nonce: u64,
+}
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum BridgeError {
+    TokenNotMapped = 1,
+    InvalidRecipient = 2,
 }
 
 #[contracttype]
@@ -149,7 +159,11 @@ impl CrossChainBridgeContract {
     }
 
     /// Mint tokens on destination chain after validator signatures
-    pub fn mint_tokens(env: Env, transfer: BridgeTransfer, signatures: Vec<ValidatorSignature>) {
+    pub fn mint_tokens(
+        env: Env,
+        transfer: BridgeTransfer,
+        signatures: Vec<ValidatorSignature>,
+    ) -> Result<(), BridgeError> {
         // Verify transfer is not already processed
         let transfer_hash = env
             .crypto()
@@ -166,26 +180,32 @@ impl CrossChainBridgeContract {
         // Verify validator signatures
         Self::verify_validator_signatures(&env, &transfer, &signatures);
 
-        // Get mapped token or use provided token
-        let token = env
+        // A transfer can only mint the wrapped token explicitly mapped for its source asset.
+        let token: Address = env
             .storage()
             .instance()
             .get(&DataKey::TokenMapping(
                 transfer.source_chain.clone(),
                 transfer.token.clone(),
             ))
-            .unwrap_or(transfer.token.clone());
+            .ok_or(BridgeError::TokenNotMapped)?;
 
-        // Mint tokens (or transfer from bridge's balance)
-        let token_client = TokenClient::new(&env, &token);
-        // In a real implementation, this would mint wrapped tokens or use bridge's reserve
-        // For this example, we'll assume bridge has a reserve to transfer from
-        let recipient_address = Address::from_string_bytes(&transfer.recipient);
-        token_client.transfer(
-            &env.current_contract_address(),
-            &recipient_address,
-            &transfer.amount,
-        );
+        let recipient_address = Self::parse_recipient(&transfer.recipient)?;
+
+        // The bridge must be the wrapped token's admin to authorize this mint.
+        env.authorize_as_current_contract(vec![
+            &env,
+            InvokerContractAuthEntry::Contract(SubContractInvocation {
+                context: ContractContext {
+                    contract: token.clone(),
+                    fn_name: symbol_short!("mint"),
+                    args: (recipient_address.clone(), transfer.amount).into_val(&env),
+                },
+                sub_invocations: vec![&env],
+            }),
+        ]);
+        soroban_sdk::token::StellarAssetClient::new(&env, &token)
+            .mint(&recipient_address, &transfer.amount);
 
         // Mark transfer as processed
         env.storage()
@@ -201,6 +221,8 @@ impl CrossChainBridgeContract {
                 timestamp: env.ledger().timestamp(),
             },
         );
+
+        Ok(())
     }
 
     /// Burn wrapped tokens to initiate withdrawal back to source chain
@@ -233,9 +255,8 @@ impl CrossChainBridgeContract {
             nonce,
         };
 
-        // Burn tokens (transfer from sender to bridge and hold)
-        let token_client = TokenClient::new(&env, &token);
-        token_client.transfer(&sender, &env.current_contract_address(), &amount);
+        // Destroy the sender's wrapped tokens rather than holding a bridge reserve.
+        soroban_sdk::token::StellarAssetClient::new(&env, &token).burn(&sender, &amount);
 
         // Emit event
         env.events().publish(
@@ -251,7 +272,11 @@ impl CrossChainBridgeContract {
     }
 
     /// Release locked tokens on source chain after validator signatures
-    pub fn release_tokens(env: Env, transfer: BridgeTransfer, signatures: Vec<ValidatorSignature>) {
+    pub fn release_tokens(
+        env: Env,
+        transfer: BridgeTransfer,
+        signatures: Vec<ValidatorSignature>,
+    ) -> Result<(), BridgeError> {
         // Verify transfer is not already processed
         let transfer_hash = env
             .crypto()
@@ -269,7 +294,7 @@ impl CrossChainBridgeContract {
         Self::verify_validator_signatures(&env, &transfer, &signatures);
 
         // Get recipient
-        let recipient_address = Address::from_string_bytes(&transfer.recipient);
+        let recipient_address = Self::parse_recipient(&transfer.recipient)?;
 
         // Release tokens
         let token_client = TokenClient::new(&env, &transfer.token);
@@ -300,6 +325,8 @@ impl CrossChainBridgeContract {
                 timestamp: env.ledger().timestamp(),
             },
         );
+
+        Ok(())
     }
 
     /// Add a validator (admin only)
@@ -375,7 +402,10 @@ impl CrossChainBridgeContract {
             .set(&DataKey::ValidatorThreshold, &threshold);
     }
 
-    /// Map a token from another chain to a Soroban token (admin only)
+    /// Map a token from another chain to a Soroban Stellar Asset token (admin only).
+    ///
+    /// The bridge contract must be the mapped token's admin so it can mint
+    /// wrapped supply when a validated transfer arrives.
     pub fn map_token(
         env: Env,
         admin: Address,
@@ -447,6 +477,15 @@ impl CrossChainBridgeContract {
             .instance()
             .get(&DataKey::ValidatorCount)
             .unwrap_or(0)
+    }
+
+    fn parse_recipient(recipient: &Bytes) -> Result<Address, BridgeError> {
+        match Strkey::from_slice(recipient.to_alloc_vec().as_slice()) {
+            Ok(Strkey::PublicKeyEd25519(_) | Strkey::Contract(_)) => {
+                Ok(Address::from_string_bytes(recipient))
+            }
+            _ => Err(BridgeError::InvalidRecipient),
+        }
     }
 
     fn verify_validator_signatures(
