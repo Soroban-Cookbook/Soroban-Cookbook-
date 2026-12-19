@@ -68,7 +68,7 @@ jobs:
       - name: Run security audit
         id: cargo_audit
         continue-on-error: true
-        run: cargo audit --deny warnings --deny unsound
+        run: cargo audit --deny warnings
 
       # Upload the full audit report as an artifact so it can be reviewed
       # even after the job has failed.
