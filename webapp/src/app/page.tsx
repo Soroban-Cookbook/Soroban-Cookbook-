@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useDeferredValue, useEffect, useState } from "react";
 import { trackSearch } from "@/lib/analytics";
+import showcaseProjects from "@/data/showcase-projects.json";
 
 type ShowcaseProject = {
   name: string;
@@ -10,6 +11,8 @@ type ShowcaseProject = {
   stack: string;
   summary: string;
   cookbookPatterns: string[];
+  repo: string;
+  verification: string;
 };
 
 const categories = [
@@ -22,62 +25,13 @@ const categories = [
   "Education",
 ];
 
-const projects: ShowcaseProject[] = [
-  {
-    name: "Canary Bridge Monitor",
-    category: "Infrastructure",
-    status: "Testnet",
-    stack: "Rust, Soroban, indexer",
-    summary: "Watches bridge release events and flags suspicious flows for manual review.",
-    cookbookPatterns: ["Bridge security", "Events", "Timelock"],
-  },
-  {
-    name: "LedgerLift Vaults",
-    category: "DeFi",
-    status: "Production",
-    stack: "Soroban, React, analytics",
-    summary: "Automated vault strategies with pause controls and operator approvals.",
-    cookbookPatterns: ["Multi-party auth", "Pause / unpause", "Token wrapper"],
-  },
-  {
-    name: "GovMesh",
-    category: "Governance",
-    status: "Prototype",
-    stack: "Soroban, Next.js",
-    summary: "Proposal and execution flow with timelock and role-based approvals.",
-    cookbookPatterns: ["Timelock", "RBAC modifiers", "Authentication"],
-  },
-  {
-    name: "Sep41 Starter Kit",
-    category: "Tokens",
-    status: "Testnet",
-    stack: "Soroban SDK, TypeScript scripts",
-    summary: "Launch scaffold for metadata-rich fungible tokens with clean event indexing.",
-    cookbookPatterns: ["SEP-41 token", "Events", "Validation patterns"],
-  },
-  {
-    name: "Soroscope",
-    category: "Tooling",
-    status: "Production",
-    stack: "Next.js, API workers, indexer",
-    summary: "Searches contract events and example usage across a Soroban workspace.",
-    cookbookPatterns: ["Cross-contract patterns", "Events", "Testing"],
-  },
-  {
-    name: "Campus Soroban Lab",
-    category: "Education",
-    status: "Prototype",
-    stack: "mdBook, workshop scripts",
-    summary: "Teaching environment that packages cookbook examples into guided labs.",
-    cookbookPatterns: ["Hello world", "Storage patterns", "Custom errors"],
-  },
-];
+const projects = showcaseProjects as ShowcaseProject[];
 
 const submissionSteps = [
-  "Prepare a short summary, repo URL, demo URL, and one screenshot or clip.",
-  "State which cookbook examples, guides, or patterns the project used directly.",
+  "Prepare a short summary, repo URL, and evidence of which cookbook patterns you used.",
   "Pick the best-fit category and current status so the listing stays searchable.",
-  "Open a contribution with the showcase details and any supporting links.",
+  "Open a pull request updating webapp/src/data/showcase-projects.json and SHOWCASE.md.",
+  "If your project is not yet verified by a maintainer, mark it pending until confirmation is linked.",
 ];
 
 const templates = [
@@ -117,6 +71,8 @@ export default function HomePage() {
       project.name.toLowerCase().includes(normalizedQuery) ||
       project.summary.toLowerCase().includes(normalizedQuery) ||
       project.stack.toLowerCase().includes(normalizedQuery) ||
+      project.verification.toLowerCase().includes(normalizedQuery) ||
+      project.repo.toLowerCase().includes(normalizedQuery) ||
       project.cookbookPatterns.some((pattern) =>
         pattern.toLowerCase().includes(normalizedQuery)
       );
@@ -130,8 +86,8 @@ export default function HomePage() {
         <div style={{ color: "#1d771d", fontSize: "0.8rem" }}>[ PROJECT_SHOWCASE ]</div>
         <h1 style={{ marginBottom: 0 }}>Built With The Soroban Cookbook</h1>
         <p style={{ maxWidth: "780px", lineHeight: 1.6 }}>
-          A searchable catalog of projects, teams, and tools that apply the cookbook in real work.
-          Keep technical reference content in mdBook and use the webapp for discovery, filtering, and submissions.
+          A searchable catalog of public projects that reference Soroban Cookbook patterns.
+          Each listing includes a source link and verification note; unverified entries are marked pending.
         </p>
       </section>
 
@@ -145,7 +101,7 @@ export default function HomePage() {
             id="search-projects"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="bridge, sep-41, governance, tooling"
+            placeholder="oracle, nft, streaming, tooling"
           />
         </div>
         <div>
@@ -180,6 +136,10 @@ export default function HomePage() {
               CATEGORY: {project.category} | STACK: {project.stack}
             </div>
             <p style={{ lineHeight: 1.55 }}>{project.summary}</p>
+            <p style={{ lineHeight: 1.55, fontSize: "0.85rem" }}>
+              <a href={project.repo} target="_blank" rel="noreferrer">Source</a>
+              <span style={{ color: "#1d771d" }}> | {project.verification}</span>
+            </p>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               {project.cookbookPatterns.map((pattern) => (
                 <span
