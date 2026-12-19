@@ -74,6 +74,7 @@ members = [
     "tests/integration",
     "tests/security",
     "tests/docs-audit",
+    "gas-benchmarks",
 ]
 
 [workspace.package]
