@@ -1,4 +1,4 @@
-﻿#![allow(deprecated)]
+#![allow(deprecated)]
 use super::*;
 use soroban_sdk::{testutils::Address as _, token, Address, Env};
 
@@ -233,4 +233,3 @@ fn test_interest_rate_model_above_kink() {
     // excess_utilization = 5; rate = 5 + 10 + (5 * 200 / 25) = 55
     assert_eq!(rate, 55);
 }
-

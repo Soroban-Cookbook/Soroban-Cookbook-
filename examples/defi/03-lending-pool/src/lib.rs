@@ -1,7 +1,9 @@
-﻿#![cfg_attr(target_family = "wasm", no_std)]
+#![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
 
-use soroban_sdk::{contract, contracterror, contractimpl, contracttype, token::TokenClient, Address, Env, Map};
+use soroban_sdk::{
+    contract, contracterror, contractimpl, contracttype, token::TokenClient, Address, Env, Map,
+};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -115,7 +117,7 @@ impl LendingPool {
             &total_deposits,
         );
 
-        token_client(&env)?.transfer(&user, &env.current_contract_address(), &amount);
+        token_client(&env)?.transfer(&user, env.current_contract_address(), &amount);
         Ok(())
     }
 
@@ -255,7 +257,7 @@ impl LendingPool {
         );
 
         if repay_amount > 0 {
-            token_client(&env)?.transfer(&user, &env.current_contract_address(), &repay_amount);
+            token_client(&env)?.transfer(&user, env.current_contract_address(), &repay_amount);
         }
         Ok(())
     }
