@@ -1,8 +1,9 @@
+#![allow(deprecated)]
 //! # Ajo Template Contract
 //!
 //! Rotating savings pool template deployed by [`ajo_factory::AjoFactory`].
 
-#![no_std]
+#![cfg_attr(target_family = "wasm", no_std)]
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, Address, Env};
 
 #[contracterror]
@@ -35,6 +36,7 @@ impl Ajo {
         if env.storage().instance().has(&AjoDataKey::Creator) {
             return Err(AjoError::AlreadyInitialized);
         }
+        creator.require_auth();
 
         env.storage().instance().set(&AjoDataKey::Amount, &amount);
         env.storage()

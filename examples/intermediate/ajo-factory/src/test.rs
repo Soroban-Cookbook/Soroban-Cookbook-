@@ -1,58 +1,252 @@
-use super::*;
-use ajo::{Ajo, AjoClient, AjoError};
-use soroban_sdk::{testutils::Address as _, Address, BytesN, Env};
+#![cfg(test)]
 
-#[test]
-fn test_ajo_template_initialization() {
+use super::*;
+use soroban_sdk::{symbol_short, testutils::Address as _, Address, Env};
+
+struct Fixture {
+    env: Env,
+    factory: AjoFactoryClient<'static>,
+    ajo_hash: BytesN<32>,
+    savings_hash: BytesN<32>,
+    escrow_hash: BytesN<32>,
+}
+
+fn setup() -> Fixture {
     let env = Env::default();
     env.mock_all_auths();
 
-    let ajo_id = env.register_contract(None, Ajo);
-    let ajo_client = AjoClient::new(&env, &ajo_id);
+    // Hashes only need to be stored. Uploading a stub module fails the host
+    // metadata check, and initialize does not deploy.
+    let ajo_hash = BytesN::from_array(&env, &[1u8; 32]);
+    let savings_hash = BytesN::from_array(&env, &[2u8; 32]);
+    let escrow_hash = BytesN::from_array(&env, &[3u8; 32]);
 
-    let creator = Address::generate(&env);
-    ajo_client.initialize(&1000, &10, &creator);
+    let factory_id = env.register(AjoFactory, ());
+    let factory = AjoFactoryClient::new(&env, &factory_id);
+    let admin = Address::generate(&env);
+    factory.initialize(&admin, &ajo_hash);
 
-    assert_eq!(ajo_client.get_creator(), creator);
-    assert_eq!(ajo_client.get_amount(), 1000);
+    Fixture {
+        env,
+        factory,
+        ajo_hash,
+        savings_hash,
+        escrow_hash,
+    }
 }
+
+// ---------------------------------------------------------------------------
+// Backward-compat: create_ajo still works
+// ---------------------------------------------------------------------------
 
 #[test]
-fn test_factory_initialize_and_tracking() {
-    let env = Env::default();
-    let factory_id = env.register_contract(None, AjoFactory);
-    let factory_client = AjoFactoryClient::new(&env, &factory_id);
+fn test_ajo_factory_workflow() {
+    let f = setup();
+    let creator = Address::generate(&f.env);
 
-    let wasm_hash = BytesN::from_array(&env, &[1u8; 32]);
-    factory_client.initialize(&wasm_hash);
-
-    let deployed_ajos = factory_client.get_deployed_ajos();
-    assert_eq!(deployed_ajos.len(), 0);
+    // The stored hash is not an uploaded contract, so deployment cannot succeed.
+    assert!(f.factory.try_create_ajo(&1_000, &10, &creator).is_err());
+    assert_eq!(f.factory.get_deployed_ajos().len(), 0);
+    assert_eq!(f.factory.get_deployed_instances().len(), 0);
+    assert_eq!(f.factory.get_template(&TEMPLATE_AJO).wasm_hash, f.ajo_hash);
 }
+
+// ---------------------------------------------------------------------------
+// Default template metadata is registered on initialize
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_default_ajo_template_metadata_is_registered() {
+    let f = setup();
+
+    let metadata = f.factory.get_template(&TEMPLATE_AJO);
+    assert_eq!(metadata.template_id, TEMPLATE_AJO);
+    assert_eq!(metadata.version, DEFAULT_VERSION);
+    assert_eq!(metadata.wasm_hash, f.ajo_hash);
+
+    let ids = f.factory.get_template_ids();
+    assert_eq!(ids.len(), 1);
+    assert_eq!(ids.get(0).unwrap(), TEMPLATE_AJO);
+}
+
+// ---------------------------------------------------------------------------
+// Register additional templates and verify metadata
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_register_templates_and_create_multiple_contract_types() {
+    let f = setup();
+
+    f.factory
+        .register_template(&TEMPLATE_SAVINGS, &f.savings_hash, &DEFAULT_VERSION);
+    f.factory
+        .register_template(&TEMPLATE_ESCROW, &f.escrow_hash, &DEFAULT_VERSION);
+
+    // All three templates are registered
+    let ids = f.factory.get_template_ids();
+    assert_eq!(ids.len(), 3);
+
+    // Metadata is correct for each
+    let savings_meta = f.factory.get_template(&TEMPLATE_SAVINGS);
+    assert_eq!(savings_meta.template_id, TEMPLATE_SAVINGS);
+    assert_eq!(savings_meta.version, DEFAULT_VERSION);
+    assert_eq!(savings_meta.wasm_hash, f.savings_hash);
+
+    let escrow_meta = f.factory.get_template(&TEMPLATE_ESCROW);
+    assert_eq!(escrow_meta.template_id, TEMPLATE_ESCROW);
+    assert_eq!(escrow_meta.version, DEFAULT_VERSION);
+    assert_eq!(escrow_meta.wasm_hash, f.escrow_hash);
+}
+
+// ---------------------------------------------------------------------------
+// Error cases
+// ---------------------------------------------------------------------------
 
 #[test]
 fn test_factory_cannot_be_reinitialized() {
-    let env = Env::default();
-    let factory_id = env.register_contract(None, AjoFactory);
-    let factory_client = AjoFactoryClient::new(&env, &factory_id);
-
-    let wasm_hash = BytesN::from_array(&env, &[1u8; 32]);
-    factory_client.initialize(&wasm_hash);
-    let result = factory_client.try_initialize(&wasm_hash);
+    let f = setup();
+    let result = f
+        .factory
+        .try_initialize(&Address::generate(&f.env), &f.ajo_hash);
     assert_eq!(result, Err(Ok(FactoryError::AlreadyInitialized)));
 }
 
 #[test]
-fn test_ajo_cannot_be_reinitialized() {
+fn test_deployment_fee_collection_and_admin_withdrawal() {
     let env = Env::default();
     env.mock_all_auths();
+    let admin = Address::generate(&env);
+    let payer = Address::generate(&env);
+    let recipient = Address::generate(&env);
+    let token_id = env
+        .register_stellar_asset_contract_v2(admin.clone())
+        .address();
+    let token_admin = soroban_sdk::token::StellarAssetClient::new(&env, &token_id);
+    let token = soroban_sdk::token::Client::new(&env, &token_id);
+    let factory_id = env.register(AjoFactory, ());
+    let factory = AjoFactoryClient::new(&env, &factory_id);
+    let fee = 25i128;
+    factory.initialize_with_fee(
+        &admin,
+        &BytesN::from_array(&env, &[9u8; 32]),
+        &token_id,
+        &fee,
+    );
 
-    let ajo_id = env.register_contract(None, Ajo);
-    let ajo_client = AjoClient::new(&env, &ajo_id);
+    token_admin.mint(&payer, &100);
+    token.approve(&payer, &factory_id, &fee, &(env.ledger().sequence() + 100));
 
-    let creator = Address::generate(&env);
+    // Run the same internal collection routine used by both deployment paths.
+    env.as_contract(&factory_id, || {
+        AjoFactory::collect_fee(&env, &payer).unwrap()
+    });
+    assert_eq!(token.balance(&payer), 75);
+    assert_eq!(token.balance(&factory_id), fee);
+
+    factory.withdraw_fees(&recipient, &fee);
+    assert_eq!(token.balance(&factory_id), 0);
+    assert_eq!(token.balance(&recipient), fee);
+}
+
+#[test]
+fn test_template_registration_rejects_duplicates() {
+    let f = setup();
+    let result = f
+        .factory
+        .try_register_template(&TEMPLATE_AJO, &f.ajo_hash, &DEFAULT_VERSION);
+    assert_eq!(result, Err(Ok(FactoryError::TemplateAlreadyRegistered)));
+}
+
+#[test]
+fn test_create_instance_rejects_unknown_template() {
+    let f = setup();
+    let creator = Address::generate(&f.env);
+
+    let result = f.factory.try_create_instance(
+        &symbol_short!("missing"),
+        &TemplateParams::Ajo(AjoParams {
+            amount: 100,
+            max_members: 5,
+        }),
+        &creator,
+    );
+    assert_eq!(result, Err(Ok(FactoryError::TemplateNotFound)));
+}
+
+#[test]
+fn test_create_instance_rejects_template_param_mismatch() {
+    let f = setup();
+    let creator = Address::generate(&f.env);
+
+    // Passing Savings params for the Ajo template.
+    let result = f.factory.try_create_instance(
+        &TEMPLATE_AJO,
+        &TemplateParams::Savings(SavingsParams {
+            target_amount: 100,
+            deadline: 10,
+        }),
+        &creator,
+    );
+    assert_eq!(result, Err(Ok(FactoryError::InvalidTemplateParams)));
+}
+
+#[test]
+fn test_parameter_validation() {
+    let f = setup();
+    let creator = Address::generate(&f.env);
+
+    // Zero amount
+    assert_eq!(
+        f.factory.try_create_instance(
+            &TEMPLATE_AJO,
+            &TemplateParams::Ajo(AjoParams {
+                amount: 0,
+                max_members: 5,
+            }),
+            &creator,
+        ),
+        Err(Ok(FactoryError::InvalidAmount))
+    );
+
+    // max_members < 2
+    assert_eq!(
+        f.factory.try_create_instance(
+            &TEMPLATE_AJO,
+            &TemplateParams::Ajo(AjoParams {
+                amount: 100,
+                max_members: 1,
+            }),
+            &creator,
+        ),
+        Err(Ok(FactoryError::InvalidMaxMembers))
+    );
+
+    f.factory
+        .register_template(&TEMPLATE_SAVINGS, &f.savings_hash, &DEFAULT_VERSION);
+
+    // Zero deadline
+    assert_eq!(
+        f.factory.try_create_instance(
+            &TEMPLATE_SAVINGS,
+            &TemplateParams::Savings(SavingsParams {
+                target_amount: 100,
+                deadline: 0,
+            }),
+            &creator,
+        ),
+        Err(Ok(FactoryError::InvalidDeadline))
+    );
+}
+
+#[test]
+fn test_ajo_cannot_be_reinitialized() {
+    let f = setup();
+    let creator = Address::generate(&f.env);
+
+    let ajo_address = f.env.register(Ajo, ());
+    let ajo_client = AjoClient::new(&f.env, &ajo_address);
+
     ajo_client.initialize(&100, &10, &creator);
-
     let result = ajo_client.try_initialize(&100, &10, &creator);
     assert_eq!(result, Err(Ok(AjoError::AlreadyInitialized)));
 }

@@ -1,4 +1,5 @@
-#![no_std]
+#![cfg_attr(target_family = "wasm", no_std)]
+#![allow(deprecated)]
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, String, Symbol,
@@ -22,6 +23,12 @@ pub struct TransferEventData {
     pub amount: i128,
 }
 
+#[contracttype]
+#[derive(Clone)]
+pub struct ApprovalEventData {
+    pub amount: i128,
+}
+
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
@@ -33,10 +40,12 @@ pub enum TokenError {
     InvalidAmount = 5,
     ArithmeticOverflow = 6,
     AllowanceExceeded = 7,
+    InvalidTransfer = 8,
 }
 
 const EVENT_NAMESPACE: Symbol = symbol_short!("events");
 const EVENT_TRANSFER: Symbol = symbol_short!("transfer");
+const EVENT_APPROVE: Symbol = symbol_short!("approve");
 
 #[contract]
 pub struct Sep41Token;
@@ -59,6 +68,8 @@ impl Sep41Token {
             return Err(TokenError::InvalidAmount);
         }
 
+        admin.require_auth();
+
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Name, &name);
         env.storage().instance().set(&DataKey::Symbol, &symbol);
@@ -76,6 +87,7 @@ impl Sep41Token {
     /// Transfer tokens from one account to another.
     pub fn transfer(env: Env, from: Address, to: Address, amount: i128) -> Result<(), TokenError> {
         from.require_auth();
+        require_distinct(&from, &to)?;
         ensure_initialized(&env)?;
         require_positive(amount)?;
 
@@ -84,14 +96,14 @@ impl Sep41Token {
             return Err(TokenError::InsufficientBalance);
         }
 
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(from.clone()), &(from_balance - amount));
+
         let to_balance = read_balance(&env, &to);
         let new_to_balance = to_balance
             .checked_add(amount)
             .ok_or(TokenError::ArithmeticOverflow)?;
-
-        env.storage()
-            .persistent()
-            .set(&DataKey::Balance(from.clone()), &(from_balance - amount));
         env.storage()
             .persistent()
             .set(&DataKey::Balance(to.clone()), &new_to_balance);
@@ -115,7 +127,9 @@ impl Sep41Token {
 
         env.storage()
             .persistent()
-            .set(&DataKey::Allowance(owner, spender), &amount);
+            .set(&DataKey::Allowance(owner.clone(), spender.clone()), &amount);
+
+        publish_approval(&env, owner, spender, amount);
 
         Ok(())
     }
@@ -129,6 +143,7 @@ impl Sep41Token {
         amount: i128,
     ) -> Result<(), TokenError> {
         spender.require_auth();
+        require_distinct(&owner, &to)?;
         require_positive(amount)?;
         ensure_initialized(&env)?;
 
@@ -142,11 +157,6 @@ impl Sep41Token {
             return Err(TokenError::InsufficientBalance);
         }
 
-        let to_balance = read_balance(&env, &to);
-        let new_to_balance = to_balance
-            .checked_add(amount)
-            .ok_or(TokenError::ArithmeticOverflow)?;
-
         env.storage().persistent().set(
             &DataKey::Allowance(owner.clone(), spender.clone()),
             &(allowance - amount),
@@ -154,6 +164,11 @@ impl Sep41Token {
         env.storage()
             .persistent()
             .set(&DataKey::Balance(owner.clone()), &(owner_balance - amount));
+
+        let to_balance = read_balance(&env, &to);
+        let new_to_balance = to_balance
+            .checked_add(amount)
+            .ok_or(TokenError::ArithmeticOverflow)?;
         env.storage()
             .persistent()
             .set(&DataKey::Balance(to.clone()), &new_to_balance);
@@ -260,6 +275,22 @@ fn publish_transfer(env: &Env, from: Address, to: Address, amount: i128) {
     );
 }
 
+fn publish_approval(env: &Env, owner: Address, spender: Address, amount: i128) {
+    env.events().publish(
+        (EVENT_NAMESPACE, EVENT_APPROVE, owner, spender),
+        ApprovalEventData { amount },
+    );
+}
+
+/// Reject self-transfers, which would move no tokens (and, for
+/// `transfer_from`, burn allowance without any net movement).
+fn require_distinct(from: &Address, to: &Address) -> Result<(), TokenError> {
+    if from == to {
+        return Err(TokenError::InvalidTransfer);
+    }
+    Ok(())
+}
+
 fn require_positive(amount: i128) -> Result<(), TokenError> {
     if amount <= 0 {
         return Err(TokenError::InvalidAmount);
@@ -323,3 +354,7 @@ fn read_allowance(env: &Env, owner: &Address, spender: &Address) -> i128 {
         .get(&DataKey::Allowance(owner.clone(), spender.clone()))
         .unwrap_or(0)
 }
+
+// Include the tests module only when running tests.
+#[cfg(test)]
+mod test;

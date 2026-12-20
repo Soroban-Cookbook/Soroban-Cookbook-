@@ -1,9 +1,10 @@
+#![allow(deprecated)]
 //! # Multi-Party Authorization Patterns
 //!
 //! Demonstrates patterns for requiring multiple parties to authorize actions,
 //! including threshold signatures, sequential approvals, and weighted voting.
 
-#![no_std]
+#![cfg_attr(target_family = "wasm", no_std)]
 
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, Address, Env, Vec};
 
@@ -52,6 +53,10 @@ impl MultiPartyAuth {
 
         if threshold == 0 || threshold > signers.len() {
             return Err(AuthError::InvalidThreshold);
+        }
+
+        for signer in signers.iter() {
+            signer.require_auth();
         }
 
         env.storage()

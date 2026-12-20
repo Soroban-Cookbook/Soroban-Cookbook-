@@ -1,5 +1,6 @@
+#![allow(deprecated)]
 use super::*;
-use soroban_sdk::{symbol_short, testutils::Address as _, vec, Address, Env};
+use soroban_sdk::{symbol_short, vec, Address, Env};
 use std::println;
 
 fn setup_contracts(env: &Env) -> (Address, Address, Address) {

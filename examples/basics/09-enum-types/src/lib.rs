@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 //! # Enum Patterns in Soroban
 //!
 //! This example demonstrates various enum patterns in Soroban smart contracts:
@@ -16,7 +17,7 @@
 //! - Using match statements with enums
 //! - Exhaustive pattern matching
 
-#![no_std]
+#![cfg_attr(target_family = "wasm", no_std)]
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, vec, Address, Env, Symbol,
     Vec,
@@ -234,6 +235,7 @@ impl EnumContract {
         if env.storage().instance().has(&symbol_short!("state")) {
             return Err(ContractError::ContractAlreadyInitialized);
         }
+        admin.require_auth();
 
         // Set initial state
         env.storage()
@@ -274,8 +276,10 @@ impl EnumContract {
         user: Address,
         role: UserRole,
     ) -> Result<(), ContractError> {
+        admin.require_auth();
+
         // Validate admin role
-        let admin_role = Self::get_user_role(env.clone(), admin);
+        let admin_role = Self::get_user_role(env.clone(), admin.clone());
         if admin_role != UserRole::Owner && admin_role != UserRole::Admin {
             return Err(ContractError::InsufficientRole);
         }

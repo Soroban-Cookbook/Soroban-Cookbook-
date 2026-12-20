@@ -1,8 +1,10 @@
 #![cfg(test)]
+#![allow(deprecated)]
 
 use super::*;
 use soroban_sdk::{testutils::Address as _, Address, Env, String, Vec};
 
+#[allow(dead_code)]
 struct Fixture {
     env: Env,
     contract: NFTMetadataContractClient<'static>,
@@ -34,9 +36,7 @@ fn setup(on_chain_metadata: bool) -> Fixture {
     let token_id = env.register_contract(None, NFTMetadataContract);
     let contract = NFTMetadataContractClient::new(&env, &token_id);
     let base_uri = String::from_str(&env, "https://metadata.example.com/nft");
-    contract
-        .initialize(&admin, &base_uri, &on_chain_metadata)
-        .unwrap();
+    contract.initialize(&admin, &base_uri, &on_chain_metadata);
 
     let alice = Address::generate(&env);
     let bob = Address::generate(&env);
@@ -53,8 +53,11 @@ fn setup(on_chain_metadata: bool) -> Fixture {
 fn initialize_sets_contract_options() {
     let f = setup(false);
 
-    assert_eq!(f.contract.base_uri().unwrap(), String::from_str(&f.env, "https://metadata.example.com/nft"));
-    assert_eq!(f.contract.is_on_chain_metadata().unwrap(), false);
+    assert_eq!(
+        f.contract.base_uri(),
+        String::from_str(&f.env, "https://metadata.example.com/nft")
+    );
+    assert!(!f.contract.is_on_chain_metadata());
 }
 
 #[test]
@@ -63,80 +66,108 @@ fn mint_with_off_chain_uri_stores_token_uri() {
 
     let token_uri = String::from_str(&f.env, "ipfs://bafybeihmytoken/1");
     f.contract
-        .mint(&f.admin, &f.alice, &1u64, &Some(token_uri.clone()), &None)
-        .unwrap();
+        .mint(&f.alice, &1u64, &Some(token_uri.clone()), &None);
 
-    assert_eq!(f.contract.owner_of(&1u64).unwrap(), f.alice);
-    assert_eq!(f.contract.token_uri(&1u64).unwrap(), token_uri);
+    assert_eq!(f.contract.owner_of(&1u64), f.alice);
+    assert_eq!(f.contract.token_uri(&1u64), token_uri);
 }
 
 #[test]
 fn mint_with_on_chain_metadata_stores_structured_metadata() {
     let f = setup(true);
-    let metadata = test_metadata(&f.env, "Soroban NFT #1", "On-chain metadata example", "ipfs://bafybeihimage/1");
+    let metadata = test_metadata(
+        &f.env,
+        "Soroban NFT #1",
+        "On-chain metadata example",
+        "ipfs://bafybeihimage/1",
+    );
 
     f.contract
-        .mint(&f.admin, &f.alice, &2u64, &None, &Some(metadata.clone()))
-        .unwrap();
+        .mint(&f.alice, &2u64, &None, &Some(metadata.clone()));
 
-    assert_eq!(f.contract.owner_of(&2u64).unwrap(), f.alice);
-    assert_eq!(f.contract.metadata(&2u64).unwrap().unwrap(), metadata);
-    assert_eq!(f.contract.token_uri(&2u64).unwrap(), String::from_str(&f.env, "https://metadata.example.com/nft/2"));
+    assert_eq!(f.contract.owner_of(&2u64), f.alice);
+    assert_eq!(f.contract.metadata(&2u64).unwrap(), metadata);
+    assert_eq!(
+        f.contract.token_uri(&2u64),
+        String::from_str(&f.env, "https://metadata.example.com/nft/2")
+    );
 }
 
 #[test]
 fn token_uri_pattern_uses_base_uri_when_uri_is_missing() {
     let f = setup(true);
-    let metadata = test_metadata(&f.env, "Soroban NFT #2", "Pattern metadata", "ipfs://bafybeihimage/2");
+    let metadata = test_metadata(
+        &f.env,
+        "Soroban NFT #2",
+        "Pattern metadata",
+        "ipfs://bafybeihimage/2",
+    );
 
-    f.contract
-        .mint(&f.admin, &f.bob, &3u64, &None, &Some(metadata))
-        .unwrap();
+    f.contract.mint(&f.bob, &3u64, &None, &Some(metadata));
 
-    assert_eq!(f.contract.token_uri(&3u64).unwrap(), String::from_str(&f.env, "https://metadata.example.com/nft/3"));
+    assert_eq!(
+        f.contract.token_uri(&3u64),
+        String::from_str(&f.env, "https://metadata.example.com/nft/3")
+    );
 }
 
 #[test]
 fn setting_metadata_requires_admin_on_on_chain_mode() {
     let f = setup(true);
-    let metadata = test_metadata(&f.env, "Soroban NFT #3", "Metadata update", "ipfs://bafybeihimage/3");
+    let metadata = test_metadata(
+        &f.env,
+        "Soroban NFT #3",
+        "Metadata update",
+        "ipfs://bafybeihimage/3",
+    );
 
-    f.contract
-        .mint(&f.admin, &f.alice, &4u64, &None, &Some(test_metadata(&f.env, "Soroban NFT #3", "Original metadata", "ipfs://bafybeihimage/3")))
-        .unwrap();
+    f.contract.mint(
+        &f.alice,
+        &4u64,
+        &None,
+        &Some(test_metadata(
+            &f.env,
+            "Soroban NFT #3",
+            "Original metadata",
+            "ipfs://bafybeihimage/3",
+        )),
+    );
 
-    f.contract
-        .set_metadata(&f.admin, &4u64, &metadata.clone())
-        .unwrap();
+    f.contract.set_metadata(&4u64, &metadata.clone());
 
-    assert_eq!(f.contract.metadata(&4u64).unwrap().unwrap(), metadata);
+    assert_eq!(f.contract.metadata(&4u64).unwrap(), metadata);
 }
 
 #[test]
 fn non_admin_cannot_mint_or_set_metadata() {
     let f = setup(true);
-    let metadata = test_metadata(&f.env, "Soroban NFT #4", "Unauthorized test", "ipfs://bafybeihimage/4");
-
-    assert_eq!(
-        f.contract.try_mint(&f.bob, &f.alice, &5u64, &None, &Some(metadata.clone())),
-        Err(Ok(NFTError::Unauthorized))
+    let metadata = test_metadata(
+        &f.env,
+        "Soroban NFT #4",
+        "Unauthorized test",
+        "ipfs://bafybeihimage/4",
     );
+
+    f.env.set_auths(&[]);
+    assert!(f
+        .contract
+        .try_mint(&f.alice, &5u64, &None, &Some(metadata.clone()))
+        .is_err());
+    f.env.mock_all_auths();
 
     f.contract
-        .mint(&f.admin, &f.alice, &5u64, &None, &Some(metadata.clone()))
-        .unwrap();
+        .mint(&f.alice, &5u64, &None, &Some(metadata.clone()));
 
-    assert_eq!(
-        f.contract.try_set_metadata(&f.bob, &5u64, &metadata),
-        Err(Ok(NFTError::Unauthorized))
-    );
+    f.env.set_auths(&[]);
+    assert!(f.contract.try_set_metadata(&5u64, &metadata).is_err());
+    f.env.mock_all_auths();
 }
 
 #[test]
 fn mint_requires_uri_for_off_chain_mode() {
     let f = setup(false);
     assert_eq!(
-        f.contract.try_mint(&f.admin, &f.alice, &6u64, &None, &None),
+        f.contract.try_mint(&f.alice, &6u64, &None, &None),
         Err(Ok(NFTError::TokenUriRequired))
     );
 }
@@ -147,11 +178,10 @@ fn cannot_mint_existing_token_id() {
     let token_uri = String::from_str(&f.env, "ipfs://bafybeihmytoken/7");
 
     f.contract
-        .mint(&f.admin, &f.alice, &7u64, &Some(token_uri.clone()), &None)
-        .unwrap();
+        .mint(&f.alice, &7u64, &Some(token_uri.clone()), &None);
 
     assert_eq!(
-        f.contract.try_mint(&f.admin, &f.bob, &7u64, &Some(token_uri), &None),
+        f.contract.try_mint(&f.bob, &7u64, &Some(token_uri), &None),
         Err(Ok(NFTError::TokenAlreadyMinted))
     );
 }

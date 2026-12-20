@@ -1,37 +1,32 @@
-# GitHub Workflows
+# GitHub Actions Workflows
 
-Automated CI/CD pipelines for the Soroban Cookbook project.
+This directory contains GitHub Actions workflows that automate CI, CD, and community
+operations for the Soroban Cookbook.
 
-## 📋 Available Workflows
+## Workflow Inventory
 
-### [Test and Lint](./test.yml)
-Runs on every pull request and push to the main branch.
-- **Tasks:** Format check, Clippy lint, workspace tests, WASM release build, and code coverage.
+| Workflow | File | Trigger | Purpose |
+|---|---|---|---|
+| Malware scan | `malware-scan.yml` | `push`, `pull_request` | Scans for hidden supply-chain payloads (required check) |
+| Test & Lint | `test.yml` | `push`, `pull_request` | Rust fmt, Clippy, tests, snapshot tests, WASM build, doc tests |
+| Security Audit | `security-audit.yml` | `push`, `pull_request`, weekly | `cargo audit` for known vulnerabilities in dependencies |
+| Docs Quality | `docs-quality.yml` | `push`/`pull_request` on docs paths | Internal link check and mdBook build |
+| Deploy Docs | `deploy-docs.yml` | Push to `main` | Validate, then publish the mdBook to GitHub Pages |
+| Templates | `templates.yml` | `push`/`pull_request` on `templates/` | Build and test the starter templates |
 
-### [Deploy Docs](./deploy-docs.yml)
-Automatically builds and deploys the mdBook documentation to GitHub Pages.
-- **Tasks:** Builds the book from `book/src/` and pushes the output to the `gh-pages` branch.
+## Docs Quality Workflow
 
-### [Security Audit](./security-audit.yml)
-Audits all workspace dependencies for known vulnerabilities using `cargo audit`.
-- **Triggers:** Push/PR to `main` when `Cargo.toml` or `Cargo.lock` changes, weekly on Mondays at 08:00 UTC, and manual dispatch.
-- **Tasks:** Runs `cargo audit --deny warnings --deny unsound` against the RustSec Advisory Database. Fails the job on any HIGH or CRITICAL severity advisory. Uploads a full JSON audit report as a workflow artifact (retained for 30 days).
+`docs-quality.yml` keeps links in the book from rotting:
 
-### [Dependabot](./dependabot-auto-merge.yml)
-Automates dependency updates and auto-merges safe PRs.
-- **Tasks:** Keeps Rust and Node.js dependencies up-to-date.
+- **Internal links** are checked by `scripts/check_book_links.py`. Any relative
+  link to a missing file, or a `SUMMARY.md` entry pointing at a missing
+  chapter, fails the job. Run it locally before pushing:
 
-## 🛠️ Local Development
+  ```bash
+  python3 scripts/check_book_links.py --baseline book/linkcheck-baseline.txt
+  ```
 
-You can run the CI checks locally before pushing your changes:
-
-```bash
-# Check formatting
-cargo fmt --all -- --check
-
-# Run linter
-cargo clippy --all-targets -- -D warnings
-
-# Run all tests
-cargo test --all
-```
+  `book/linkcheck-baseline.txt` lists older broken links that are still being
+  cleaned up. They show as warnings. Remove entries as you fix them; do not add
+  new ones.
+- **Book build** runs `mdbook build` on the pull request.

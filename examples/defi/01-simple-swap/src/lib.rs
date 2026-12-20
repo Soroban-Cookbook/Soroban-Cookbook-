@@ -1,4 +1,5 @@
-#![no_std]
+#![cfg_attr(target_family = "wasm", no_std)]
+#![allow(deprecated)]
 
 use soroban_sdk::{
     contract, contractimpl, contracttype, symbol_short, token, Address, Env, Symbol,
@@ -28,8 +29,8 @@ pub struct SwapEventData {
 }
 
 const EVENT_NS: Symbol = symbol_short!("swap");
-const EVENT_SWAP: Symbol = symbol_short!("swap_executed");
-const EVENT_PAIR: Symbol = symbol_short!("pair_updated");
+const EVENT_SWAP: Symbol = symbol_short!("swap_exec");
+const EVENT_PAIR: Symbol = symbol_short!("pair_upd");
 
 impl SimpleSwapContract {
     fn require_owner(&self, env: &Env) {
@@ -84,6 +85,11 @@ impl SimpleSwapContract {
         rate_num: i128,
         rate_den: i128,
     ) {
+        assert!(
+            !env.storage().instance().has(&DataKey::Owner),
+            "contract already initialized"
+        );
+        owner.require_auth();
         assert!(rate_num > 0 && rate_den > 0, "rate must be positive");
         assert!(token_a != token_b, "tokens must differ");
 
@@ -148,11 +154,13 @@ impl SimpleSwapContract {
 
     pub fn swap(
         env: Env,
+        trader: Address,
         sell_token: Address,
         sell_amount: i128,
         min_buy_amount: i128,
         recipient: Address,
     ) {
+        trader.require_auth();
         assert!(sell_amount > 0, "sell amount must be positive");
         assert!(min_buy_amount > 0, "min buy amount must be positive");
 
@@ -186,17 +194,15 @@ impl SimpleSwapContract {
 
         let contract_addr = this.contract_address(&env);
 
-        token::Client::new(&env, &sell_token).transfer(
-            &env.invoker(),
-            &contract_addr,
-            &sell_amount,
-        );
+        // Pull the sell token straight from the trader. `trader.require_auth()`
+        // above covers this transfer, so no `approve` / allowance is needed.
+        token::Client::new(&env, &sell_token).transfer(&trader, &contract_addr, &sell_amount);
         token::Client::new(&env, &buy_token).transfer(&contract_addr, &recipient, &buy_amount);
 
         env.events().publish(
             (EVENT_NS, EVENT_SWAP),
             SwapEventData {
-                trader: env.invoker(),
+                trader,
                 sell_token,
                 buy_token,
                 sell_amount,
@@ -216,3 +222,6 @@ impl SimpleSwapContract {
         this.rate(&env)
     }
 }
+
+#[cfg(test)]
+mod test;
