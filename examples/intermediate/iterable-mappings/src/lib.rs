@@ -11,6 +11,13 @@
 //! - **Mapping**: `map_values_scale` / `map_values_scale_page` (transforms entries safely)
 //! - **Reducing**: `reduce_sum` / `reduce_sum_page` (accumulates values deterministically into a scalar)
 //! - Functional helpers: `filter_by_predicate`, `transform_values`, `reduce_values`
+//!
+//! **Relationship to `iterable-mapping`**: this crate is the advanced companion
+//! to the canonical `examples/intermediate/iterable-mapping` example. It reuses
+//! the same side-list key index pattern but is not the learning entry point —
+//! start with `iterable-mapping` for the minimal storage/lookup/pagination
+//! contract, then use this crate when you need filtering, mapping, and reducing
+//! over an iterable map.
 
 #![cfg_attr(target_family = "wasm", no_std)]
 
