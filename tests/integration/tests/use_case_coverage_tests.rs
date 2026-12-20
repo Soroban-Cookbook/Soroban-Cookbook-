@@ -215,6 +215,7 @@ fn test_governance_snapshot_trigger_tracks_history() {
 
     client.initialize(&admin, &4);
     client.record_value(&voter, &42);
+    env.ledger().with_mut(|l| l.sequence_number += 4);
     client.record_value(&voter, &84);
 
     assert_eq!(client.snapshot_count(&voter), 2);
@@ -261,15 +262,15 @@ fn test_reward_strategies_distribute_over_time() {
     client.register(&admin, &alice, &1);
     client.register(&admin, &bob, &3);
 
-    // Halfway through the window half of the reward is unlocked.
-    assert_eq!(client.claimable(&alice, &50), 500);
-    assert_eq!(client.claimable(&bob, &50), 1_500);
+    // At halfway, the pool releases 500, split by each participant's weight.
+    assert_eq!(client.claimable(&alice, &50), 125);
+    assert_eq!(client.claimable(&bob, &50), 375);
 
     // The entitlement is capped at the total reward.
-    assert_eq!(client.claimable(&alice, &1_000), 1_000);
+    assert_eq!(client.claimable(&alice, &1_000), 250);
 
     let claimed = client.claim(&alice, &100);
-    assert_eq!(claimed, 1_000);
+    assert_eq!(claimed, 250);
     assert_eq!(client.claimable(&alice, &100), 0);
 
     // Nothing left to claim.
@@ -459,7 +460,7 @@ fn test_nft_metadata_standards_validate_and_transfer() {
 
     // Approvals gate transfers.
     assert_eq!(
-        client.try_transfer(&alice, &bob, &1),
+        client.try_transfer_from(&bob, &alice, &bob, &1),
         Err(Ok(nft_metadata_standards::NftError::NotApproved))
     );
     client.approve(&alice, &bob, &1);
@@ -848,29 +849,28 @@ fn test_allowance_pattern_approve_and_spend() {
     let id = env.register_contract(None, allowance_pattern::AllowancePattern);
     let client = allowance_pattern::AllowancePatternClient::new(&env, &id);
     let admin = Address::generate(&env);
-    let alice = Address::generate(&env);
     let bob = Address::generate(&env);
     let carol = Address::generate(&env);
 
     client.initialize(&admin, &1_000_000);
     assert_eq!(client.balance(&admin), 1_000_000);
 
-    client.approve(&alice, &bob, &100, &100_000);
-    assert_eq!(client.allowance(&alice, &bob), 100);
+    client.approve(&admin, &bob, &100, &100_000);
+    assert_eq!(client.allowance(&admin, &bob), 100);
 
-    client.transfer_from(&bob, &alice, &carol, &40);
+    client.transfer_from(&bob, &admin, &carol, &40);
     assert_eq!(client.balance(&carol), 40);
-    assert_eq!(client.allowance(&alice, &bob), 60);
+    assert_eq!(client.allowance(&admin, &bob), 60);
 
     // Spending more than the allowance is rejected.
     assert_eq!(
-        client.try_transfer_from(&bob, &alice, &carol, &1_000),
+        client.try_transfer_from(&bob, &admin, &carol, &1_000),
         Err(Ok(allowance_pattern::AllowanceError::InsufficientAllowance))
     );
 
     // The allowance can be revoked.
-    client.revoke(&alice, &bob);
-    assert_eq!(client.allowance(&alice, &bob), 0);
+    client.revoke(&admin, &bob);
+    assert_eq!(client.allowance(&admin, &bob), 0);
 }
 
 #[test]
@@ -887,7 +887,7 @@ fn test_allowance_pattern_expires() {
     client.initialize(&admin, &1_000);
 
     // An expiration in the past is rejected.
-    env.ledger().with_mut(|l| l.sequence_number = 100);
+    env.ledger().with_mut(|l| l.timestamp = 100);
     assert_eq!(
         client.try_approve(&alice, &bob, &10, &50),
         Err(Ok(allowance_pattern::AllowanceError::InvalidExpiration))
@@ -896,8 +896,8 @@ fn test_allowance_pattern_expires() {
     client.approve(&alice, &bob, &10, &200);
     assert_eq!(client.allowance(&alice, &bob), 10);
 
-    // Once the expiration ledger passed the allowance is worthless.
-    env.ledger().with_mut(|l| l.sequence_number = 300);
+    // Once the expiration timestamp passed the allowance is worthless.
+    env.ledger().with_mut(|l| l.timestamp = 300);
     assert_eq!(client.allowance(&alice, &bob), 0);
     assert_eq!(
         client.try_transfer_from(&bob, &alice, &bob, &10),
