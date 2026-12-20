@@ -8,10 +8,30 @@ use soroban_sdk::{contract, contractimpl, contracttype, token::TokenClient, Addr
 pub struct UserPosition {
     pub deposit: i128,
     pub borrow: i128,
+    pub last_accrual_ledger: u32,
 }
 
 #[contract]
 pub struct LendingPool;
+
+fn empty_position(env: &Env) -> UserPosition {
+    UserPosition {
+        deposit: 0,
+        borrow: 0,
+        last_accrual_ledger: env.ledger().sequence(),
+    }
+}
+
+fn accrue_interest(env: &Env, position: &mut UserPosition) {
+    let current_ledger = env.ledger().sequence();
+    if position.borrow > 0 && current_ledger > position.last_accrual_ledger {
+        let rate = LendingPool::get_borrow_rate(env.clone());
+        let elapsed = (current_ledger - position.last_accrual_ledger) as i128;
+        let accrued = position.borrow * rate * elapsed / 10_000;
+        position.borrow += accrued;
+    }
+    position.last_accrual_ledger = current_ledger;
+}
 
 fn token_client(env: &Env) -> TokenClient<'_> {
     let token: Address = env
@@ -73,10 +93,10 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "positions"))
             .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = positions
+            .get(user.clone())
+            .unwrap_or_else(|| empty_position(&env));
+        accrue_interest(&env, &mut position);
         position.deposit += amount;
         positions.set(user.clone(), position);
 
@@ -108,10 +128,10 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "positions"))
             .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = positions
+            .get(user.clone())
+            .unwrap_or_else(|| empty_position(&env));
+        accrue_interest(&env, &mut position);
         if position.deposit < amount {
             panic!("insufficient deposit");
         }
@@ -164,10 +184,10 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "positions"))
             .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = positions
+            .get(user.clone())
+            .unwrap_or_else(|| empty_position(&env));
+        accrue_interest(&env, &mut position);
         let max_borrow = position.deposit * 80 / 100;
         if position.borrow + amount > max_borrow {
             panic!("exceeds borrow limit");
@@ -198,10 +218,10 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "positions"))
             .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = positions
+            .get(user.clone())
+            .unwrap_or_else(|| empty_position(&env));
+        accrue_interest(&env, &mut position);
         let repay_amount = if amount > position.borrow {
             position.borrow
         } else {
@@ -280,10 +300,7 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "positions"))
             .unwrap();
-        positions.get(user).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        })
+        positions.get(user).unwrap_or_else(|| empty_position(&env))
     }
 }
 
