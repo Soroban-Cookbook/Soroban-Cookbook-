@@ -39,10 +39,23 @@ if [[ "$NETWORK" != "testnet" && "$NETWORK" != "mainnet" ]]; then
     exit 1
 fi
 
+if [ "$NETWORK" = "mainnet" ]; then
+    print_warn "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    print_warn "  MAINNET DEPLOYMENT"
+    print_warn "  These are unaudited teaching contracts. Real XLM will be spent."
+    print_warn "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo -n "Type 'yes-i-understand' to continue: "
+    read -r CONFIRM
+    if [ "$CONFIRM" != "yes-i-understand" ]; then
+        print_error "Mainnet deployment cancelled."
+        exit 1
+    fi
+fi
+
 # --- Dependency check ---
 
 if ! command -v stellar &> /dev/null; then
-    print_error "stellar CLI not found. Install with: cargo install --locked stellar-cli --version 22.1.0"
+    print_error "stellar CLI not found. Install with: cargo install --locked stellar-cli --version 22.3.0"
     exit 1
 fi
 
@@ -80,13 +93,17 @@ print_info "Optimized: $OPTIMIZED_WASM"
 # --- Identity ---
 
 if ! stellar keys ls 2>/dev/null | grep -q "^$IDENTITY$"; then
+    if [ "$NETWORK" = "mainnet" ]; then
+        print_error "Identity '$IDENTITY' not found. Create a mainnet key manually with: stellar keys generate $IDENTITY"
+        exit 1
+    fi
     print_warn "Identity '$IDENTITY' not found — generating..."
     stellar keys generate "$IDENTITY" --network "$NETWORK"
 fi
 
 if [ "$NETWORK" = "testnet" ]; then
     print_info "Funding account on testnet..."
-    stellar keys fund "$IDENTITY" --network "$NETWORK" || true
+    stellar keys fund "$IDENTITY" --network "$NETWORK"
 fi
 
 # --- Deploy ---
