@@ -23,7 +23,7 @@ export default function RootLayout({
         </header>
         <main>{children}</main>
         <footer style={{ padding: '10px 20px', borderTop: '1px solid #222', fontSize: '0.8rem', color: '#1d771d' }}>
-          RUNNING AT: C:\USERS\SOROBAN\ROOT > _
+          RUNNING AT: C:\USERS\SOROBAN\ROOT &gt; _
         </footer>
       </body>
     </html>

@@ -1,8 +1,35 @@
 "use client";
 
+import { useState } from "react";
 import { Shield, Download, Trash2, AlertTriangle } from "lucide-react";
 
 export default function PrivacyPage() {
+  const [message, setMessage] = useState("");
+
+  const exportData = () => {
+    const payload = JSON.stringify({
+      email: localStorage.getItem("account-email"),
+      preferences: localStorage.getItem("system-preferences"),
+      notifications: localStorage.getItem("notification-profile"),
+      exportedAt: new Date().toISOString(),
+    }, null, 2);
+    const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "soroban-cookbook-data.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    setMessage("DATA EXPORT INITIALIZED.");
+  };
+
+  const requestDeletion = () => {
+    if (!window.confirm("This will remove locally stored account settings. Continue?")) return;
+    ["account-email", "account-password-changed", "system-preferences", "notification-profile"].forEach(
+      (key) => localStorage.removeItem(key)
+    );
+    setMessage("LOCAL ACCOUNT DATA REQUESTED FOR DELETION.");
+  };
+
   return (
     <div style={{ maxWidth: '700px' }}>
       <h2 className="glow-text">DATA_AND_PRIVACY_PROTOCOLS</h2>
@@ -16,7 +43,7 @@ export default function PrivacyPage() {
         <p style={{ fontSize: '0.8rem', color: '#1d771d', marginBottom: '20px', lineHeight: '1.4' }}>
           DOWNLOAD A COMPLETE ARCHIVE OF YOUR SYSTEM CONFIGURATIONS, API LOGS, AND SAVED PREFERENCES IN JSON FORMAT.
         </p>
-        <button>INITIALIZE_DATA_EXPORT</button>
+        <button type="button" onClick={exportData}>INITIALIZE_DATA_EXPORT</button>
       </div>
 
       {/* Account Deletion */}
@@ -39,8 +66,15 @@ export default function PrivacyPage() {
             ENSURE YOU HAVE BACKED UP ALL NECESSARY CONTRACT DATA.
           </p>
         </div>
-        <button style={{ borderColor: '#ff3333', color: '#ff3333' }}>REQUEST_ACCOUNT_DELETION</button>
+        <button
+          type="button"
+          style={{ borderColor: '#ff3333', color: '#ff3333' }}
+          onClick={requestDeletion}
+        >
+          REQUEST_ACCOUNT_DELETION
+        </button>
       </div>
+      {message && <p className="terminal-card glow-text" role="status">{message}</p>}
 
       {/* Compliance Information */}
       <div style={{ marginTop: '40px', padding: '20px', border: '1px dashed #222' }}>
