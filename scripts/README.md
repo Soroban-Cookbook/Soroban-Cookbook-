@@ -7,6 +7,7 @@ Helper scripts for building, testing, and deploying Stellar smart contracts.
 This directory contains utility scripts that streamline the Stellar smart contract development workflow:
 
 - **build.sh** - Compile contracts to optimized WASM binaries
+- **check-wasm-size.sh** - Fail when a compiled WASM binary exceeds its size budget
 - **test.sh** - Run tests with comprehensive validation options
 - **mutation-test.sh** - Run cargo-mutants mutation testing on security-critical examples
 - **deploy.sh** - Deploy contracts to Stellar networks (testnet/mainnet)
@@ -40,6 +41,25 @@ Build smart contracts to optimized WASM.
 - Comprehensive error handling
 - Builds all examples or specific contracts
 - Summarizes build results
+
+### 📏 check-wasm-size.sh
+
+Verify compiled contract WASM binaries stay within their size budgets.
+
+**Usage:**
+
+```bash
+./scripts/check-wasm-size.sh
+./scripts/check-wasm-size.sh --dir target/wasm32v1-none/release
+```
+
+**Features:**
+
+- Prints each contract's size against its limit and appends a table to
+  `$GITHUB_STEP_SUMMARY` when running in GitHub Actions
+- Per-contract thresholds in `scripts/wasm-size-thresholds.txt`
+  (`<name-or-glob> <max-bytes>`, first match wins, default 128 KiB)
+- Exits non-zero when any contract exceeds its threshold
 
 ### 🧪 test.sh
 

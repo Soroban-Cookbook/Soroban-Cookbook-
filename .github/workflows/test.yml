@@ -161,3 +161,6 @@ jobs:
 
       - name: Build all contracts
         run: stellar contract build
+
+      - name: Check WASM binary sizes
+        run: ./scripts/check-wasm-size.sh --dir target/wasm32v1-none/release
