@@ -13,6 +13,47 @@ A Soroban smart contract implementing collateralized lending with comprehensive 
 - Emergency liquidations
 - Emergency pause
 - Health factor calculation
+- Per-user positions in persistent storage
+- Input validation on initialization
+- TTL extension on every stateful call
+
+## Scope and Simplifications
+
+This example is intentionally educational. Know its limits before reusing it:
+
+- **No oracle price feed.** Collateral is valued 1:1 against the loan asset:
+  1 unit of `collateral_token` backs `ltv_ratio`% of 1 unit of `loan_token`.
+  Real lending needs a price oracle — see
+  [`advanced/03-oracle-pattern`](../../advanced/03-oracle-pattern/) — plus
+  decimals handling and liquidation thresholds tuned per asset.
+- **No interest accrual.** `borrow`/`repay` move principal only; debt never
+  grows over time. A production contract accrues interest per second.
+- **Simplified liquidation.** Liquidations are permissionless but there is no
+  liquidation *bonus* auction, no bad-debt socialization, and no
+  health-factor-based partial-liquidation sizing beyond the fixed
+  `partial_liquidation_ratio`.
+- **Initialization validation.** `initialize` rejects out-of-range ratios
+  (`ltv_ratio` 0..=100, `liquidation_threshold` 1..=100,
+  `liquidation_incentive` 0..=100, `partial_liquidation_ratio` 1..=100) with a
+  panic, since a negative or >100% ratio would corrupt liquidations.
+
+## Storage Design
+
+Each user's `Position` (collateral + debt) is stored **individually** under
+`DataKey::Position(Address)` in *persistent* storage, via the
+`load_position`/`save_position`/`remove_position` helpers. A shared
+`Map<Address, Position>` was deliberately avoided: per-user keys let the
+contract load, update, and TTL-extend one user's position without reading or
+rewriting every other user's entry, and fully-closed positions are removed to
+reclaim storage rent.
+
+## TTL Extension
+
+Every stateful entry point extends the instance TTL; writes and guarded reads
+of known-existing positions extend the position key's TTL, using the shared
+`soroban-validation::ttl` helpers (threshold ~1 day, extended to ~7 days).
+Persistent entries that are never extended can be archived by the network while
+a user still has collateral in the contract.
 
 ## Usage
 

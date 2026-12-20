@@ -71,6 +71,7 @@ name = "amm-router"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -318,6 +319,7 @@ name = "batch-transfer"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -400,6 +402,7 @@ version = "0.1.0"
 dependencies = [
  "ed25519-dalek 2.2.0",
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -494,6 +497,7 @@ name = "collateralized-lending"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -1349,6 +1353,7 @@ name = "gas-optimization"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -1944,6 +1949,7 @@ name = "lending-pool"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -2279,6 +2285,7 @@ name = "permit-pattern"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -2542,6 +2549,7 @@ name = "rate-limiting"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -3359,6 +3367,7 @@ name = "state-channels"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -3656,6 +3665,7 @@ name = "vault-strategies"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]
@@ -3663,6 +3673,7 @@ name = "version-registry"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+ "soroban-validation",
 ]
 
 [[package]]

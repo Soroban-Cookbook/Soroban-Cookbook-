@@ -506,3 +506,280 @@ fn test_per_token_ltv_configuration() {
     client.borrow(&user2, &500);
     assert_eq!(client.get_position(&user2).debt, 500);
 }
+
+// ---------------------------------------------------------------------------
+// Initialization ratio validation (issue #1371)
+// ---------------------------------------------------------------------------
+
+#[test]
+#[should_panic(expected = "invalid ltv_ratio")]
+fn test_initialize_rejects_negative_ltv() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &(-1), &85, &10, &50);
+}
+
+#[test]
+#[should_panic(expected = "invalid ltv_ratio")]
+fn test_initialize_rejects_ltv_above_100() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &101, &110, &10, &50);
+}
+
+#[test]
+#[should_panic(expected = "invalid liquidation_threshold")]
+fn test_initialize_rejects_zero_liquidation_threshold() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &0, &10, &50);
+}
+
+#[test]
+#[should_panic(expected = "invalid liquidation_threshold")]
+fn test_initialize_rejects_threshold_above_100() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &101, &10, &50);
+}
+
+#[test]
+#[should_panic(expected = "invalid liquidation_incentive")]
+fn test_initialize_rejects_negative_incentive() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(
+        &admin,
+        &collateral_token,
+        &loan_token,
+        &80,
+        &85,
+        &(-10),
+        &50,
+    );
+}
+
+#[test]
+#[should_panic(expected = "invalid liquidation_incentive")]
+fn test_initialize_rejects_incentive_above_100() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &101, &50);
+}
+
+#[test]
+#[should_panic(expected = "invalid partial_liquidation_ratio")]
+fn test_initialize_rejects_zero_partial_ratio() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &0);
+}
+
+#[test]
+#[should_panic(expected = "invalid partial_liquidation_ratio")]
+fn test_initialize_rejects_partial_ratio_above_100() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &101);
+}
+
+#[test]
+fn test_initialize_accepts_valid_boundary_ratios() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+
+    // Upper bounds: every ratio at its maximum allowed value.
+    client.initialize(
+        &admin,
+        &collateral_token,
+        &loan_token,
+        &100,
+        &100,
+        &100,
+        &100,
+    );
+    assert_eq!(
+        client.get_collateral_config(&collateral_token),
+        CollateralConfig {
+            ltv_bps: 10_000,
+            liquidation_threshold_bps: 10_000,
+        }
+    );
+}
+
+#[test]
+fn test_initialize_accepts_zero_ltv() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let admin = Address::generate(&env);
+
+    // Zero LTV is a valid "no borrowing" configuration; zero incentive and
+    // a minimal positive threshold/ratio are also accepted.
+    client.initialize(&admin, &collateral_token, &loan_token, &0, &1, &0, &1);
+    assert_eq!(
+        client.get_collateral_config(&collateral_token),
+        CollateralConfig {
+            ltv_bps: 0,
+            liquidation_threshold_bps: 100,
+        }
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Position storage and arithmetic safety (issues #1368, #1371)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_positions_are_isolated_across_users() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let user1 = Address::generate(&env);
+    mint(&env, &collateral_token, &user1, USER_FUNDS);
+    let user2 = Address::generate(&env);
+    mint(&env, &collateral_token, &user2, USER_FUNDS);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+
+    // Each user has an independent persistent position entry.
+    client.deposit_collateral(&user1, &1000);
+    client.borrow(&user1, &500);
+    client.deposit_collateral(&user2, &2000);
+
+    assert_eq!(client.get_position(&user1).collateral, 1000);
+    assert_eq!(client.get_position(&user1).debt, 500);
+    assert_eq!(client.get_position(&user2).collateral, 2000);
+    assert_eq!(client.get_position(&user2).debt, 0);
+
+    // Repaying user1 must leave user2 untouched.
+    client.repay(&user1, &500);
+    assert_eq!(client.get_position(&user1).debt, 0);
+    assert_eq!(client.get_position(&user2).collateral, 2000);
+}
+
+#[test]
+fn test_borrow_ltv_boundary() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let user = Address::generate(&env);
+    mint(&env, &collateral_token, &user, USER_FUNDS);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.deposit_collateral(&user, &1000);
+
+    // Exactly 80% LTV is allowed...
+    client.borrow(&user, &800);
+    assert_eq!(client.get_position(&user).debt, 800);
+    // ...but one unit more is not.
+    assert!(client.try_borrow(&user, &1).is_err());
+}
+
+#[test]
+#[should_panic(expected = "overflow")]
+fn test_borrow_ltv_multiplication_overflow() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let user = Address::generate(&env);
+    mint(&env, &collateral_token, &user, i128::MAX / 2);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.deposit_collateral(&user, &(i128::MAX / 2));
+
+    // collateral * ltv_bps would overflow i128 — controlled error required.
+    client.borrow(&user, &1);
+}
+
+#[test]
+#[should_panic(expected = "overflow")]
+fn test_health_factor_multiplication_overflow() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let user = Address::generate(&env);
+    mint(&env, &collateral_token, &user, USER_FUNDS);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.deposit_collateral(&user, &1000);
+    client.borrow(&user, &500);
+
+    // Grow the collateral until `collateral * liquidation_threshold_bps`
+    // overflows in the health-factor calculation.
+    mint(&env, &collateral_token, &user, i128::MAX / 2);
+    client.deposit_collateral(&user, &(i128::MAX / 2));
+    client.get_health_factor(&user);
+}
+
+#[test]
+fn test_health_factor_boundary_values() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let contract_id = env.register(LendingContract, ());
+    let client = LendingContractClient::new(&env, &contract_id);
+    let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
+    let user = Address::generate(&env);
+    mint(&env, &collateral_token, &user, USER_FUNDS);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+
+    // No debt: the health factor is defined as MAX.
+    assert_eq!(client.get_health_factor(&user), i128::MAX);
+
+    client.deposit_collateral(&user, &1000);
+    client.borrow(&user, &500);
+    // 1000 collateral * 8500 bps / (500 debt * 10_000) = 1 (integer division).
+    assert_eq!(client.get_health_factor(&user), 1);
+}

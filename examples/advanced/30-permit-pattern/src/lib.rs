@@ -4,6 +4,7 @@
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, Address, Env, IntoVal,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 #[contract]
 pub struct PermitPattern;
@@ -59,6 +60,7 @@ impl PermitPattern {
         admin.require_auth();
 
         env.storage().instance().set(&DataKey::Initialized, &true);
+        extend_instance(&env);
         write_balance(&env, &admin, initial_supply);
         Ok(())
     }
@@ -182,6 +184,8 @@ impl PermitPattern {
 
 fn ensure_initialized(env: &Env) -> Result<(), PermitError> {
     if env.storage().instance().has(&DataKey::Initialized) {
+        // Refresh the instance TTL on every stateful entry point.
+        extend_instance(env);
         Ok(())
     } else {
         Err(PermitError::NotInitialized)
@@ -204,9 +208,9 @@ fn read_balance(env: &Env, user: &Address) -> i128 {
 }
 
 fn write_balance(env: &Env, user: &Address, amount: i128) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::Balance(user.clone()), &amount);
+    let key = DataKey::Balance(user.clone());
+    env.storage().persistent().set(&key, &amount);
+    extend_persistent(env, &key);
 }
 
 fn read_allowance(env: &Env, owner: &Address, spender: &Address) -> i128 {
@@ -217,9 +221,9 @@ fn read_allowance(env: &Env, owner: &Address, spender: &Address) -> i128 {
 }
 
 fn write_allowance(env: &Env, owner: &Address, spender: &Address, amount: i128) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::Allowance(owner.clone(), spender.clone()), &amount);
+    let key = DataKey::Allowance(owner.clone(), spender.clone());
+    env.storage().persistent().set(&key, &amount);
+    extend_persistent(env, &key);
 }
 
 fn read_expiry(env: &Env, owner: &Address, spender: &Address) -> u32 {
@@ -230,9 +234,9 @@ fn read_expiry(env: &Env, owner: &Address, spender: &Address) -> u32 {
 }
 
 fn write_expiry(env: &Env, owner: &Address, spender: &Address, expiry: u32) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::Expiry(owner.clone(), spender.clone()), &expiry);
+    let key = DataKey::Expiry(owner.clone(), spender.clone());
+    env.storage().persistent().set(&key, &expiry);
+    extend_persistent(env, &key);
 }
 
 #[cfg(test)]

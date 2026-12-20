@@ -21,6 +21,7 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol, Vec,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 // ---------------------------------------------------------------------------
 // Storage keys
@@ -137,6 +138,7 @@ impl BatchTransferContract {
         admin.require_auth();
 
         env.storage().instance().set(&DataKey::Initialized, &true);
+        extend_instance(&env);
         env.storage()
             .persistent()
             .set(&DataKey::Balance(admin.clone()), &initial_supply);
@@ -252,6 +254,8 @@ impl BatchTransferContract {
 
 fn ensure_initialized(env: &Env) -> Result<(), BatchError> {
     if env.storage().instance().has(&DataKey::Initialized) {
+        // Refresh the instance TTL on every stateful entry point.
+        extend_instance(env);
         Ok(())
     } else {
         Err(BatchError::NotInitialized)
@@ -266,9 +270,11 @@ fn read_balance(env: &Env, user: &Address) -> i128 {
 }
 
 fn write_balance(env: &Env, user: &Address, amount: i128) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::Balance(user.clone()), &amount);
+    let key = DataKey::Balance(user.clone());
+    env.storage().persistent().set(&key, &amount);
+    // Every balance write refreshes the entry's TTL, so active accounts
+    // never expire while idle accounts are eventually archived.
+    extend_persistent(env, &key);
 }
 
 #[cfg(test)]

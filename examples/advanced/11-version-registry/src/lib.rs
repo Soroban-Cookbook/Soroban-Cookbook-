@@ -8,6 +8,7 @@ use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, BytesN, Env,
     Symbol, Vec,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -55,6 +56,7 @@ impl VersionRegistry {
         env.storage()
             .instance()
             .set(&DataKey::CurrentVersion, &0_u32);
+        extend_instance(&env);
 
         env.events()
             .publish((symbol_short!("version"), symbol_short!("init"), admin), ());
@@ -102,6 +104,7 @@ impl VersionRegistry {
         env.storage()
             .instance()
             .set(&DataKey::CurrentVersion, &version_num);
+        extend_instance(&env);
 
         let mut history: Vec<VersionEntry> = env
             .storage()
@@ -112,6 +115,7 @@ impl VersionRegistry {
         env.storage()
             .persistent()
             .set(&DataKey::History(contract_address.clone()), &history);
+        extend_persistent(&env, &DataKey::History(contract_address.clone()));
 
         env.events().publish(
             (
@@ -126,6 +130,7 @@ impl VersionRegistry {
     }
 
     pub fn get_all_versions(env: Env) -> Vec<VersionEntry> {
+        extend_instance(&env);
         env.storage()
             .instance()
             .get(&DataKey::Versions)
@@ -133,6 +138,7 @@ impl VersionRegistry {
     }
 
     pub fn get_latest_version(env: Env) -> Result<VersionEntry, VersionError> {
+        extend_instance(&env);
         let versions: Vec<VersionEntry> = env
             .storage()
             .instance()
@@ -142,6 +148,7 @@ impl VersionRegistry {
     }
 
     pub fn get_version_by_number(env: Env, number: u32) -> Result<VersionEntry, VersionError> {
+        extend_instance(&env);
         let versions: Vec<VersionEntry> = env
             .storage()
             .instance()
@@ -178,6 +185,7 @@ impl VersionRegistry {
                 .instance()
                 .set(&DataKey::CurrentVersion, &(current - 1));
         }
+        extend_instance(&env);
 
         env.events().publish(
             (symbol_short!("version"), symbol_short!("rollback")),
@@ -188,13 +196,16 @@ impl VersionRegistry {
     }
 
     pub fn get_contract_history(env: Env, contract_address: Address) -> Vec<VersionEntry> {
-        env.storage()
-            .persistent()
-            .get(&DataKey::History(contract_address))
-            .unwrap_or(Vec::new(&env))
+        let key = DataKey::History(contract_address);
+        if let Some(history) = env.storage().persistent().get::<_, Vec<VersionEntry>>(&key) {
+            extend_persistent(&env, &key);
+            return history;
+        }
+        Vec::new(&env)
     }
 
     pub fn get_current_version_number(env: Env) -> u32 {
+        extend_instance(&env);
         env.storage()
             .instance()
             .get(&DataKey::CurrentVersion)

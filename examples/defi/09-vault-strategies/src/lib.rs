@@ -38,6 +38,7 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, Symbol};
+use soroban_validation::ttl::extend_instance;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -204,6 +205,9 @@ impl VaultContract {
             .instance()
             .set(&DataKey::TotalDeposits, &0i128);
         env.storage().instance().set(&DataKey::Paused, &false);
+        // Keep instance configuration (admin, strategy, TVL, pause flag)
+        // alive during normal usage.
+        extend_instance(&env);
 
         env.events().publish(
             (symbol_short!("vault"), symbol_short!("init")),
@@ -281,6 +285,7 @@ impl VaultContract {
         env.storage()
             .instance()
             .set(&DataKey::TotalDeposits, &new_total);
+        extend_instance(&env);
 
         env.events().publish(
             (symbol_short!("vault"), symbol_short!("deposit")),
@@ -328,6 +333,7 @@ impl VaultContract {
         env.storage()
             .instance()
             .set(&DataKey::TotalDeposits, &new_total);
+        extend_instance(&env);
 
         env.events().publish(
             (symbol_short!("vault"), symbol_short!("withdraw")),
@@ -351,6 +357,7 @@ impl VaultContract {
             .instance()
             .get(&DataKey::Admin)
             .expect("Not initialized");
+        extend_instance(&env);
         if admin != stored_admin {
             panic!("Unauthorized");
         }
@@ -376,6 +383,7 @@ impl VaultContract {
         env.storage()
             .instance()
             .set(&DataKey::ActiveStrategy, &new_strategy);
+        extend_instance(&env);
 
         env.events().publish(
             (symbol_short!("vault"), symbol_short!("switch")),
@@ -414,6 +422,7 @@ impl VaultContract {
 
     /// Return the total value locked in the vault.
     pub fn total_deposits(env: Env) -> i128 {
+        extend_instance(&env);
         env.storage()
             .instance()
             .get(&DataKey::TotalDeposits)
@@ -422,6 +431,7 @@ impl VaultContract {
 
     /// Return the currently active strategy.
     pub fn active_strategy(env: Env) -> StrategyType {
+        extend_instance(&env);
         env.storage()
             .instance()
             .get(&DataKey::ActiveStrategy)
@@ -430,6 +440,7 @@ impl VaultContract {
 
     /// Return the static parameters for the currently active strategy.
     pub fn strategy_info(env: Env) -> StrategyParams {
+        extend_instance(&env);
         let strategy: StrategyType = env
             .storage()
             .instance()
@@ -440,6 +451,7 @@ impl VaultContract {
 
     /// Return whether the vault is currently paused.
     pub fn is_paused(env: Env) -> bool {
+        extend_instance(&env);
         env.storage()
             .instance()
             .get(&DataKey::Paused)
@@ -449,6 +461,7 @@ impl VaultContract {
     /// Estimate the yield that `amount` tokens would earn over `periods` days
     /// using the active strategy's APY.
     pub fn estimate_yield(env: Env, amount: i128, periods: i128) -> i128 {
+        extend_instance(&env);
         let strategy: StrategyType = env
             .storage()
             .instance()
@@ -466,6 +479,7 @@ impl VaultContract {
             .instance()
             .get(&DataKey::Admin)
             .expect("Not initialized");
+        extend_instance(env);
         if *caller != stored_admin {
             panic!("Unauthorized");
         }

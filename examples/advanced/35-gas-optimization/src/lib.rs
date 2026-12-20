@@ -20,6 +20,7 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol, Vec,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 /// DataKey enum for typed, efficient storage access.
 ///
@@ -110,15 +111,22 @@ const CONFIG_KEY: Symbol = symbol_short!("cfg");
 /// on the current contract address.  Centralising the load avoids repeated
 /// multi-line `get(&CONFIG_KEY).unwrap_or(Config { … })` expressions.
 fn load_config(env: &Env) -> Config {
-    env.storage().instance().get(&CONFIG_KEY).unwrap_or(Config {
+    if let Some(config) = env.storage().instance().get(&CONFIG_KEY) {
+        // Reading config also refreshes the instance TTL so contract
+        // configuration never expires during normal usage.
+        extend_instance(env);
+        return config;
+    }
+    Config {
         flags: 0,
         fee_bps: 0,
         admin: env.current_contract_address(),
-    })
+    }
 }
 
 fn save_config(env: &Env, config: &Config) {
     env.storage().instance().set(&CONFIG_KEY, config);
+    extend_instance(env);
 }
 
 fn read_balance(env: &Env, account: &Address) -> i128 {
@@ -129,9 +137,10 @@ fn read_balance(env: &Env, account: &Address) -> i128 {
 }
 
 fn write_balance(env: &Env, account: &Address, amount: i128) {
-    env.storage()
-        .persistent()
-        .set(&DataKey::Balance(account.clone()), &amount);
+    let key = DataKey::Balance(account.clone());
+    env.storage().persistent().set(&key, &amount);
+    // Balance writes refresh the persistent entry's TTL.
+    extend_persistent(env, &key);
 }
 
 // ---------------------------------------------------------------------------
