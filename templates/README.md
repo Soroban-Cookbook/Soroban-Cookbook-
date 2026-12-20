@@ -31,7 +31,7 @@ cd my-stellar-project
 ### 2. Prerequisites
 Ensure you have the following installed:
 - [Rust & Cargo](https://rustup.rs/) (`rustc 1.74+` or `stable`)
-- Target `wasm32-unknown-unknown` (`rustup target add wasm32-unknown-unknown`)
+- Target `wasm32v1-none` (`rustup target add wasm32v1-none`)
 - [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli) (`cargo install --locked stellar-cli`)
 - [Node.js](https://nodejs.org/) (v18+) & `npm` / `bun`
 - [Freighter Wallet](https://www.freighter.app/) browser extension configured for Testnet

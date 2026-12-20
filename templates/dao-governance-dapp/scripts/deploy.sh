@@ -3,11 +3,22 @@
 
 set -e
 
+for tool in stellar jq; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "❌ Required tool '$tool' is not installed or not on PATH." >&2
+    exit 1
+  fi
+done
+
 echo "🏛️ Building DAO Governance Smart Contract..."
 cd "$(dirname "$0")/../contracts/governance"
-cargo build --target wasm32-unknown-unknown --release
+stellar contract build
 
-WASM_PATH="../../target/wasm32-unknown-unknown/release/dao_governance.wasm"
+WASM_PATH="../../target/wasm32v1-none/release/dao_governance.wasm"
+if [ ! -f "$WASM_PATH" ]; then
+  echo "❌ WASM artifact not found at $WASM_PATH" >&2
+  exit 1
+fi
 
 echo "🚀 Deploying to Stellar Testnet..."
 CONTRACT_ID=$(stellar contract deploy \
