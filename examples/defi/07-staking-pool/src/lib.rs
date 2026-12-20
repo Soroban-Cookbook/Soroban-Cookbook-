@@ -1,5 +1,17 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
+//! Canonical staking pool example (crate `staking-pool`).
+//!
+//! This is the recommended starting point for staking in the cookbook: it is the
+//! `07 · Staking Pool` chapter of the book and the staking example every DeFi
+//! index in this repository points at. Rewards accrue continuously over time via
+//! a global `reward_per_share` accumulator, and stake/unstake/claim move real
+//! SEP-41 tokens with `token::Client::transfer`.
+//!
+//! A second, unnumbered crate — `examples/defi/staking-pool`
+//! (`staking-pool-legacy`) — implements a different design: fixed 30 / 90 / 180-day
+//! lockups with a tiered maturity boost and a 20% early-withdrawal penalty. It is
+//! **not** canonical; see its `README.md` for the comparison.
 
 use soroban_sdk::{contract, contractimpl, contracttype, token, Address, Env};
 
