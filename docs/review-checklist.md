@@ -83,7 +83,7 @@ Work through each section and mark items **Pass**, **Fail**, or **N/A** in your 
 
 - [ ] Breaking changes are documented in the PR description under a **Breaking Changes** heading
 - [ ] Any public API change in a shared crate (`shared/`) is flagged; consumers across the workspace are updated
-- [ ] CHANGELOG or release notes are updated if the project maintains one
+- [ ] [CHANGELOG.md](../CHANGELOG.md) has an entry under `[Unreleased]` when the PR changes contract code (`examples/`, `shared/`, `templates/`, `tests/`, or the workspace `Cargo.toml`); breaking changes name the migration step learners must take
 
 ---
 

@@ -84,6 +84,7 @@ Closes #
 
 ### Documentation
 - [ ] I have made corresponding changes to the documentation
+- [ ] I have added an entry under `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) because this PR changes contract code (`examples/`, `shared/`, `templates/`, `tests/`, or the workspace `Cargo.toml`), or the change is docs/CI-only so no entry is needed
 - [ ] I have updated the main README.md if needed
 - [ ] I have added/updated the example's README.md (if this is a new/modified example)
 - [ ] I have updated `book/src/SUMMARY.md` if adding new content to the book
@@ -98,6 +99,7 @@ Closes #
 
 ### Breaking Changes
 - [ ] Breaking changes are documented in this PR description under a **Breaking Changes** heading (or N/A)
+- [ ] Breaking changes are also recorded in [CHANGELOG.md](../CHANGELOG.md) under the relevant dated section with the migration step learners must take (or N/A)
 - [ ] Public API changes in `shared/` have consumers updated across the workspace (or N/A)
 
 ### Other
