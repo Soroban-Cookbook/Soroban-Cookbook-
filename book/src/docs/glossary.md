@@ -398,7 +398,7 @@ wasm-opt -Oz input.wasm -o output.wasm
 
 Ticker symbol for Lumens, Stellar's native cryptocurrency.
 
-**See also:** [Lumens](#lumens-xlm)
+**See also:** [Lumens](#lumens--xlm)
 
 ## Additional Standards
 
