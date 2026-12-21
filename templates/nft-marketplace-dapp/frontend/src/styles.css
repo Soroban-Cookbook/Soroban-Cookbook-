@@ -334,3 +334,14 @@ body {
   color: white;
   font-size: 0.95rem;
 }
+
+.payment-banner {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}

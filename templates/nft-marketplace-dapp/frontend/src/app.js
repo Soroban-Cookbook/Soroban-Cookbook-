@@ -3,7 +3,18 @@ const CONFIG = {
   rpcUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: "Test SDF Network ; September 2015",
   contractId: "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  // Token buyers pay with. Written by scripts/deploy.sh after set_payment_token.
+  // Empty means the marketplace has no payment token and purchases will fail.
+  paymentToken: "",
 };
+
+const NO_PAYMENT_TOKEN_MESSAGE =
+  "This marketplace has no payment token configured, so purchases are disabled. " +
+  "Ask the admin to call set_payment_token, or redeploy with ./scripts/deploy.sh <payment-token-address>.";
+
+function hasPaymentToken() {
+  return /^C[A-Z2-7]{55}$/.test(CONFIG.paymentToken);
+}
 
 let currentAccount = null;
 
@@ -15,11 +26,28 @@ const mintModal = document.getElementById("mintModal");
 const mintForm = document.getElementById("mintForm");
 const activityLogs = document.getElementById("activityLogs");
 
+const paymentTokenBanner = document.getElementById("paymentTokenBanner");
+
 function addLog(msg, type = "info") {
   const entry = document.createElement("div");
   entry.className = `log-entry log-${type}`;
   entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
   activityLogs.prepend(entry);
+}
+
+// Warn clearly, and block buying, when no payment token is configured.
+function applyPaymentTokenState() {
+  if (hasPaymentToken()) {
+    paymentTokenBanner.classList.add("hidden");
+    return;
+  }
+  paymentTokenBanner.textContent = NO_PAYMENT_TOKEN_MESSAGE;
+  paymentTokenBanner.classList.remove("hidden");
+  document.querySelectorAll(".buy-btn").forEach((btn) => {
+    btn.disabled = true;
+    btn.title = "No payment token configured";
+  });
+  addLog(NO_PAYMENT_TOKEN_MESSAGE, "error");
 }
 
 // Connect Wallet
@@ -79,6 +107,10 @@ document.querySelectorAll(".buy-btn").forEach((btn) => {
       alert("Please connect wallet first!");
       return;
     }
+    if (!hasPaymentToken()) {
+      addLog(NO_PAYMENT_TOKEN_MESSAGE, "error");
+      return;
+    }
     const tokenId = e.target.getAttribute("data-id");
     try {
       addLog(`Initiating purchase for NFT #${tokenId}...`);
@@ -93,3 +125,4 @@ document.querySelectorAll(".buy-btn").forEach((btn) => {
 });
 
 connectWalletBtn.addEventListener("click", connectWallet);
+applyPaymentTokenState();
