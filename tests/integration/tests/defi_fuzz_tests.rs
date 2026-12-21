@@ -8,7 +8,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 #![cfg(test)]
 
-use collateralized_lending::{LendingContract, LendingContractClient};
+use collateralized_lending::{LendingConfig, LendingContract, LendingContractClient};
 use constant_product_amm::{AmmError, ConstantProductAmm, ConstantProductAmmClient};
 use lending_pool::{LendingPool, LendingPoolClient};
 use proptest::prelude::*;
@@ -204,7 +204,17 @@ fn setup_lending_contract() -> (LendingContractClient<'static>, Address, Address
     let client = LendingContractClient::new(&env, &contract_id);
     let collateral = funded_asset(&env, &[&borrower]);
     let loan = funded_asset(&env, &[&contract_id, &liquidator]);
-    client.initialize(&admin, &collateral, &loan, &80, &75, &10, &50);
+    client.initialize(
+        &admin,
+        &LendingConfig {
+            collateral_token: collateral.clone(),
+            loan_token: loan.clone(),
+            ltv_ratio: 80,
+            liquidation_threshold: 75,
+            liquidation_incentive: 10,
+            partial_liquidation_ratio: 50,
+        },
+    );
     (client, borrower, liquidator, admin)
 }
 
