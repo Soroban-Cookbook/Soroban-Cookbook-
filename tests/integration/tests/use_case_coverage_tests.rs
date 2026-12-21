@@ -73,9 +73,10 @@ fn test_constant_product_amm_add_liquidity_and_swap() {
     amm.initialize(&token_x.address(), &token_y.address());
 
     // The first provider sets the price ratio and receives the LP tokens.
+    // MINIMUM_LIQUIDITY of the 10_000 shares are locked and not given to alice.
     let liquidity = amm.add_liquidity(&alice, &10_000, &10_000);
-    assert_eq!(liquidity, 10_000);
-    assert_eq!(amm.lp_balance(&alice), 10_000);
+    assert_eq!(liquidity, 10_000 - constant_product_amm::MINIMUM_LIQUIDITY);
+    assert_eq!(amm.lp_balance(&alice), liquidity);
     assert_eq!(amm.total_supply(), 10_000);
     assert_eq!(amm.reserves(), (10_000, 10_000));
 

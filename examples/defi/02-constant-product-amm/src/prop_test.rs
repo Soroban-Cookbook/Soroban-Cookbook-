@@ -159,8 +159,8 @@ proptest! {
     #![proptest_config(proptest::test_runner::Config::with_cases(32))]
     #[test]
     fn deposit_withdraw_symmetric(
-        rx in 1_000i128..100_000i128,
-        ry in 1_000i128..100_000i128,
+        rx in 2_000i128..100_000i128,
+        ry in 2_000i128..100_000i128,
     ) {
         let f = setup_with(rx, ry);
 
