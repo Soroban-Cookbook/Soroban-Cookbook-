@@ -61,7 +61,7 @@ fi
 print_info "Building contract in $CONTRACT_PATH..."
 (cd "$CONTRACT_PATH" && stellar contract build --quiet)
 
-WASM_FILE=$(find "$CONTRACT_PATH/target/wasm32-unknown-unknown/release" -name "*.wasm" ! -name "*.d" | head -n 1)
+WASM_FILE=$(find "$CONTRACT_PATH/target/wasm32v1-none/release" -name "*.wasm" ! -name "*.d" | head -n 1)
 
 if [ -z "$WASM_FILE" ]; then
     print_error "WASM file not found after build"

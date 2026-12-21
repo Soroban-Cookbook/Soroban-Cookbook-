@@ -169,7 +169,7 @@ Deploy smart contracts to testnet or mainnet.
 All scripts require:
 
 - Rust and Cargo installed
-- `wasm32-unknown-unknown` target added
+- `wasm32v1-none` target added
 - Stellar CLI installed
 
 **Install requirements:**
@@ -179,7 +179,7 @@ All scripts require:
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Install Stellar CLI
 cargo install --locked stellar-cli --version 22.1.0
@@ -356,7 +356,7 @@ stellar keys address alice
 **Solution:**
 ```bash
 # Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Verify target is installed
 rustup target list | grep wasm32
@@ -493,8 +493,8 @@ cargo clean
    ./scripts/build.sh examples/my-contract
    
    # Further optimize with wasm-opt (Binaryen)
-   wasm-opt -Oz target/wasm32-unknown-unknown/release/my_contract.wasm \
-     -o target/wasm32-unknown-unknown/release/my_contract.opt.wasm
+   wasm-opt -Oz target/wasm32v1-none/release/my_contract.wasm \
+     -o target/wasm32v1-none/release/my_contract.opt.wasm
    ```
 
 ## 🔧 Advanced Usage

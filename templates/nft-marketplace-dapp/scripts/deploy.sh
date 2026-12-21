@@ -5,9 +5,9 @@ set -e
 
 echo "🎨 Building NFT Marketplace Smart Contract..."
 cd "$(dirname "$0")/../contracts/marketplace"
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
-WASM_PATH="../../target/wasm32-unknown-unknown/release/nft_marketplace.wasm"
+WASM_PATH="../../target/wasm32v1-none/release/nft_marketplace.wasm"
 
 echo "🚀 Deploying to Stellar Testnet..."
 CONTRACT_ID=$(stellar contract deploy \

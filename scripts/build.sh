@@ -63,7 +63,7 @@ build_contract() {
     fi
     
     # Find WASM file
-    local wasm_file=$(find "$contract_path/target/wasm32-unknown-unknown/release" -name "*.wasm" ! -name "*.d" | head -n 1)
+    local wasm_file=$(find "$contract_path/target/wasm32v1-none/release" -name "*.wasm" ! -name "*.d" | head -n 1)
     
     if [ -n "$wasm_file" ]; then
         local size=$(du -h "$wasm_file" | cut -f1)
