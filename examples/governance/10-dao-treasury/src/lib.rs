@@ -244,6 +244,13 @@ impl DaoContract {
         Ok(())
     }
 
+    /// Execute a passed proposal. A `Transfer` proposal pays real tokens out of
+    /// the treasury to its recipient.
+    ///
+    /// Caveat: voting here is one address, one vote, with no membership or
+    /// token-weight gating, so anyone can vote from as many addresses as they
+    /// like. A production DAO must gate voting (membership list, token-weighted
+    /// or snapshot-based power) before letting `execute` release real funds.
     pub fn execute(env: Env, executor: Address, proposal_id: u32) -> Result<(), DaoError> {
         Self::require_initialized(&env)?;
         executor.require_auth();

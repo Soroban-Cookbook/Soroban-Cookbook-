@@ -14,6 +14,8 @@ A full-featured Decentralised Autonomous Organisation (DAO) with integrated Trea
 | **Auth pattern** | Every state-mutating call begins with `address.require_auth()` (reuses `03-authentication` pattern) |
 | **Tests** | 25+ unit tests covering happy paths, edge cases, and error states |
 
+> **Caveat:** voting is one address, one vote, with no membership or token-weight gating, and executed `Transfer` proposals move real tokens. A production DAO must gate voting before letting `execute` release funds.
+
 ## Contract API
 
 ### Initialisation
