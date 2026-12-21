@@ -21,7 +21,7 @@ New to Soroban? Start here:
 3. [Authentication](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/03-authentication) - Security basics
 4. [Events](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/04-events) - Event emission
 5. [Error Handling](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/05-error-handling) - Proper errors
-6. [Data Types](../../../examples/basics/12-data-types/) - Soroban types
+6. [Data Types](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/12-data-types/) - Soroban types
 
 ### For Ethereum Developers
 

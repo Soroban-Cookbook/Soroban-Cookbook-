@@ -40,4 +40,4 @@ The pass rate below is the success share among the latest 20 completed `test.yml
 - **Performance trends:** `benchmarks.yml` runs `scripts/benchmark.sh` and uploads the raw benchmark logs for each run. Results depend on the runner and toolchain, so compare like-for-like commits and environments.
 - **Security status:** `security-audit.yml` runs the dependency audit; its badge and run history show the latest and historical outcomes.
 
-For benchmark methodology and existing baselines, see [Gas Benchmarks](./benchmarks.md). For community health metrics, see the [Community Dashboard](../../../docs/community-dashboard.md).
+For benchmark methodology and existing baselines, see [Gas Benchmarks](./benchmarks.md). For community health metrics, see the [Community Dashboard](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/community-dashboard.md).

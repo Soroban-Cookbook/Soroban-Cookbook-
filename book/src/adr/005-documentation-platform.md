@@ -111,8 +111,8 @@ The project does not currently need marketing pages, versioned docs, or custom s
 - [mdBook documentation](https://rust-lang.github.io/mdBook/)
 - [mdBook GitHub](https://github.com/rust-lang/mdBook)
 - [Documentation Platform Evaluation](../docs/documentation-platform-evaluation.md)
-- Current build workflow: [`.github/workflows/deploy-docs.yml`](../../../.github/workflows/deploy-docs.yml)
-- Current configuration: [`book/book.toml`](../../../book/book.toml)
+- Current build workflow: [`.github/workflows/deploy-docs.yml`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/deploy-docs.yml)
+- Current configuration: [`book/book.toml`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/book/book.toml)
 
 ## Notes
 

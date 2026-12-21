@@ -100,8 +100,8 @@ Maintain **≥ 90%** line coverage across all example crates, measured by `cargo
 - [soroban-sdk testutils documentation](https://docs.rs/soroban-sdk/latest/soroban_sdk/testutils/index.html)
 - [cargo-tarpaulin](https://github.com/xd009642/tarpaulin)
 - [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz)
-- Integration test README: [`tests/integration/README.md`](../../../tests/integration/README.md)
-- Security test README: [`tests/security/README.md`](../../../tests/security/README.md)
+- Integration test README: [`tests/integration/README.md`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/README.md)
+- Security test README: [`tests/security/README.md`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/security/README.md)
 
 ## Notes
 
