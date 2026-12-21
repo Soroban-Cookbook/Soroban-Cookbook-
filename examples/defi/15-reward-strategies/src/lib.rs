@@ -13,7 +13,6 @@
 //! their registered weight relative to the sum of all registered weights.
 
 #![no_std]
-#![allow(clippy::too_many_arguments)]
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
@@ -76,6 +75,19 @@ const EVENT_COMPOUND: Symbol = symbol_short!("compound");
 
 const BPS_DENOMINATOR: i128 = 10_000;
 
+/// Reward pool configuration passed to `initialize`. Each field is stored
+/// under the same `DataKey` it used before, so the storage layout is unchanged.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[contracttype]
+pub struct RewardConfig {
+    pub strategy: Strategy,
+    pub total_reward: i128,
+    pub start_time: u64,
+    pub duration: u64,
+    pub decay_bps: u32,
+    pub period_length: u64,
+}
+
 #[contract]
 pub struct RewardDistributor;
 
@@ -86,16 +98,15 @@ impl RewardDistributor {
     /// `decay_bps` and `period_length` are only meaningful for
     /// `Strategy::ExponentialDecay`: every `period_length` seconds the
     /// pool's remaining balance is multiplied by `(10_000 - decay_bps) / 10_000`.
-    pub fn initialize(
-        env: Env,
-        admin: Address,
-        strategy: Strategy,
-        total_reward: i128,
-        start_time: u64,
-        duration: u64,
-        decay_bps: u32,
-        period_length: u64,
-    ) -> Result<(), RewardError> {
+    pub fn initialize(env: Env, admin: Address, config: RewardConfig) -> Result<(), RewardError> {
+        let RewardConfig {
+            strategy,
+            total_reward,
+            start_time,
+            duration,
+            decay_bps,
+            period_length,
+        } = config;
         if env.storage().instance().has(&DataKey::Admin) {
             return Err(RewardError::AlreadyInitialized);
         }

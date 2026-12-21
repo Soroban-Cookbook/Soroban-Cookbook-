@@ -250,12 +250,14 @@ fn test_reward_strategies_distribute_over_time() {
 
     client.initialize(
         &admin,
-        &reward_strategies::Strategy::Linear,
-        &1_000,
-        &0,
-        &100,
-        &0,
-        &0,
+        &reward_strategies::RewardConfig {
+            strategy: reward_strategies::Strategy::Linear,
+            total_reward: 1_000,
+            start_time: 0,
+            duration: 100,
+            decay_bps: 0,
+            period_length: 0,
+        },
     );
 
     client.register(&admin, &alice, &1);
@@ -292,12 +294,14 @@ fn test_reward_strategies_validate_registration() {
 
     client.initialize(
         &admin,
-        &reward_strategies::Strategy::Linear,
-        &1_000,
-        &0,
-        &100,
-        &0,
-        &0,
+        &reward_strategies::RewardConfig {
+            strategy: reward_strategies::Strategy::Linear,
+            total_reward: 1_000,
+            start_time: 0,
+            duration: 100,
+            decay_bps: 0,
+            period_length: 0,
+        },
     );
 
     // Only the admin can register participants.

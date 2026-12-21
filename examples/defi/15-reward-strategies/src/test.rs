@@ -8,6 +8,25 @@ fn at(env: &Env, timestamp: u64) {
     env.ledger().with_mut(|li| li.timestamp = timestamp);
 }
 
+/// Builds the reward pool config for a test.
+fn reward_config(
+    strategy: Strategy,
+    total_reward: i128,
+    start_time: u64,
+    duration: u64,
+    decay_bps: u32,
+    period_length: u64,
+) -> RewardConfig {
+    RewardConfig {
+        strategy,
+        total_reward,
+        start_time,
+        duration,
+        decay_bps,
+        period_length,
+    }
+}
+
 fn setup(env: &Env) -> (Address, RewardDistributorClient<'static>) {
     let contract_id = env.register_contract(None, RewardDistributor);
     let client = RewardDistributorClient::new(env, &contract_id);
@@ -23,7 +42,7 @@ fn test_linear_distribution_releases_over_time() {
     let (_, client) = setup(&env);
 
     client
-        .try_initialize(&admin, &Strategy::Linear, &1000, &0, &100, &0, &0)
+        .try_initialize(&admin, &reward_config(Strategy::Linear, 1000, 0, 100, 0, 0))
         .unwrap()
         .unwrap();
     client.try_register(&admin, &alice, &1).unwrap().unwrap();
@@ -51,12 +70,7 @@ fn test_exponential_decay_matches_formula() {
     client
         .try_initialize(
             &admin,
-            &Strategy::ExponentialDecay,
-            &1000,
-            &0,
-            &1000,
-            &1000,
-            &10,
+            &reward_config(Strategy::ExponentialDecay, 1000, 0, 1000, 1000, 10),
         )
         .unwrap()
         .unwrap();
@@ -91,7 +105,10 @@ fn test_performance_based_splits_by_registered_score() {
     let (_, client) = setup(&env);
 
     client
-        .try_initialize(&admin, &Strategy::PerformanceBased, &900, &0, &1, &0, &0)
+        .try_initialize(
+            &admin,
+            &reward_config(Strategy::PerformanceBased, 900, 0, 1, 0, 0),
+        )
         .unwrap()
         .unwrap();
     client.try_register(&admin, &alice, &100).unwrap().unwrap();
@@ -113,7 +130,7 @@ fn test_claim_tracks_already_claimed_amount() {
     let (_, client) = setup(&env);
 
     client
-        .try_initialize(&admin, &Strategy::Linear, &1000, &0, &100, &0, &0)
+        .try_initialize(&admin, &reward_config(Strategy::Linear, 1000, 0, 100, 0, 0))
         .unwrap()
         .unwrap();
     client.try_register(&admin, &alice, &1).unwrap().unwrap();
@@ -145,7 +162,10 @@ fn test_register_rejects_non_admin_duplicate_and_invalid_weight() {
     let (_, client) = setup(&env);
 
     client
-        .try_initialize(&admin, &Strategy::PerformanceBased, &100, &0, &1, &0, &0)
+        .try_initialize(
+            &admin,
+            &reward_config(Strategy::PerformanceBased, 100, 0, 1, 0, 0),
+        )
         .unwrap()
         .unwrap();
 
@@ -173,13 +193,13 @@ fn test_initialize_rejects_invalid_configuration() {
 
     let (_, bad_total) = setup(&env);
     assert_eq!(
-        bad_total.try_initialize(&admin, &Strategy::Linear, &0, &0, &100, &0, &0),
+        bad_total.try_initialize(&admin, &reward_config(Strategy::Linear, 0, 0, 100, 0, 0)),
         Err(Ok(RewardError::InvalidConfig))
     );
 
     let (_, bad_duration) = setup(&env);
     assert_eq!(
-        bad_duration.try_initialize(&admin, &Strategy::Linear, &1000, &0, &0, &0, &0),
+        bad_duration.try_initialize(&admin, &reward_config(Strategy::Linear, 1000, 0, 0, 0, 0)),
         Err(Ok(RewardError::InvalidConfig))
     );
 
@@ -187,12 +207,7 @@ fn test_initialize_rejects_invalid_configuration() {
     assert_eq!(
         bad_decay.try_initialize(
             &admin,
-            &Strategy::ExponentialDecay,
-            &1000,
-            &0,
-            &100,
-            &0,
-            &10
+            &reward_config(Strategy::ExponentialDecay, 1000, 0, 100, 0, 10)
         ),
         Err(Ok(RewardError::InvalidConfig))
     );
@@ -201,23 +216,18 @@ fn test_initialize_rejects_invalid_configuration() {
     assert_eq!(
         bad_period.try_initialize(
             &admin,
-            &Strategy::ExponentialDecay,
-            &1000,
-            &0,
-            &100,
-            &1000,
-            &0
+            &reward_config(Strategy::ExponentialDecay, 1000, 0, 100, 1000, 0)
         ),
         Err(Ok(RewardError::InvalidConfig))
     );
 
     let (_, double_init) = setup(&env);
     double_init
-        .try_initialize(&admin, &Strategy::Linear, &1000, &0, &100, &0, &0)
+        .try_initialize(&admin, &reward_config(Strategy::Linear, 1000, 0, 100, 0, 0))
         .unwrap()
         .unwrap();
     assert_eq!(
-        double_init.try_initialize(&admin, &Strategy::Linear, &1000, &0, &100, &0, &0),
+        double_init.try_initialize(&admin, &reward_config(Strategy::Linear, 1000, 0, 100, 0, 0)),
         Err(Ok(RewardError::AlreadyInitialized))
     );
 }
@@ -231,7 +241,7 @@ fn setup_two_equal_participants(env: &Env) -> (Address, Address, RewardDistribut
     let (_, client) = setup(env);
 
     client
-        .try_initialize(&admin, &Strategy::Linear, &1000, &0, &100, &0, &0)
+        .try_initialize(&admin, &reward_config(Strategy::Linear, 1000, 0, 100, 0, 0))
         .unwrap()
         .unwrap();
     client.try_register(&admin, &alice, &1).unwrap().unwrap();
