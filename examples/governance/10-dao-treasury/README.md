@@ -6,7 +6,7 @@ A full-featured Decentralised Autonomous Organisation (DAO) with integrated Trea
 
 | Feature | Details |
 |---------|---------|
-| **Treasury management** | Deposit and withdraw native token balances held by the DAO contract |
+| **Treasury management** | Deposit a token into the DAO contract and pay it out through executed `Transfer` proposals (real `token::Client` transfers) |
 | **Proposal types** | `Transfer` (asset disbursement) and `Upgrade` (WASM replacement) |
 | **Voting mechanism** | Weighted/token-based: each vote carries a caller-supplied `weight` |
 | **Execution queue** | Proposals pass through `Active → Passed → Executed` states; a configurable execution window prevents stale execution |
@@ -22,6 +22,7 @@ A full-featured Decentralised Autonomous Organisation (DAO) with integrated Trea
 pub fn initialize(
     env: Env,
     admin: Address,
+    token: Address,         // token contract held in the treasury (e.g. a Stellar Asset Contract)
     min_quorum: i128,       // minimum total vote weight needed to pass
     voting_duration: u32,   // ledgers the voting window stays open
     exec_duration: u32,     // ledgers the execution window stays open after voting ends
@@ -34,6 +35,8 @@ pub fn initialize(
 pub fn deposit(env: Env, depositor: Address, amount: i128) -> Result<(), DaoError>
 pub fn treasury_balance(env: Env) -> i128
 ```
+
+`deposit` transfers `amount` of the treasury token from `depositor` into the DAO contract (the depositor must hold it and authorise the call). Executing a passed `Transfer` proposal transfers the proposal's `transfer_amount` from the contract to its `recipient`. `treasury_balance` is the DAO's own running total of tokens received and not yet paid out.
 
 ### Proposal lifecycle
 
@@ -136,6 +139,7 @@ cargo test -p dao-treasury
 | Key | Tier | Type |
 |-----|------|------|
 | `Admin` | Instance | `Address` |
+| `Token` | Instance | `Address` |
 | `MinQuorum` | Instance | `i128` |
 | `VotingDuration` | Instance | `u32` |
 | `ExecDuration` | Instance | `u32` |
