@@ -11,7 +11,26 @@ use soroban_sdk::{
 
 use soroban_validation::test_events::EventList;
 
-use crate::CustomTokenClient;
+use crate::{CustomTokenClient, TokenConfig};
+
+/// Builds the token config for a test.
+fn token_config(
+    name: String,
+    symbol: Symbol,
+    decimals: u32,
+    initial_supply: i128,
+    threshold: u32,
+    signers: Vec<Address>,
+) -> TokenConfig {
+    TokenConfig {
+        name,
+        symbol,
+        decimals,
+        initial_supply,
+        threshold,
+        signers,
+    }
+}
 
 fn setup() -> (Env, Address, Address, Address, CustomTokenClient<'static>) {
     let env = Env::default();
@@ -28,12 +47,14 @@ fn setup() -> (Env, Address, Address, Address, CustomTokenClient<'static>) {
 
     client.initialize(
         &admin,
-        &String::from_str(&env, "CustomToken"),
-        &symbol_short!("CT"),
-        &7u32,
-        &1000i128,
-        &2u32,
-        &signers,
+        &token_config(
+            String::from_str(&env, "CustomToken"),
+            symbol_short!("CT"),
+            7u32,
+            1000i128,
+            2u32,
+            signers.clone(),
+        ),
     );
 
     (env, admin, user1, user2, client)
@@ -57,12 +78,14 @@ fn test_initialize_twice_fails() {
 
     let result = client.try_initialize(
         &admin,
-        &String::from_str(&_env, "Duplicate"),
-        &symbol_short!("DUP"),
-        &7u32,
-        &500i128,
-        &2u32,
-        &Vec::from_array(&_env, [admin.clone(), Address::generate(&_env)]),
+        &token_config(
+            String::from_str(&_env, "Duplicate"),
+            symbol_short!("DUP"),
+            7u32,
+            500i128,
+            2u32,
+            Vec::from_array(&_env, [admin.clone(), Address::generate(&_env)]),
+        ),
     );
     assert_eq!(result, Err(Ok(crate::TokenError::AlreadyInitialized)));
 }
@@ -191,12 +214,14 @@ fn test_multi_sig_transfer() {
 
     client.initialize(
         &admin,
-        &String::from_str(&env, "MultiSigToken"),
-        &symbol_short!("MST"),
-        &7u32,
-        &1000i128,
-        &3u32,
-        &signers,
+        &token_config(
+            String::from_str(&env, "MultiSigToken"),
+            symbol_short!("MST"),
+            7u32,
+            1000i128,
+            3u32,
+            signers.clone(),
+        ),
     );
     client.transfer(&admin, &contract_id, &500);
 
@@ -227,12 +252,14 @@ fn test_multi_sig_insufficient_signers() {
 
     client.initialize(
         &admin,
-        &String::from_str(&env, "MST"),
-        &symbol_short!("MST"),
-        &7u32,
-        &1000i128,
-        &3u32,
-        &signers,
+        &token_config(
+            String::from_str(&env, "MST"),
+            symbol_short!("MST"),
+            7u32,
+            1000i128,
+            3u32,
+            signers.clone(),
+        ),
     );
 
     let partial_signers: Vec<Address> = Vec::from_array(&env, [admin.clone(), signer1.clone()]);
@@ -257,12 +284,14 @@ fn test_multi_sig_unauthorized_signer() {
 
     client.initialize(
         &admin,
-        &String::from_str(&env, "MST"),
-        &symbol_short!("MST"),
-        &7u32,
-        &1000i128,
-        &2u32,
-        &signers,
+        &token_config(
+            String::from_str(&env, "MST"),
+            symbol_short!("MST"),
+            7u32,
+            1000i128,
+            2u32,
+            signers.clone(),
+        ),
     );
 
     let bad_signers: Vec<Address> = Vec::from_array(&env, [admin.clone(), stranger.clone()]);
@@ -294,12 +323,14 @@ fn test_initialize_with_invalid_threshold() {
 
     let result = client.try_initialize(
         &admin,
-        &String::from_str(&env, "Bad"),
-        &symbol_short!("BAD"),
-        &7u32,
-        &1000i128,
-        &0u32,
-        &Vec::from_array(&env, [admin.clone()]),
+        &token_config(
+            String::from_str(&env, "Bad"),
+            symbol_short!("BAD"),
+            7u32,
+            1000i128,
+            0u32,
+            Vec::from_array(&env, [admin.clone()]),
+        ),
     );
     assert_eq!(result, Err(Ok(crate::TokenError::InvalidThreshold)));
 }

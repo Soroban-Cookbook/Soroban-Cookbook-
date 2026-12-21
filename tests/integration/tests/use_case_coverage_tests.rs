@@ -1156,12 +1156,14 @@ fn test_custom_token_multi_sig_and_pause() {
     let signers = Vec::from_array(&env, [signer1.clone(), signer2.clone()]);
     client.initialize(
         &admin,
-        &String::from_str(&env, "Custom"),
-        &Symbol::new(&env, "CST"),
-        &6,
-        &1_000,
-        &2,
-        &signers,
+        &custom_token::TokenConfig {
+            name: String::from_str(&env, "Custom"),
+            symbol: Symbol::new(&env, "CST"),
+            decimals: 6,
+            initial_supply: 1_000,
+            threshold: 2,
+            signers: signers.clone(),
+        },
     );
 
     assert_eq!(client.balance(&admin), 1_000);
