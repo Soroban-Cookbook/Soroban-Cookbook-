@@ -75,14 +75,14 @@ cargo --version
 Soroban contracts compile to WebAssembly. Add the target:
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 Verify it was installed:
 
 ```bash
 rustup target list --installed | grep wasm32
-# wasm32-unknown-unknown
+# wasm32v1-none
 ```
 
 ---
@@ -307,7 +307,7 @@ Add this to your `~/.zprofile` or `~/.zshrc` to make it permanent, then reload y
 **Solution**: Install the WebAssembly target:
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 ---

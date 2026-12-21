@@ -31,5 +31,5 @@ The queue uses two indices (`head` and `tail`) stored in contract storage:
 
 ```bash
 cargo test -p fifo-queue
-cargo build --target wasm32-unknown-unknown --release -p fifo-queue
+cargo build --target wasm32v1-none --release -p fifo-queue
 ```

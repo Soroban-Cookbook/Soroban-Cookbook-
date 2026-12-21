@@ -49,7 +49,7 @@ impl HelloContract {
 
 1. In the terminal, run:
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 2. Watch for the build output. You should see:
@@ -65,7 +65,7 @@ impl HelloContract {
 
 1. Run the deployment command:
    ```bash
-   soroban contract deploy --wasm target/wasm32-unknown-unknown/release/hello_world.wasm
+   soroban contract deploy --wasm target/wasm32v1-none/release/hello_world.wasm
    ```
 
 2. The terminal will output:

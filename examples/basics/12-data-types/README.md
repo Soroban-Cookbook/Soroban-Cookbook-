@@ -217,7 +217,7 @@ Key differences:
 cargo build -p data-types
 
 # WASM release build
-cargo build -p data-types --target wasm32-unknown-unknown --release
+cargo build -p data-types --target wasm32v1-none --release
 ```
 
 ## Test

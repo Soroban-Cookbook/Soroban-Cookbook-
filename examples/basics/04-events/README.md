@@ -301,10 +301,10 @@ All 4 topic slots used: indexers can query by entity, by old state, by new state
 
 ```bash
 # From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Or from the repository root
-cargo build -p events --target wasm32-unknown-unknown --release
+cargo build -p events --target wasm32v1-none --release
 ```
 
 ---

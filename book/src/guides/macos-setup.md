@@ -77,7 +77,7 @@ rustup 1.26.0 (or later)
 Soroban contracts compile to WebAssembly (WASM). Add the required target:
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 **Verify:**
@@ -89,7 +89,7 @@ rustup target list --installed | grep wasm32
 Expected output:
 
 ```
-wasm32-unknown-unknown
+wasm32v1-none
 ```
 
 ---
@@ -267,14 +267,14 @@ source "$HOME/.cargo/env"
 
 ---
 
-### `wasm32-unknown-unknown` target missing after `rustup target add`
+### `wasm32v1-none` target missing after `rustup target add`
 
 Your shell may be using a different Rust toolchain. Confirm the active
 toolchain and re-add the target:
 
 ```bash
 rustup show
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 ---

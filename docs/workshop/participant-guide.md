@@ -29,14 +29,14 @@ rustup update stable
 ### Step 2: Add the WebAssembly Target
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 Verify:
 
 ```bash
 rustup target list --installed | grep wasm32
-# Should output: wasm32-unknown-unknown
+# Should output: wasm32v1-none
 ```
 
 ### Step 3: Install the Stellar CLI
@@ -76,7 +76,7 @@ cd Soroban-Cookbook
 ### Step 6: Verify the Build
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 This may take several minutes the first time. If it succeeds, you're ready.
@@ -119,7 +119,7 @@ Key concepts:
 - `#[contract]` and `#[contractimpl]` macros
 - `Env` type for accessing storage and events
 - `cargo test` for native testing
-- `cargo build --target wasm32-unknown-unknown` for WASM compilation
+- `cargo build --target wasm32v1-none` for WASM compilation
 
 ### Module 2: Storage & Data Types
 
@@ -228,7 +228,7 @@ Key concepts:
 
 ```bash
 # Build a contract to WASM
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Run tests
 cargo test
@@ -244,7 +244,7 @@ cargo clippy
 
 # Deploy to testnet
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/contract.wasm \
+  --wasm target/wasm32v1-none/release/contract.wasm \
   --source testnet \
   --network testnet
 
@@ -271,7 +271,7 @@ stellar account balance --source testnet --network testnet
 You're missing the WASM target:
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 ### `cargo test` Fails with "no_std" Errors

@@ -13,7 +13,7 @@ A swap liquidity management example for Soroban, including add/remove liquidity,
 
 ```bash
 cd examples/defi/02-swap-liquidity
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

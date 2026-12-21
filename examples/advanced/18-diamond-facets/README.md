@@ -80,7 +80,7 @@ cargo test -p diamond-facets
 cargo clippy -p diamond-facets --all-targets -- -D warnings
 
 # WASM release build
-cargo build -p diamond-facets --target wasm32-unknown-unknown --release
+cargo build -p diamond-facets --target wasm32v1-none --release
 ```
 
 ## Related Examples

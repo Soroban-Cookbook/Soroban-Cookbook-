@@ -229,7 +229,7 @@ Source: [`examples/advanced/06-gas-optimization/`](../../examples/advanced/06-ga
 
 ```bash
 # 1. Build the contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # 2. Configure testnet
 stellar network add --global testnet \
@@ -244,7 +244,7 @@ stellar keys generate --global testnet
 
 # 5. Deploy the contract
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/your_contract.wasm \
+  --wasm target/wasm32v1-none/release/your_contract.wasm \
   --source testnet \
   --network testnet
 

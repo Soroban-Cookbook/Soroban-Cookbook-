@@ -57,7 +57,7 @@ examples/advanced/19-diamond-security/
 
 ```bash
 # Compile the contract
-cargo build -p diamond-security --target wasm32-unknown-unknown --release
+cargo build -p diamond-security --target wasm32v1-none --release
 ```
 
 ---

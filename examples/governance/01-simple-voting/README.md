@@ -41,7 +41,7 @@ cd examples/governance/01-simple-voting
 cargo test
 
 # Build the WASM contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Files

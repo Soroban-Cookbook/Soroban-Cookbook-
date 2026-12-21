@@ -202,7 +202,7 @@ assert_eq!(batch_id, 0);
 cargo test -p event-aggregation
 
 # Build to WASM
-cargo build --target wasm32-unknown-unknown --release -p event-aggregation
+cargo build --target wasm32v1-none --release -p event-aggregation
 ```
 
 ---

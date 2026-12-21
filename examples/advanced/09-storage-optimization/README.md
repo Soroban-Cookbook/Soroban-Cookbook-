@@ -28,5 +28,5 @@ cargo test -p storage-optimization
 
 Build as WASM:
 ```bash
-cargo build --target wasm32-unknown-unknown --release -p storage-optimization
+cargo build --target wasm32v1-none --release -p storage-optimization
 ```

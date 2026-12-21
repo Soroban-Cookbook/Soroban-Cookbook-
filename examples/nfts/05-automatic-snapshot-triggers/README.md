@@ -33,7 +33,7 @@ client.prune(&admin, &owner, &20000);
 
 ```bash
 cd examples/nfts/05-automatic-snapshot-triggers
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

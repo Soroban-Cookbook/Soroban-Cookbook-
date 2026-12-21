@@ -18,5 +18,5 @@ Messages require a certain threshold of voting power to be processed.
 
 ```bash
 cargo test
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```

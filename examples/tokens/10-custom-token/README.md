@@ -34,7 +34,7 @@ The contract builds on the SEP-41 token base (see `01-sep41-token`) and layers o
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release -p custom-token
+cargo build --target wasm32v1-none --release -p custom-token
 
 # Test
 cargo test -p custom-token

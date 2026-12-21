@@ -3,7 +3,7 @@
 ## Prerequisites
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 cargo install mdbook soroban-cli
 ```
 

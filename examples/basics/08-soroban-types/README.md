@@ -194,5 +194,5 @@ cargo test -p soroban_types_example
 cargo build -p soroban_types_example
 
 # Build for deployment
-cargo build -p soroban_types_example --target wasm32-unknown-unknown --release
+cargo build -p soroban_types_example --target wasm32v1-none --release
 ```

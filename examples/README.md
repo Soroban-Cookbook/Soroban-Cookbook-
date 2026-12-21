@@ -64,7 +64,7 @@ A comprehensive collection of Soroban smart contract examples, ranging from basi
 
 4. **Build the contract:**
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 ## 🤝 Contributing
@@ -123,12 +123,12 @@ cd examples/basics/01-hello-world
 cargo test
 
 # Build WASM
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## 🛠️ Requirements
 
 - [Rust](https://www.rust-lang.org/tools/install) (stable, 1.74+)
-- `wasm32-unknown-unknown` target
+- `wasm32v1-none` target
 - [Soroban / Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli)
 

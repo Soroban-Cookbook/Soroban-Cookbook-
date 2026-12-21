@@ -189,7 +189,7 @@ their underlying tokens.
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release -p token-wrapper
+cargo build --target wasm32v1-none --release -p token-wrapper
 
 # Test
 cargo test -p token-wrapper

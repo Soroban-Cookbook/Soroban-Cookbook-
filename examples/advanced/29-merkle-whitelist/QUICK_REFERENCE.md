@@ -4,7 +4,7 @@
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Test
 cargo test
@@ -13,7 +13,7 @@ cargo test
 cargo test --release -- --nocapture benchmark
 
 # Deploy
-soroban contract deploy --wasm target/wasm32-unknown-unknown/release/merkle_whitelist.wasm
+soroban contract deploy --wasm target/wasm32v1-none/release/merkle_whitelist.wasm
 ```
 
 ## 📋 Common Operations

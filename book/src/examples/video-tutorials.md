@@ -31,7 +31,7 @@ Each video is between **10 to 15 minutes**, focuses on one example, walks throug
   - Setting up the test environment via `Env::default()`.
   - Registering the contract and using the generated client.
   - Making assertions on returned collections.
-- **8:30 - 11:30:** Terminal demo: Building using `cargo build --target wasm32-unknown-unknown --release` and testing using `cargo test -p hello-world`.
+- **8:30 - 11:30:** Terminal demo: Building using `cargo build --target wasm32v1-none --release` and testing using `cargo test -p hello-world`.
 
 ---
 

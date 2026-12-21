@@ -293,9 +293,9 @@ For WASM-specific builds, set the default target in `.cargo/config.toml`:
 
 ```toml
 [build]
-target = "wasm32-unknown-unknown"
+target = "wasm32v1-none"
 
-[target.wasm32-unknown-unknown]
+[target.wasm32v1-none]
 # Disable reference-types to avoid padded-LEB128 encoding rejected by Soroban VM
 rustflags = ["-C", "target-feature=-reference-types"]
 ```
@@ -313,18 +313,18 @@ soroban-sdk = "21.7.0"  # Only what you need
 
 ```bash
 # Build optimized release wasm
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 
 # Install wasm-opt (Binaryen)
 sudo apt-get update && sudo apt-get install -y binaryen
 
 # Example optimization for one contract
-wasm-opt -Oz target/wasm32-unknown-unknown/release/hello_world.wasm \
-    -o target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+wasm-opt -Oz target/wasm32v1-none/release/hello_world.wasm \
+    -o target/wasm32v1-none/release/hello_world.opt.wasm
 
 # Before/after comparison
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.wasm
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.opt.wasm
 ```
 
 Use `-Oz` for smallest output size. Keep both before/after numbers in PR notes when optimizing contracts.

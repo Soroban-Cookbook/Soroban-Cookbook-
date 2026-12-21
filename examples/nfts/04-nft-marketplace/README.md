@@ -223,7 +223,7 @@ cd examples/nfts/04-nft-marketplace
 cargo test
 
 # Build the WASM contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ---

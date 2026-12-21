@@ -54,7 +54,7 @@ For regulated deployments, consider pairing this example with [09-optimized-toke
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release -p authorized-token
+cargo build --target wasm32v1-none --release -p authorized-token
 
 # Test
 cargo test -p authorized-token

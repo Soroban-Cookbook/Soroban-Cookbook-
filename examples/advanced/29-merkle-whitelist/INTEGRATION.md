@@ -35,11 +35,11 @@ serde_json = "1.0"
 
 ```bash
 # Build the contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Deploy to network
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/merkle_whitelist.wasm \
+  --wasm target/wasm32v1-none/release/merkle_whitelist.wasm \
   --network testnet
 
 # Output: CONTRACT_ID

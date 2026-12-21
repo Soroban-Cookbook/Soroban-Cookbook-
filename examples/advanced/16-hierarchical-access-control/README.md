@@ -143,7 +143,7 @@ Tests cover:
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release -p hierarchical-access-control
+cargo build --target wasm32v1-none --release -p hierarchical-access-control
 
 # Deploy
 soroban contract deploy \

@@ -23,7 +23,7 @@ repository actually runs.
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add the Wasm target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Clone the cookbook
 git clone https://github.com/Soroban-Cookbook/Soroban-Cookbook-.git
@@ -498,7 +498,7 @@ Building the Wasm artifacts:
 ```bash
 for dir in examples/intermediate/*/; do
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown --release
+                --target wasm32v1-none --release
 done
 ```
 
@@ -507,7 +507,7 @@ On Windows (PowerShell):
 ```powershell
 Get-ChildItem examples\intermediate -Directory | ForEach-Object {
     cargo build --manifest-path "$($_.FullName)\Cargo.toml" `
-                --target wasm32-unknown-unknown --release
+                --target wasm32v1-none --release
 }
 ```
 

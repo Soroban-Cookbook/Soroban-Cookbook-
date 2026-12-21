@@ -221,13 +221,13 @@ assertions and fuzzing.
 
 ```bash
 # Build the Wasm artifact the network will run.
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Deploy to testnet with the Stellar CLI.
 soroban contract deploy \
     --network testnet \
     --source my-account \
-    --wasm target/wasm32-unknown-unknown/release/my_contract.wasm
+    --wasm target/wasm32v1-none/release/my_contract.wasm
 ```
 
 Full instructions: [Deployment Guide →](./deployment.md).
