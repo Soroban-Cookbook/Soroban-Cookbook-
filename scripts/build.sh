@@ -6,6 +6,9 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/wasm-artifact.sh"
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -36,7 +39,12 @@ if ! command -v cargo &> /dev/null; then
 fi
 
 if ! command -v stellar &> /dev/null; then
-    print_error "Stellar CLI is not installed. Install with: cargo install --locked stellar-cli --version 22.1.0"
+    print_error "Stellar CLI is not installed. Install with: cargo install --locked stellar-cli --version 30.1.0"
+    exit 1
+fi
+
+if ! command -v python3 &> /dev/null; then
+    print_error "Python 3 is required to resolve Cargo workspace artifacts."
     exit 1
 fi
 
@@ -62,22 +70,29 @@ build_contract() {
         return 1
     fi
     
-    # Find WASM file
-    local wasm_file=$(find "$contract_path/target/wasm32-unknown-unknown/release" -name "*.wasm" ! -name "*.d" | head -n 1)
+    # Resolve the package artifact from Cargo metadata; workspace builds share target_directory.
+    local wasm_file
+    if ! wasm_file=$(resolve_wasm_artifact "$contract_path/Cargo.toml"); then
+        print_error "Unable to locate the WASM artifact for $contract_path"
+        return 1
+    fi
     
-    if [ -n "$wasm_file" ]; then
-        local size=$(du -h "$wasm_file" | cut -f1)
-        print_info "✓ Built: $wasm_file ($size)"
+    if [ ! -f "$wasm_file" ]; then
+        print_error "WASM file not found after build: $wasm_file"
+        return 1
+    fi
+
+    local size=$(du -h "$wasm_file" | cut -f1)
+    print_info "✓ Built: $wasm_file ($size)"
         
-        # Optimize WASM
-        local optimized_wasm="${wasm_file%.wasm}.optimized.wasm"
-        print_info "Optimizing WASM..."
-        if stellar contract optimize --wasm "$wasm_file" --wasm-out "$optimized_wasm" &> /dev/null; then
-            local opt_size=$(du -h "$optimized_wasm" | cut -f1)
-            print_info "✓ Optimized: $optimized_wasm ($opt_size)"
-        else
-            print_warn "Optimization failed, using unoptimized WASM"
-        fi
+    # Optimize WASM
+    local optimized_wasm="${wasm_file%.wasm}.optimized.wasm"
+    print_info "Optimizing WASM..."
+    if stellar contract optimize --wasm "$wasm_file" --wasm-out "$optimized_wasm" &> /dev/null; then
+        local opt_size=$(du -h "$optimized_wasm" | cut -f1)
+        print_info "✓ Optimized: $optimized_wasm ($opt_size)"
+    else
+        print_warn "Optimization failed, using unoptimized WASM"
     fi
     
     return 0
