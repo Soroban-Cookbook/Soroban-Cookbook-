@@ -8,7 +8,7 @@ on:
 
 env:
   RUST_VERSION: "1.96.0"
-  # SDK 26 still uses deprecated Events::publish in many examples; allow while migrating.
+  # TODO: remove -A deprecated once all examples are updated to the soroban-sdk 30 API.
   RUSTFLAGS: "-D warnings -A deprecated"
 
 jobs:

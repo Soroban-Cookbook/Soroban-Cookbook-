@@ -19,7 +19,7 @@ resolver = "2"
 # `templates/nft-marketplace-dapp` is a single package (not a workspace) whose
 # contract library lives at `contracts/marketplace/src/lib.rs`. It is listed
 # under `members` below so `cargo build --workspace` and `cargo test --workspace`
-# build it with the workspace `soroban-sdk` (29.0.0), keeping it from
+# build it with the workspace `soroban-sdk` (30.0.0), keeping it from
 # rotting unnoticed.
 exclude = [
     "templates/dao-governance-dapp",
@@ -192,6 +192,7 @@ edition = "2021"
 rust-version = "1.96"
 
 [workspace.lints.rust]
+# TODO: remove once all examples are updated to the soroban-sdk 30 API.
 deprecated = "allow"
 
 [workspace.dependencies]
