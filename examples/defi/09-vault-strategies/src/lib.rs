@@ -5,6 +5,12 @@
 //! strategy that earns yield.  The admin can switch strategies at any time,
 //! subject to risk-management guards.
 //!
+//! Deposits and withdrawals move real tokens: the vault is initialised with
+//! the address of a SAC-compliant token, `deposit` pulls tokens from the user
+//! with `token::Client::transfer`, and `withdraw` pushes them back.  Internal
+//! ledger entries (`UserBalance`, `TotalDeposits`) track claims on those
+//! custodied tokens.
+//!
 //! ## Architecture
 //!
 //! ```text
@@ -37,7 +43,9 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
 
-use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, Symbol};
+use soroban_sdk::{
+    contract, contractimpl, contracttype, symbol_short, token, Address, Env, Symbol,
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -59,6 +67,8 @@ const MAX_TVL_FOR_AGGRESSIVE: i128 = 1_000_000;
 pub enum DataKey {
     /// Contract admin address.
     Admin,
+    /// Address of the token the vault custodies.
+    Token,
     /// Whether the vault is paused (bool).
     Paused,
     /// Currently active strategy.
@@ -187,15 +197,22 @@ pub struct VaultContract;
 impl VaultContract {
     // ── Initialisation ───────────────────────────────────────────────────────
 
-    /// Initialise the vault with an admin and a starting strategy.
+    /// Initialise the vault with an admin, the deposit token, and a starting
+    /// strategy.
+    ///
+    /// `token` is the address of a SAC-compliant token contract.  The vault
+    /// custodies real token balances; deposits pull tokens from the user and
+    /// withdrawals push them back.
     ///
     /// Can only be called once.
-    pub fn initialize(env: Env, admin: Address, initial_strategy: StrategyType) {
+    pub fn initialize(env: Env, admin: Address, token: Address, initial_strategy: StrategyType) {
         if env.storage().instance().has(&DataKey::Admin) {
             panic!("Already initialized");
         }
+        admin.require_auth();
 
         env.storage().instance().set(&DataKey::Admin, &admin);
+        env.storage().instance().set(&DataKey::Token, &token);
         env.storage()
             .instance()
             .set(&DataKey::ActiveStrategy, &initial_strategy);
@@ -251,16 +268,21 @@ impl VaultContract {
         // Risk check 2: allocation cap
         let params = strategy_params(&env, &strategy);
         let new_total = total.checked_add(amount).expect("Overflow");
-        // max_allowed = new_total * max_allocation_bps / BPS_DENOM
-        // We want: amount <= new_total * max_allocation_bps / BPS_DENOM
-        // Rearranged: amount * BPS_DENOM <= new_total * max_allocation_bps
-        if amount.checked_mul(BPS_DENOM).expect("Overflow")
-            > new_total
-                .checked_mul(params.max_allocation_bps)
-                .expect("Overflow")
+        // Opening deposit funds the strategy. Later deposits must stay within
+        // max_allocation_bps of the resulting TVL.
+        if total > 0
+            && amount.checked_mul(BPS_DENOM).expect("Overflow")
+                > new_total
+                    .checked_mul(params.max_allocation_bps)
+                    .expect("Overflow")
         {
             panic!("Exceeds strategy allocation cap");
         }
+
+        // Pull the deposited tokens from the user into the vault.  This runs
+        // before any storage writes so a failed transfer (insufficient balance)
+        // leaves vault state untouched.
+        Self::vault_token(&env).transfer(&user, &env.current_contract_address(), &amount);
 
         // Update balances
         let user_bal: i128 = env
@@ -313,6 +335,16 @@ impl VaultContract {
             .instance()
             .get(&DataKey::TotalDeposits)
             .unwrap_or(0);
+
+        // Push the withdrawn tokens from the vault back to the user.  Check the
+        // vault's real token balance first so a shortfall fails with a clear
+        // message instead of the token contract's low-level error.
+        let vault = env.current_contract_address();
+        let token = Self::vault_token(&env);
+        if token.balance(&vault) < amount {
+            panic!("Insufficient vault token balance");
+        }
+        token.transfer(&vault, &user, &amount);
 
         let new_user_bal = user_bal.checked_sub(amount).expect("Underflow");
         let new_total = total.checked_sub(amount).expect("Underflow");
@@ -386,7 +418,6 @@ impl VaultContract {
 
     /// Pause the vault (admin only).  Deposits are blocked; withdrawals remain open.
     pub fn pause(env: Env, admin: Address) {
-        admin.require_auth();
         Self::assert_admin(&env, &admin);
         env.storage().instance().set(&DataKey::Paused, &true);
         env.events()
@@ -418,6 +449,14 @@ impl VaultContract {
             .instance()
             .get(&DataKey::TotalDeposits)
             .unwrap_or(0)
+    }
+
+    /// Return the address of the token the vault custodies.
+    pub fn token_address(env: Env) -> Address {
+        env.storage()
+            .instance()
+            .get(&DataKey::Token)
+            .expect("Not initialized")
     }
 
     /// Return the currently active strategy.
@@ -459,6 +498,16 @@ impl VaultContract {
     }
 
     // ── Internal Helpers ─────────────────────────────────────────────────────
+
+    /// Return a client for the vault's deposit token.
+    fn vault_token(env: &Env) -> token::Client<'_> {
+        let token: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Token)
+            .expect("Not initialized");
+        token::Client::new(env, &token)
+    }
 
     fn assert_admin(env: &Env, caller: &Address) {
         let stored_admin: Address = env

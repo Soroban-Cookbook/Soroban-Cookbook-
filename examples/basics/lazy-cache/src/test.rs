@@ -1,20 +1,10 @@
 #![allow(deprecated)]
 use super::*;
-use soroban_sdk::{testutils::Ledger, Env};
+use soroban_sdk::Env;
 
 #[test]
 fn test_lazy_cache_hits_and_eviction() {
     let env = Env::default();
-    env.ledger().set(soroban_sdk::testutils::LedgerInfo {
-        timestamp: 1_000,
-        protocol_version: 20,
-        sequence_number: 1,
-        network_id: [0; 32],
-        base_reserve: 10,
-        min_temp_entry_ttl: 10,
-        min_persistent_entry_ttl: 100,
-        max_entry_ttl: 6_312_000,
-    });
 
     let contract_id = env.register_contract(None, LazyCacheContract);
     let client = LazyCacheContractClient::new(&env, &contract_id);
@@ -48,16 +38,6 @@ fn test_lazy_cache_hits_and_eviction() {
 #[test]
 fn test_cache_invalidation_and_clear() {
     let env = Env::default();
-    env.ledger().set(soroban_sdk::testutils::LedgerInfo {
-        timestamp: 1_000,
-        protocol_version: 20,
-        sequence_number: 1,
-        network_id: [0; 32],
-        base_reserve: 10,
-        min_temp_entry_ttl: 10,
-        min_persistent_entry_ttl: 100,
-        max_entry_ttl: 6_312_000,
-    });
 
     let contract_id = env.register_contract(None, LazyCacheContract);
     let client = LazyCacheContractClient::new(&env, &contract_id);

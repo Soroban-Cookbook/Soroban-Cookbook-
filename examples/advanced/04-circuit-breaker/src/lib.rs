@@ -8,7 +8,9 @@ use soroban_sdk::{
 /// Default threshold for auto-triggering a pause after consecutive failures.
 const DEFAULT_FAILURE_THRESHOLD: u32 = 3;
 /// Default number of ledgers that a pause stays active before auto-recovery.
-const DEFAULT_RECOVERY_WINDOW: u64 = 100;
+/// The recovery window is measured in ledger sequence numbers, not UNIX
+/// seconds: `current_sequence - last_failure_sequence >= recovery_window`.
+const DEFAULT_RECOVERY_WINDOW: u32 = 100;
 
 /// Circuit states.
 #[contracttype]
@@ -39,7 +41,7 @@ pub enum DataKey {
     FailureCount,
     FailureThreshold,
     RecoveryWindow,
-    LastFailureTimestamp,
+    LastFailureLedger,
 }
 
 const CONTRACT_NS: Symbol = symbol_short!("circuit");
@@ -50,7 +52,7 @@ const ACTION_AUDIT: Symbol = symbol_short!("audit");
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AdminActionEventData {
     pub action: Symbol,
-    pub timestamp: u64,
+    pub ledger: u32,
 }
 
 #[contract]
@@ -62,6 +64,8 @@ impl CircuitBreakerContract {
         if env.storage().instance().has(&DataKey::Admin) {
             return Err(CircuitError::AlreadyInitialized);
         }
+
+        admin.require_auth();
 
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage()
@@ -76,7 +80,7 @@ impl CircuitBreakerContract {
             .set(&DataKey::RecoveryWindow, &DEFAULT_RECOVERY_WINDOW);
         env.storage()
             .instance()
-            .set(&DataKey::LastFailureTimestamp, &0u64);
+            .set(&DataKey::LastFailureLedger, &0u32);
 
         Ok(())
     }
@@ -95,7 +99,7 @@ impl CircuitBreakerContract {
             (CONTRACT_NS, ACTION_ADMIN, admin),
             AdminActionEventData {
                 action: symbol_short!("set_admin"),
-                timestamp: env.ledger().timestamp(),
+                ledger: env.ledger().sequence(),
             },
         );
 
@@ -125,14 +129,14 @@ impl CircuitBreakerContract {
                 } else {
                     symbol_short!("resume")
                 },
-                timestamp: env.ledger().timestamp(),
+                ledger: env.ledger().sequence(),
             },
         );
 
         Ok(())
     }
 
-    pub fn configure(env: Env, threshold: u32, recovery_window: u64) -> Result<(), CircuitError> {
+    pub fn configure(env: Env, threshold: u32, recovery_window: u32) -> Result<(), CircuitError> {
         if threshold == 0 {
             return Err(CircuitError::InvalidThreshold);
         }
@@ -192,48 +196,51 @@ impl CircuitBreakerContract {
             .unwrap_or(DEFAULT_FAILURE_THRESHOLD)
     }
 
-    pub fn get_recovery_window(env: Env) -> u64 {
+    pub fn get_recovery_window(env: Env) -> u32 {
         env.storage()
             .instance()
             .get(&DataKey::RecoveryWindow)
             .unwrap_or(DEFAULT_RECOVERY_WINDOW)
     }
 
-    pub fn get_last_failure_timestamp(env: Env) -> u64 {
+    pub fn get_last_failure_ledger(env: Env) -> u32 {
         env.storage()
             .instance()
-            .get(&DataKey::LastFailureTimestamp)
+            .get(&DataKey::LastFailureLedger)
             .unwrap_or(0)
     }
 
     fn ensure_active(env: &Env) -> Result<(), CircuitError> {
-        let recovery_window: u64 = env
+        let recovery_window: u32 = env
             .storage()
             .instance()
             .get(&DataKey::RecoveryWindow)
             .unwrap_or(DEFAULT_RECOVERY_WINDOW);
-        let last_failure: u64 = env
+        let last_failure_ledger: u32 = env
             .storage()
             .instance()
-            .get(&DataKey::LastFailureTimestamp)
+            .get(&DataKey::LastFailureLedger)
             .unwrap_or(0);
-        let now = env.ledger().timestamp();
+        let current_ledger = env.ledger().sequence();
         let mut state: CircuitState = env
             .storage()
             .instance()
             .get(&DataKey::State)
             .unwrap_or(CircuitState::Active);
 
+        // The recovery window is counted in ledgers: the pause ends once at
+        // least `recovery_window` ledger sequence numbers have passed since
+        // the failure that tripped the breaker.
         if state == CircuitState::Paused
-            && last_failure > 0
-            && now >= last_failure + recovery_window
+            && last_failure_ledger > 0
+            && current_ledger >= last_failure_ledger + recovery_window
         {
             state = CircuitState::Active;
             env.storage().instance().set(&DataKey::State, &state);
             env.storage().instance().set(&DataKey::FailureCount, &0u32);
             env.storage()
                 .instance()
-                .set(&DataKey::LastFailureTimestamp, &0u64);
+                .set(&DataKey::LastFailureLedger, &0u32);
         }
 
         if state != CircuitState::Active {
@@ -255,12 +262,14 @@ impl CircuitBreakerContract {
             .get(&DataKey::FailureCount)
             .unwrap_or(0);
         count += 1;
-        let now = env.ledger().timestamp();
-        let last_failure_ts = if now == 0 { 1 } else { now };
+        let sequence = env.ledger().sequence();
+        // Keep the stored marker non-zero so the recovery check can
+        // distinguish "never failed" from "failed in ledger 0".
+        let last_failure_ledger = if sequence == 0 { 1 } else { sequence };
         env.storage().instance().set(&DataKey::FailureCount, &count);
         env.storage()
             .instance()
-            .set(&DataKey::LastFailureTimestamp, &last_failure_ts);
+            .set(&DataKey::LastFailureLedger, &last_failure_ledger);
 
         if count >= threshold {
             env.storage()
@@ -275,7 +284,7 @@ impl CircuitBreakerContract {
         env.storage().instance().set(&DataKey::FailureCount, &0u32);
         env.storage()
             .instance()
-            .set(&DataKey::LastFailureTimestamp, &0u64);
+            .set(&DataKey::LastFailureLedger, &0u32);
         Ok(())
     }
 }

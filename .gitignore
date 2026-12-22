@@ -2,7 +2,6 @@
 target/
 **/*.rs.bk
 *.pdb
-Cargo.lock
 
 # Soroban
 .soroban/
@@ -13,7 +12,14 @@ soroban-ledger*.json
 *.optimized.wasm
 
 # IDE
-.vscode/
+# Shared VS Code config is committed (see docs/ide-integration.md); everything
+# else under .vscode/ stays personal.
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/soroban.code-snippets
 .idea/
 *.iml
 *.swp
@@ -30,10 +36,10 @@ coverage/
 *.profraw
 test_snapshots/
 tests/fuzz/artifacts/
-tests/fuzz/corpus/
 
 # Node / webapp
 webapp/node_modules/
+docs/wallet-examples/node_modules/
 
 # Local binaries (e.g. accidental `typos` copy in repo root)
 /typos
@@ -72,3 +78,7 @@ GEMINI.md
 .GITHUB_ISSUES_BATCH_REPORT.md
 issues.md
 .opencode
+
+# cargo-mutants output
+mutants.out/
+mutants.out.*.log

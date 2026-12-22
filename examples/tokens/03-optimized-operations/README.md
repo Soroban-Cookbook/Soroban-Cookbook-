@@ -265,6 +265,11 @@ Key Optimizations Demonstrated:
 
 ## Implementation Comparison
 
+Both implementations authenticate the address supplied to `initialize` before
+storing it as the underlying token. Initialization is a trust-boundary write;
+without that authorization, a caller could front-run the first invocation and
+bind the wrapper to an attacker-controlled token.
+
 ### Standard Approach
 
 ```rust

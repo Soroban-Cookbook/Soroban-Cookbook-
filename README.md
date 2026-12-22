@@ -1,4 +1,4 @@
-# typos
+﻿# typos
 
 > **Source code spell checker**
 
@@ -33,6 +33,12 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)
 - [Design](docs/design.md)
 - [Contribute](CONTRIBUTING.md)
 - [CHANGELOG](CHANGELOG.md)
+
+### Local Development
+
+Run `make help` from the repository root for the common tasks (`make test`,
+`make lint`, `make build`, `make book`, `make clean`). See
+[CONTRIBUTING.md â†’ Local Development](CONTRIBUTING.md#ï¸-local-development).
 
 ## Install
 
@@ -112,7 +118,7 @@ extend-exclude = ["localized/*.po"]
 
 - [GitHub Actions](docs/github-action.md)
 - [pre-commit](docs/pre-commit.md)
-- [🐊Putout Processor](https://github.com/putoutjs/putout-processor-typos)
+- [ðŸŠPutout Processor](https://github.com/putoutjs/putout-processor-typos)
 - [Visual Studio Code](https://github.com/tekumara/typos-vscode)
 - [typos-lsp (Language Server Protocol server)](https://github.com/tekumara/typos-vscode)
 
@@ -167,23 +173,61 @@ If not, it might be subject to one of typos' heuristics for
 detecting non-words (like hashes) or
 unambiguous words (like words after a `\` escape).
 
-### 📊 Community Health & Metrics
-We track community health transparently so everyone can see how the project is growing:
+### ðŸ“Š Community Health & Metrics
+The weekly GitHub metrics track repository stars and forks, contributor activity, and issue and pull request activity. Definitions, snapshots, and collection details are linked below:
+
 
 | Resource | Description |
 |---|---|
+| [Monthly Community Call Calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) | Recurring first-Tuesday call at 16:00 UTC, with calendar reminders |
+| [Governance](./GOVERNANCE/README.md) | How community calls are run and how to take part or propose changes |
+| [Community Call Archive](./GOVERNANCE/notes/README.md) | Searchable notes, recordings, transcripts, and follow-up actions |
+| [Project Showcase](./SHOWCASE.md) | Public Stellar/Soroban projects using cookbook patterns, with source links, verification status, and case studies |
+| [Ecosystem Partnerships](./docs/ecosystem-partnerships.md) | Partner projects, active collaborations, joint content, and the reciprocal cross-promotion model |
+| [Formal Partnership Proposal](./docs/formal-partnership-proposal.md) | Partnership qualification criteria, benefits, MOU agreement template, and onboarding roadmap |
+| [IDE & Tooling Integration](./docs/ide-integration.md) | Shared VS Code setup (extensions, tasks, debug, Soroban snippets), IntelliJ/RustRover setup, linting and testing tools |
+| [Additional Wallet Support](./docs/additional-wallets.md) | Hana, LOBSTR, and Ledger adapter examples with tests, Stellar Wallets Kit, and a wallet comparison guide |
+| [Deployment Best Practices](./docs/deployment-best-practices.md) | Pre-deployment checklist, network selection, monitoring setup, and upgrade strategies |
+| [Featured Projects](./docs/featured-projects.md) | First 5 projects featured, each with a case study, runnable demo, developer interview, and promotion plan |
+| [First Workshop](./docs/workshop-plan.md) | Plan for the first Soroban workshop: agenda, registration, delivery, and follow-up materials |
+| [Coverage Dashboard](./docs/coverage-dashboard.md) | Test coverage per example with weekly history, regenerated every Monday |
 | [Project Templates](./templates/) | Full-stack starter templates for Fungible Token, NFT Marketplace, and DAO dApps |
-| [Community Dashboard](./docs/community-dashboard.md) | Live rolling metrics — stars, PRs, response times, satisfaction |
+| [Community Dashboard](./docs/community-dashboard.md) | Weekly snapshots of stars, forks, contributors, issues, PRs, and response times |
+| [Documentation Metrics](./docs/documentation-metrics.md) | Page views, search queries, popular content, and user path analysis |
 | [Metric Definitions](./docs/community-metrics.md) | What we measure, how we collect it, and alert thresholds |
 | [Recognition System](./docs/recognition-system.md) | How contribution activity earns contributor tier badges |
-| [Iterable Mapping](./docs/iterable-mapping.md) | Enumeration pattern for key-value maps using a side list, with `keys(page)` and `values(page)` pagination helpers |
+| [Iterable Mapping](./examples/intermediate/iterable-mapping/README.md) | Canonical enumeration pattern for key-value maps using a side list, with `keys(page)` and `values(page)` pagination helpers |
+| [Community Call Infrastructure](./GOVERNANCE/infrastructure-setup.md) | Monthly call setup â€” Jitsi Meet, calendar, registration, and recording workflow |
 
-The dashboard is updated automatically every Monday by a GitHub Actions workflow.
+The dashboards are updated automatically every Monday by GitHub Actions workflows.
 
+### ðŸ—£ï¸ Office Hours
+
+Recurring community office hours for questions, troubleshooting, and pairing on contributions.
+
+| Detail | Info |
+|---|---|
+| **Schedule** | Biweekly, every other Thursday at 16:00 UTC (60 minutes) |
+| **Platform** | Stellar Discord voice channel (join link posted in [GitHub Discussions](https://github.com/crate-ci/typos/discussions)) |
+| **Calendar** | [Subscribe to the office hours calendar invite](https://github.com/crate-ci/typos/wiki/Office-Hours) |
+| **Promotion** | Announced via GitHub Discussions, Discord, and social channels one week ahead |
+| **Format** | Short topic/agenda intro, open Q&A, and a rotating deep-dive topic each session |
+| **Notes & Recordings** | [Office Hours wiki](https://github.com/crate-ci/typos/wiki/Office-Hours) â€” agenda, notes, and video archive |
+
+Have a question you'd like covered? Open a thread in [GitHub Discussions](https://github.com/crate-ci/typos/discussions) or drop it in the agenda before the session.
+
+
+### Community Health
+Community health reports will be published quarterly using the [report template](./docs/community-health-report-template.md). They cover participation, responsiveness, project trends, and follow-up actions, compare results with previous periods, and use aggregate public data to protect contributor privacy.
 
 ## Additional Resources
 If it is showing up, likely `typos` doesn't know about it yet.
 
+- [Soroban Documentation](https://developers.stellar.org/docs/smart-contracts)
+- [Stellar Developer Portal](https://developers.stellar.org)
+- [Soroban Rust SDK](https://github.com/stellar/rs-soroban-sdk)
+- [Stellar Community Discord](https://discord.gg/stellardev)
+- [Social Media Analytics](./docs/social-media-analytics.md) â€” Quarterly reporting process
 `typos` maintains a list of known typo corrections to keep the false positive
 count low so it can safely run unassisted.
 
@@ -200,3 +244,4 @@ For more on the trade offs of these approaches, see [Design](docs/design.md).
 
 [Crates.io]: https://crates.io/crates/typos-cli
 [Documentation]: https://docs.rs/typos
+

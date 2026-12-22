@@ -14,3 +14,6 @@ soroban-sdk = { workspace = true }
 soroban-validation = { path = "../../../shared", features = ["testutils"] }
 
 soroban-sdk = { workspace = true, features = ["testutils"] }
+
+[lints]
+workspace = true

@@ -130,19 +130,18 @@ The Soroban Cookbook is a community-driven resource for building smart contracts
 
 ## 📚 Phase 8: Community & Ecosystem (Q3 2026)
 
-**Status:** ✅ Completed (See [Phase 8 Completion Report](./PHASE_8_COMPLETION_REPORT.md))
+**Status:** ✅ Completed (See [Phase 8 Completion Report](./docs/archive/PHASE_8_COMPLETION_REPORT.md))
 
 ### Milestones
 
 | Milestone              | Description                    | Status      |
 | ---------------------- | ------------------------------ | ----------- |
 | Community Call Gov     | Monthly call templates & guides| ✅ Complete |
-| Bug Bounty & Security  | Vulnerability disclosure policy| ✅ Complete |
+| Security               | Vulnerability disclosure policy| ✅ Complete |
 | Production Showcase    | 10+ real projects documented   | ✅ Complete |
 | Community Metrics      | Automated tracking & dashboard | ✅ Complete |
 | Contributor Badges     | Recognition & tier system      | ✅ Complete |
 | Feedback & Surveys     | Review workflows & forms       | ✅ Complete |
-| Grants Program         | Application & review framework | ✅ Complete |
 | Project Templates      | 3 full-stack starter templates | ✅ Complete |
 
 ### Success Metrics
@@ -150,7 +149,6 @@ The Soroban Cookbook is a community-driven resource for building smart contracts
 - ✅ 50+ total smart contract recipes and guides
 - ✅ 11 real production projects featured in Showcase
 - ✅ 3 production-grade project templates (Tokens, NFTs, DAOs)
-- ✅ End-to-end community grants program operational
 - ✅ Automated weekly health metrics workflow in CI
 
 ### KPIs
@@ -235,6 +233,7 @@ The Soroban Cookbook is a community-driven resource for building smart contracts
 ## 🔗 Related Resources
 
 - [Contributing Guide](./CONTRIBUTING.md)
+- [Roadmap Input Process](./docs/roadmap-input-process.md)
 - [Style Guide](./docs/style-guide.md)
 - [Testing Guide](./docs/testing-guide.md)
 - [Best Practices](./docs/best-practices.md)

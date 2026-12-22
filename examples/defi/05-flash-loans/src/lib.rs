@@ -5,7 +5,7 @@
 //! Features:
 //! - Flash loan function with callback mechanism
 //! - Fee collection (configurable basis points)
-//! - Reentrancy protection using transaction-scoped flags
+//! - Reentrancy protection using an instance-storage lock
 //! - Event emission for loan tracking
 
 #![cfg_attr(target_family = "wasm", no_std)]
@@ -31,6 +31,10 @@ impl FlashLoanContract {
         if env.storage().instance().has(&DataKey::Admin) {
             panic!("already initialized");
         }
+        if fee_bps > 10_000 {
+            panic!("fee exceeds 100%");
+        }
+        admin.require_auth();
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::FeeBps, &fee_bps);
     }
@@ -46,15 +50,22 @@ impl FlashLoanContract {
             panic!("amount must be positive");
         }
 
+        receiver.require_auth();
+
         // 1. Reentrancy protection
-        if env.storage().temporary().has(&DataKey::Locked) {
+        if env.storage().instance().has(&DataKey::Locked) {
             panic!("reentrancy detected");
         }
-        env.storage().temporary().set(&DataKey::Locked, &true);
+        env.storage().instance().set(&DataKey::Locked, &true);
 
         // 2. Calculate fee
         let fee_bps: u32 = env.storage().instance().get(&DataKey::FeeBps).unwrap_or(0);
-        let fee = (amount * fee_bps as i128) / 10000;
+        let fee = amount
+            .checked_mul(i128::from(fee_bps))
+            .expect("fee overflow")
+            .checked_div(10_000)
+            .expect("fee overflow");
+        let repay = amount.checked_add(fee).expect("repay overflow");
 
         let token_client = token::Client::new(&env, &token);
         let contract_address = env.current_contract_address();
@@ -75,15 +86,10 @@ impl FlashLoanContract {
         // 6. Verify repayment
         // We use transfer_from to pull the funds (amount + fee) back from the receiver.
         // The receiver MUST have approved the flash loan contract to spend this amount.
-        token_client.transfer_from(
-            &contract_address,
-            &receiver,
-            &contract_address,
-            &(amount + fee),
-        );
+        token_client.transfer_from(&contract_address, &receiver, &contract_address, &repay);
 
         // 7. Release lock
-        env.storage().temporary().remove(&DataKey::Locked);
+        env.storage().instance().remove(&DataKey::Locked);
 
         // 8. Emit event
         env.events().publish(
@@ -96,6 +102,9 @@ impl FlashLoanContract {
     pub fn set_fee(env: Env, new_fee_bps: u32) {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
         admin.require_auth();
+        if new_fee_bps > 10_000 {
+            panic!("fee exceeds 100%");
+        }
         env.storage().instance().set(&DataKey::FeeBps, &new_fee_bps);
     }
 

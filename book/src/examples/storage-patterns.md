@@ -53,7 +53,7 @@ env.storage().temporary().set(&key, &value);
 
 ## 🔬 Full Example
 
-[examples/basics/02-storage-patterns/](../examples/basics/02-storage-patterns/)
+[examples/basics/02-storage-patterns/](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/02-storage-patterns)
 
 **Features:**
 - All CRUD operations
@@ -71,6 +71,6 @@ cargo build --target wasm32-unknown-unknown --release
 ```
 
 ## 📚 Related
-- [Authentication → Secure your storage ops](./authentication.md)
+- Authentication → Secure your storage ops
 - [Events → Log storage changes](./events.md)
 

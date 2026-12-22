@@ -41,6 +41,7 @@ actually compiled.
 | Example | README | Test file | Tests wired | `require_auth` uses | `unsafe` | Notes |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | `02-role-based-access-control` | ✅ | ✅ | ❌ **→ KI-2** | 4 | none | `test.rs` present but not declared in `lib.rs`. |
+| `access-control` | ✅ | ✅ | ✅ | 11 | none | Review RBAC role changes, multisig thresholds, timelock delays, and proposal execution auth. |
 | `03-pause-unpause` | ✅ | ✅ | ✅ | 3 | none | Review auth on pause/unpause toggles. |
 | `03-priority-queue` | ✅ | ✅ | ❌ **→ KI-2** | 0 | none | `test.rs` orphaned; review `unwrap`/panic paths. |
 | `ajo` | ❌ **→ KI-5** | ✅ | ✅ | 0 | none | `.expect("Not initialized")` at `src/lib.rs:53,60`; review funds/rotation accounting. |
@@ -48,7 +49,9 @@ actually compiled.
 | `event-aggregation` | ✅ | ✅ | ✅ | 1 | none | Review event-batching integrity. |
 | `event-history` | ✅ | ✅ | ✅ | 1 | none | Review storage growth / TTL and event integrity. |
 | `event-subscriptions` | ✅ | ✅ | ✅ | 2 | none | Review subscriber authorization and dispatch integrity. |
+| `iterable-mapping` | ✅ | ✅ | ✅ | 0 | none | Review side-index consistency, pagination bounds, and key/value removal. |
 | `iterable-mappings` | ✅ | ✅ | ✅ | 0 | none | Review collection bounds/invariants. |
+| `multi-contract-testing` | ✅ | ✅ | ✅ | 5 | none | Review treasury withdrawal auth and governance cross-contract proposal execution. |
 | `lazy-loading` | ✅ | ✅ | ✅ | 1 | none | `.unwrap()` on oldest cache key at `src/lib.rs:272`; review cache eviction. |
 | `multi-sig-patterns` | ✅ | ✅ | ✅ | 6 | none | Review threshold + replay protection. |
 | `storage-migration` | ✅ | ✅ | ✅ | 6 | none | Review migration ordering/authorization. |
@@ -76,6 +79,7 @@ actually compiled.
 | `10-automatic-snapshot-triggers` | ✅ | ✅ | ✅ | 1 | none | Review snapshot pruning for data loss. |
 | `10-custom-token` | ✅ | ✅ | ✅ | 8 | none | Review multi-sig + pause integration on top of SEP-41. |
 | `10-pausable-permissions` | ✅ | ✅ | ✅ | 8 | none | Review pauser-role / multi-sig-pause model. |
+| `11-authorized-token` | ✅ | ✅ | ✅ | 7 | none | Review admin freeze authorization and transfer, allowance, mint, and burn authorization checks. |
 | `token-lock` | ✅ | ✅ | ✅ | 2 | none | `panic!`/`unwrap_or_else(panic!)` at `src/lib.rs:58,62,82,114,126,167` for validation and overflow/underflow guards. |
 
 > `require_auth` counts are raw occurrence counts and do **not** imply coverage
