@@ -207,7 +207,7 @@ cargo test -p integration-tests
 cargo test -p security-tests
 
 # Build verification
-cargo build --target wasm32-unknown-unknown --release --workspace
+cargo build --target wasm32v1-none --release --workspace
 
 # Coverage analysis
 cargo tarpaulin --out Html --output-dir coverage/

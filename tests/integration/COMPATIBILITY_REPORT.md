@@ -24,7 +24,7 @@ The compatibility test suite ([`tests/integration/tests/compatibility_tests.rs`]
 | **Soroban SDK** | `v22.0.x+` | `v20.0.0` – Current | ✅ Fully Compatible |
 | **Rust Toolchain** | `1.80.0+` | `1.74.0` – Current | ✅ Fully Compatible |
 | **Stellar Network Protocol** | Protocol 21 / 22 | Protocol 20+ | ✅ Verified in simulation |
-| **WASM Target** | `wasm32-unknown-unknown` | Standard | ✅ Compatible |
+| **WASM Target** | `wasm32v1-none` | Standard | ✅ Compatible |
 | **Stellar XDR** | `v21.x` / `v22.x` | `v20.0` – Current | ✅ Wire-format Compatible |
 
 ---

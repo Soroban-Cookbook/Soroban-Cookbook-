@@ -93,10 +93,10 @@ boundaries before deployment.
 
 ```bash
 # From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # From the repository root
-cargo build -p constant-product-amm --target wasm32-unknown-unknown --release
+cargo build -p constant-product-amm --target wasm32v1-none --release
 ```
 
 ## Test

@@ -454,11 +454,11 @@ The test suite covers:
 
 Compile the contract to WebAssembly:
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 The WASM artifact is written to
-`target/wasm32-unknown-unknown/release/authentication.wasm`.
+`target/wasm32v1-none/release/authentication.wasm`.
 
 ## Related Examples
 

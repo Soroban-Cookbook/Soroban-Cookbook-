@@ -68,3 +68,6 @@ impl FacetAdderContract {
         Ok(a + b)
     }
 }
+
+#[cfg(test)]
+mod test;

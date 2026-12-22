@@ -1,5 +1,4 @@
 #![cfg_attr(target_family = "wasm", no_std)]
-#![allow(clippy::too_many_arguments)]
 #![allow(deprecated)]
 
 use soroban_sdk::{
@@ -32,6 +31,19 @@ pub struct CollateralConfig {
 #[contracttype]
 pub enum DataKey {
     CollateralConfig(Address),
+}
+
+/// Pool configuration passed to `initialize`. Each field is written to the
+/// same storage key it has always used, so the stored layout is unchanged.
+#[derive(Clone)]
+#[contracttype]
+pub struct LendingConfig {
+    pub collateral_token: Address,
+    pub loan_token: Address,
+    pub ltv_ratio: i128,
+    pub liquidation_threshold: i128,
+    pub liquidation_incentive: i128,
+    pub partial_liquidation_ratio: i128,
 }
 
 #[contract]
@@ -83,16 +95,15 @@ fn read_collateral_config(env: &Env, token: &Address) -> CollateralConfig {
 
 #[contractimpl]
 impl LendingContract {
-    pub fn initialize(
-        env: Env,
-        admin: Address,
-        collateral_token: Address,
-        loan_token: Address,
-        ltv_ratio: i128,
-        liquidation_threshold: i128,
-        liquidation_incentive: i128,
-        partial_liquidation_ratio: i128,
-    ) {
+    pub fn initialize(env: Env, admin: Address, config: LendingConfig) {
+        let LendingConfig {
+            collateral_token,
+            loan_token,
+            ltv_ratio,
+            liquidation_threshold,
+            liquidation_incentive,
+            partial_liquidation_ratio,
+        } = config;
         if env
             .storage()
             .instance()

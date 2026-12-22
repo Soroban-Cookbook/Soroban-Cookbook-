@@ -15,7 +15,7 @@ use amm_price_oracle::{
     AmmOracleContract, AmmOracleContractClient, AmmPoolContract, AmmPoolContractClient,
 };
 use amm_router::{AMMRouter, AMMRouterClient, Pool as RouterPool};
-use collateralized_lending::{LendingContract, LendingContractClient};
+use collateralized_lending::{LendingConfig, LendingContract, LendingContractClient};
 use farming_pool::{FarmingPoolContract, FarmingPoolContractClient};
 use lending_pool::{LendingPool, LendingPoolClient};
 use staking_pool::{StakingPoolContract, StakingPoolContractClient};
@@ -257,7 +257,17 @@ fn test_collateralized_lending_liquidation_cap_and_adjust() {
     token::StellarAssetClient::new(&env, &loan).mint(&contract_id, &800);
     token::StellarAssetClient::new(&env, &loan).mint(&liquidator, &1000);
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral, &loan, &80, &75, &10, &50);
+    client.initialize(
+        &admin,
+        &LendingConfig {
+            collateral_token: collateral.clone(),
+            loan_token: loan.clone(),
+            ltv_ratio: 80,
+            liquidation_threshold: 75,
+            liquidation_incentive: 10,
+            partial_liquidation_ratio: 50,
+        },
+    );
 
     // Deposit collateral & borrow max
     client.deposit_collateral(&borrower, &1000);

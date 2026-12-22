@@ -153,18 +153,18 @@ Use any contract you've built during this workshop (e.g., the counter from Modul
 
 ```bash
 # From the contract directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ### 3.4 Deploy
 
 ```bash
 # Find your WASM file
-ls target/wasm32-unknown-unknown/release/*.wasm
+ls target/wasm32v1-none/release/*.wasm
 
 # Deploy
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/your_contract.wasm \
+  --wasm target/wasm32v1-none/release/your_contract.wasm \
   --source testnet \
   --network testnet
 

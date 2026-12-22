@@ -19,7 +19,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 #![cfg(test)]
 
-use collateralized_lending::{LendingContract, LendingContractClient};
+use collateralized_lending::{LendingConfig, LendingContract, LendingContractClient};
 use constant_product_amm::{ConstantProductAmm, ConstantProductAmmClient};
 use lending_pool::{LendingPool, LendingPoolClient};
 use soroban_flash_loan::FlashLoanContractClient;
@@ -229,7 +229,17 @@ fn benchmark_liquidation_operations() {
             mint_token(&env, &loan, &contract_id, 800);
             mint_token(&env, &loan, &liquidator, 400);
             let admin = Address::generate(&env);
-            client.initialize(&admin, &collateral, &loan, &80, &75, &10, &50);
+            client.initialize(
+                &admin,
+                &LendingConfig {
+                    collateral_token: collateral.clone(),
+                    loan_token: loan.clone(),
+                    ltv_ratio: 80,
+                    liquidation_threshold: 75,
+                    liquidation_incentive: 10,
+                    partial_liquidation_ratio: 50,
+                },
+            );
 
             // Unhealthy position (LTV 80% > liquidation threshold 75%).
             client.deposit_collateral(&borrower, &1000);
@@ -370,7 +380,17 @@ fn benchmark_report_and_analysis() {
             mint_token(&env, &loan, &contract_id, 800);
             mint_token(&env, &loan, &liquidator, 400);
             let admin = Address::generate(&env);
-            client.initialize(&admin, &collateral, &loan, &80, &75, &10, &50);
+            client.initialize(
+                &admin,
+                &LendingConfig {
+                    collateral_token: collateral.clone(),
+                    loan_token: loan.clone(),
+                    ltv_ratio: 80,
+                    liquidation_threshold: 75,
+                    liquidation_incentive: 10,
+                    partial_liquidation_ratio: 50,
+                },
+            );
             client.deposit_collateral(&borrower, &1000);
             client.borrow(&borrower, &800);
 

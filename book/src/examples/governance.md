@@ -34,7 +34,7 @@ Run any governance example locally:
 cd examples/governance/01-simple-voting && cargo test
 ```
 
-Swap in `02-token-voting`, `06-vote-delegation`, or `09-timelock-governance` to explore token-weighted voting, delegation, and timelocks. See the [Playground use cases](../playground.md#use-cases) for the full set of DeFi, NFT, governance, and token examples.
+Swap in `02-token-voting`, `06-vote-delegation`, or `09-timelock-governance` to explore token-weighted voting, delegation, and timelocks. See the [Playground use cases](../playground.md#use-case-examples) for the full set of DeFi, NFT, governance, and token examples.
 
 ## Prerequisites
 - [Basics](./basics.md), [Tokens](./tokens.md)

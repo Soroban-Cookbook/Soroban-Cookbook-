@@ -28,9 +28,6 @@ This document provides architectural patterns, security guidelines, and real-wor
 5. [Real-World Examples & Reference Implementations](#5-real-world-examples--reference-implementations)
    - [DAO Treasury Execution](#dao-treasury-execution)
    - [Timelock Controller Workflow](#timelock-controller-workflow)
-   - [Automatic Snapshot Trigger Integration](#automatic-snapshot-trigger-integration)
-   - [Proposal Validation Pattern](#proposal-validation-pattern)
-   - [Vote Delegation & Liquid Democracy](#vote-delegation--liquid-democracy)
 6. [Governance Checklist](#6-governance-checklist)
 
 ---

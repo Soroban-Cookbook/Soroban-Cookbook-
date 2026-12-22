@@ -91,7 +91,7 @@ cargo test -p type-conversions
 ## Building
 
 ```bash
-cargo build -p type-conversions --target wasm32-unknown-unknown --release
+cargo build -p type-conversions --target wasm32v1-none --release
 ```
 
 ## Related Examples

@@ -157,7 +157,7 @@ Before deploying to Stellar Testnet or Mainnet, record all audit parameters and 
 ### 8.1 Pre-Deployment Verification
 - [ ] Code passes formatting check: `cargo fmt --all -- --check`
 - [ ] Code passes Clippy with zero warnings: `cargo clippy --tests --lib -- -D warnings`
-- [ ] WASM size optimization verified: `cargo build --target wasm32-unknown-unknown --release` and `soroban contract optimize`
+- [ ] WASM size optimization verified: `cargo build --target wasm32v1-none --release` and `soroban contract optimize`
 - [ ] Security checklist fully reviewed and all items marked complete.
 
 ### 8.2 Deployment Record Template

@@ -13,7 +13,7 @@ This example demonstrates how to implement a timelock governance contract on Sor
 
 ```bash
 cargo test
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Structure

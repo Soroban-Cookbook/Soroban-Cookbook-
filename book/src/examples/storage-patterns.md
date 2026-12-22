@@ -67,7 +67,7 @@ env.storage().temporary().set(&key, &value);
 ```
 cd examples/basics/02-storage-patterns
 cargo test
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## 📚 Related

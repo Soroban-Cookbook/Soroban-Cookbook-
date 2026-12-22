@@ -103,7 +103,7 @@ All events use the namespace `"deleg"` as the first topic:
 cargo test -p delegation
 
 # WASM release build
-cargo build -p delegation --target wasm32-unknown-unknown --release
+cargo build -p delegation --target wasm32v1-none --release
 ```
 
 ## Tests

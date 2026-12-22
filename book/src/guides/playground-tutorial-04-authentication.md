@@ -202,12 +202,12 @@ fn get_balance_key(account: &Address) -> Symbol {
 
 1. Build the contract:
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 2. Deploy:
    ```bash
-   soroban contract deploy --wasm target/wasm32-unknown-unknown/release/bank_contract.wasm
+   soroban contract deploy --wasm target/wasm32v1-none/release/bank_contract.wasm
    ```
 
 ## Step 4: Test Authentication Flow

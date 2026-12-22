@@ -253,12 +253,14 @@ fn test_reward_strategies_distribute_over_time() {
 
     client.initialize(
         &admin,
-        &reward_strategies::Strategy::Linear,
-        &1_000,
-        &0,
-        &100,
-        &0,
-        &0,
+        &reward_strategies::RewardConfig {
+            strategy: reward_strategies::Strategy::Linear,
+            total_reward: 1_000,
+            start_time: 0,
+            duration: 100,
+            decay_bps: 0,
+            period_length: 0,
+        },
     );
 
     client.register(&admin, &alice, &1);
@@ -295,12 +297,14 @@ fn test_reward_strategies_validate_registration() {
 
     client.initialize(
         &admin,
-        &reward_strategies::Strategy::Linear,
-        &1_000,
-        &0,
-        &100,
-        &0,
-        &0,
+        &reward_strategies::RewardConfig {
+            strategy: reward_strategies::Strategy::Linear,
+            total_reward: 1_000,
+            start_time: 0,
+            duration: 100,
+            decay_bps: 0,
+            period_length: 0,
+        },
     );
 
     // Only the admin can register participants.
@@ -1160,12 +1164,14 @@ fn test_custom_token_multi_sig_and_pause() {
     let signers = Vec::from_array(&env, [signer1.clone(), signer2.clone()]);
     client.initialize(
         &admin,
-        &String::from_str(&env, "Custom"),
-        &Symbol::new(&env, "CST"),
-        &6,
-        &1_000,
-        &2,
-        &signers,
+        &custom_token::TokenConfig {
+            name: String::from_str(&env, "Custom"),
+            symbol: Symbol::new(&env, "CST"),
+            decimals: 6,
+            initial_supply: 1_000,
+            threshold: 2,
+            signers: signers.clone(),
+        },
     );
 
     assert_eq!(client.balance(&admin), 1_000);

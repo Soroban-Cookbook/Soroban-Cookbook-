@@ -26,7 +26,7 @@ pool to registered participants.
 
 | Function | Purpose |
 | --- | --- |
-| `initialize(admin, strategy, total_reward, start_time, duration, decay_bps, period_length)` | Configure the pool and strategy once |
+| `initialize(admin, config)` | Configure the pool and strategy once; `config` is a `RewardConfig` with `strategy`, `total_reward`, `start_time`, `duration`, `decay_bps` and `period_length` |
 | `register(admin, participant, weight)` | Register a participant's share (or performance score) |
 | `claimable(participant, now)` | View the amount currently available to claim |
 | `claim(participant, now)` | Claim the currently available amount |

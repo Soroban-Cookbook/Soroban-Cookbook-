@@ -27,7 +27,7 @@ cargo --version
 ### 1.2 Add WebAssembly Target
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 rustup target list --installed | grep wasm32
 ```
 
@@ -72,13 +72,13 @@ test result: ok. 7 passed
 ### 2.3 Build the WASM
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 Verify the WASM file was created:
 
 ```bash
-ls -lh target/wasm32-unknown-unknown/release/*.wasm
+ls -lh target/wasm32v1-none/release/*.wasm
 ```
 
 ---
@@ -136,10 +136,10 @@ cargo test test_greet
 ## Verification Checklist
 
 - [ ] `rustc --version` shows 1.74+
-- [ ] `rustup target list --installed` includes wasm32-unknown-unknown
+- [ ] `rustup target list --installed` includes wasm32v1-none
 - [ ] `stellar --version` prints a version number
 - [ ] `cargo test` passes in the hello-world example
-- [ ] `cargo build --target wasm32-unknown-unknown --release` produces a .wasm file
+- [ ] `cargo build --target wasm32v1-none --release` produces a .wasm file
 - [ ] You added a new function and test
 
 ---

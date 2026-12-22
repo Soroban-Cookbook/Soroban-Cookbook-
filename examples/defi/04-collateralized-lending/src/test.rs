@@ -17,6 +17,24 @@ fn setup_tokens(env: &Env, contract_id: &Address) -> (Address, Address) {
     (collateral, loan)
 }
 
+/// Builds the pool config for a test. Incentive and partial-liquidation
+/// values are fixed because every test uses the same ones.
+fn lending_config(
+    collateral: &Address,
+    loan: &Address,
+    ltv_ratio: i128,
+    liquidation_threshold: i128,
+) -> LendingConfig {
+    LendingConfig {
+        collateral_token: collateral.clone(),
+        loan_token: loan.clone(),
+        ltv_ratio,
+        liquidation_threshold,
+        liquidation_incentive: 10,
+        partial_liquidation_ratio: 50,
+    }
+}
+
 fn mint(env: &Env, token: &Address, to: &Address, amount: i128) {
     token::StellarAssetClient::new(env, token).mint(to, &amount);
 }
@@ -34,7 +52,10 @@ fn test_initialize() {
     let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
 }
 
 #[test]
@@ -47,8 +68,14 @@ fn test_initialize_twice() {
     let (collateral_token, loan_token) = setup_tokens(&env, &contract_id);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
 }
 
 #[test]
@@ -62,7 +89,10 @@ fn test_deposit_collateral() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
 
     let position = client.get_position(&user);
@@ -84,7 +114,10 @@ fn test_deposit_zero() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &0);
 }
 
@@ -100,7 +133,10 @@ fn test_deposit_negative() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &-100);
 }
 
@@ -115,7 +151,10 @@ fn test_withdraw_collateral() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.withdraw_collateral(&user, &500);
 
@@ -137,7 +176,10 @@ fn test_withdraw_too_much() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.withdraw_collateral(&user, &2000);
 }
@@ -153,7 +195,10 @@ fn test_borrow() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.borrow(&user, &500);
 
@@ -175,7 +220,10 @@ fn test_borrow_too_much() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.borrow(&user, &900);
 }
@@ -191,7 +239,10 @@ fn test_repay() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.borrow(&user, &500);
     client.repay(&user, &300);
@@ -213,7 +264,10 @@ fn test_repay_full() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.borrow(&user, &500);
     client.repay(&user, &600);
@@ -238,7 +292,10 @@ fn test_partial_liquidation() {
     mint(&env, &loan_token, &liquidator, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &75, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 75),
+    );
     client.deposit_collateral(&borrower, &1000);
     client.borrow(&borrower, &800);
 
@@ -273,7 +330,10 @@ fn test_liquidation_incentive() {
     mint(&env, &loan_token, &liquidator, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &75, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 75),
+    );
     client.deposit_collateral(&borrower, &1000);
     client.borrow(&borrower, &800);
 
@@ -297,7 +357,10 @@ fn test_liquidate_healthy() {
     mint(&env, &loan_token, &liquidator, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&borrower, &2000);
     client.borrow(&borrower, &800);
 
@@ -315,7 +378,10 @@ fn test_health_factor_max() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     let health_factor = client.get_health_factor(&user);
     assert_eq!(health_factor, i128::MAX);
 }
@@ -331,7 +397,10 @@ fn test_health_factor_calculation() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.borrow(&user, &500);
 
@@ -352,7 +421,10 @@ fn test_multiple_users() {
     mint(&env, &collateral_token, &user2, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user1, &1000);
     client.deposit_collateral(&user2, &2000);
 
@@ -374,7 +446,10 @@ fn test_withdraw_after_repay() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&user, &1000);
     client.borrow(&user, &500);
     client.repay(&user, &500);
@@ -396,7 +471,10 @@ fn test_emergency_pause() {
     let user = Address::generate(&env);
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.set_emergency_pause(&admin, &true);
 
     let _ = client.try_deposit_collateral(&user, &1000).unwrap_err();
@@ -413,7 +491,10 @@ fn test_emergency_liquidate() {
     let borrower = Address::generate(&env);
     mint(&env, &collateral_token, &borrower, USER_FUNDS);
 
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&borrower, &1000);
     client.borrow(&borrower, &800);
     client.set_emergency_pause(&admin, &true);
@@ -436,7 +517,10 @@ fn test_emergency_liquidate_not_paused() {
     let borrower = Address::generate(&env);
     mint(&env, &collateral_token, &borrower, USER_FUNDS);
 
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.deposit_collateral(&borrower, &1000);
     client.borrow(&borrower, &800);
     client.emergency_liquidate(&admin, &borrower);
@@ -453,7 +537,10 @@ fn test_non_admin_cannot_pause() {
     let admin = Address::generate(&env);
     let attacker = Address::generate(&env);
 
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
     client.set_emergency_pause(&attacker, &true);
 }
 
@@ -468,7 +555,10 @@ fn test_per_token_ltv_configuration() {
     mint(&env, &collateral_token, &user, USER_FUNDS);
 
     let admin = Address::generate(&env);
-    client.initialize(&admin, &collateral_token, &loan_token, &80, &85, &10, &50);
+    client.initialize(
+        &admin,
+        &lending_config(&collateral_token, &loan_token, 80, 85),
+    );
 
     // Stablecoin-like collateral: 90% LTV, above the 80% default.
     client.set_collateral_config(

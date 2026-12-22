@@ -5,9 +5,9 @@ set -e
 
 echo "🏛️ Building DAO Governance Smart Contract..."
 cd "$(dirname "$0")/../contracts/governance"
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
-WASM_PATH="../../target/wasm32-unknown-unknown/release/dao_governance.wasm"
+WASM_PATH="../../target/wasm32v1-none/release/dao_governance.wasm"
 
 echo "🚀 Deploying to Stellar Testnet..."
 CONTRACT_ID=$(stellar contract deploy \

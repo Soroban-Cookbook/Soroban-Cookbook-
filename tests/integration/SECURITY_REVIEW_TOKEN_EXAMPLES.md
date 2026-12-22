@@ -152,7 +152,7 @@ Added `tests/integration/tests/token_security_tests.rs`:
 ## 6. Verification Status
 
 `cargo test -p integration-tests`, `cargo test -p token-wrapper`, and
-`cargo build --target wasm32-unknown-unknown --release -p token-wrapper`
+`cargo build --target wasm32v1-none --release -p token-wrapper`
 (the acceptance criteria's stated verification commands) could **not** be
 run in the environment this change was authored in — the local disk was
 at 100% capacity (4.4 MB free of 136 GB) for the duration of this work, a

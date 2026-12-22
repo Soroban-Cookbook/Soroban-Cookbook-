@@ -136,10 +136,10 @@ To compile the contract into a WASM release target:
 
 ```bash
 # From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Or from the repository root
-cargo build -p vesting-management --target wasm32-unknown-unknown --release
+cargo build -p vesting-management --target wasm32v1-none --release
 ```
 
 ---

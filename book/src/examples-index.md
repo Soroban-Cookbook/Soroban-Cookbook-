@@ -558,7 +558,7 @@ router.mint_and_register(&admin, &recipient, &750, &key, &"metadata");
 ```
 
 ### 05 Diamond Security (Security-Focused)
-[View Source](../../examples/advanced/19-diamond-security)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/19-diamond-security)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -626,7 +626,7 @@ pub struct StrategyParams {
 ```
 
 ### 02 Swap Liquidity
-[View Source](../../examples/defi/10-swap-liquidity)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/10-swap-liquidity)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -635,7 +635,7 @@ pub struct StrategyParams {
 ```
 
 ### 03 Amm Price Oracle
-[View Source](../../examples/defi/11-amm-price-oracle)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/11-amm-price-oracle)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -644,7 +644,7 @@ pub struct StrategyParams {
 ```
 
 ### 03 Farming Pool
-[View Source](../../examples/defi/12-farming-pool)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/12-farming-pool)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -676,7 +676,7 @@ client.initialize(&ltv_ratio, &liquidation_threshold, &liquidation_incentive, &p
 ```
 
 ### 05 Amm Router
-[View Source](../../examples/defi/13-amm-router)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/13-amm-router)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -744,7 +744,7 @@ fn set_pool_active(env: Env, pool_id: u32, active: bool);
 ```
 
 ### 01 Nft Metadata
-[View Source](../../examples/nfts/02-nft-metadata)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nfts/02-nft-metadata)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -759,7 +759,7 @@ pub fn initialize(
 ```
 
 ### 02 Nft Marketplace
-[View Source](../../examples/nfts/04-nft-marketplace)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nfts/04-nft-marketplace)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -779,7 +779,7 @@ pub fn initialize(
 ## Governance
 
 ### 01 Voting Time Constraints
-[View Source](../../examples/governance/03-voting-time-constraints)
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/governance/03-voting-time-constraints)
 
 [Live Demo](https://soroban.stellar.org/docs)
 

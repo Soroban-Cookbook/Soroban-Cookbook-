@@ -69,7 +69,7 @@ cargo test -p vesting-contract
 
 ## Building the Example
 ```bash
-cargo build --target wasm32-unknown-unknown --release -p vesting-contract
+cargo build --target wasm32v1-none --release -p vesting-contract
 ```
 
 ## Security Considerations

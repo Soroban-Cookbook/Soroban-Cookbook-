@@ -455,7 +455,7 @@ cargo test -p gas-optimization
 cargo test -p gas-optimization test_optimization_1_instance_storage_initialization
 
 # Build WASM contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Check for linting issues
 cargo clippy --all-targets -- -D warnings

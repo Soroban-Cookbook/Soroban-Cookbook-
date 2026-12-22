@@ -26,14 +26,14 @@ contract in the playground builds against the same SDK version.
 
 ```bash
 # Add the Wasm target once
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Build a single example
 cargo build --manifest-path examples/basics/01-hello-world/Cargo.toml \
-            --target wasm32-unknown-unknown --release
+            --target wasm32v1-none --release
 
 # Build every workspace member
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 ```
 
 ## Testing Capability
@@ -95,7 +95,7 @@ cargo test --workspace --manifest-path examples/tokens/Cargo.toml
 To build every use-case example at once:
 
 ```bash
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 ```
 
 ## Documentation

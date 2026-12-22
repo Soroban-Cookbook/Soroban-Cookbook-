@@ -31,7 +31,7 @@ It focuses on four controls that teams usually layer together instead of treatin
 
 ```bash
 cd examples/advanced/17-bridge-security
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

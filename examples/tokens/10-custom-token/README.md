@@ -20,7 +20,7 @@ The contract builds on the SEP-41 token base (see `01-sep41-token`) and layers o
 
 | Function | Description |
 | --- | --- |
-| `initialize(admin, name, symbol, decimals, supply, threshold, signers)` | Initialize with admin, metadata, initial supply, and multi-sig configuration |
+| `initialize(admin, config)` | Initialize with admin and a `TokenConfig` (`name`, `symbol`, `decimals`, `initial_supply`, `threshold`, `signers`) |
 | `transfer(from, to, amount)` | Standard SEP-41 transfer |
 | `approve(owner, spender, amount)` | Standard SEP-41 approve |
 | `transfer_from(spender, owner, to, amount)` | Standard SEP-41 transfer_from |
@@ -34,7 +34,7 @@ The contract builds on the SEP-41 token base (see `01-sep41-token`) and layers o
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release -p custom-token
+cargo build --target wasm32v1-none --release -p custom-token
 
 # Test
 cargo test -p custom-token

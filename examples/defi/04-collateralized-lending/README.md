@@ -19,8 +19,19 @@ A Soroban smart contract implementing collateralized lending with comprehensive 
 ### Initialize
 
 ```rust
-client.initialize(&admin, &collateral_token, &loan_token, &ltv_ratio, &liquidation_threshold, &liquidation_incentive, &partial_liquidation_ratio);
+let config = LendingConfig {
+    collateral_token,
+    loan_token,
+    ltv_ratio: 80,
+    liquidation_threshold: 85,
+    liquidation_incentive: 10,
+    partial_liquidation_ratio: 50,
+};
+client.initialize(&admin, &config);
 ```
+
+`LendingConfig` groups the two token addresses and the four pool-wide risk
+parameters, so `initialize` takes the admin plus one config argument.
 
 Both tokens are SEP-41 assets. `deposit_collateral`/`withdraw_collateral` move
 `collateral_token` into and out of the contract; `borrow`/`repay` move

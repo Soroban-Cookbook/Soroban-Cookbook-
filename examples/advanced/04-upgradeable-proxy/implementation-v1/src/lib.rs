@@ -18,3 +18,6 @@ impl ImplementationV1 {
         a.checked_sub(b).unwrap_or_else(|| panic!("Underflow"))
     }
 }
+
+#[cfg(test)]
+mod test;

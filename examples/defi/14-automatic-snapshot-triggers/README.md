@@ -33,7 +33,7 @@ client.prune(&admin, &pool_id, &20000);
 
 ```bash
 cd examples/defi/14-automatic-snapshot-triggers
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test
