@@ -31,6 +31,20 @@ pub enum AmmError {
     Reentrancy = 10,
 }
 
+/// LP shares locked forever by the very first deposit.
+///
+/// The first deposit mints `sqrt(amount_x * amount_y)` shares, but only
+/// `sqrt(..) - MINIMUM_LIQUIDITY` go to the provider. The rest are counted in
+/// the total supply and credited to nobody, so they can never be redeemed.
+///
+/// Without this lock a first provider could deposit 1 unit of each token, hold
+/// 100% of a 1-share supply, then donate tokens straight to the contract to
+/// inflate the value of a share. Later deposits would round down to almost
+/// nothing and the donor would collect the difference. With the lock the supply
+/// can never fall below `MINIMUM_LIQUIDITY`, so a donation mostly benefits the
+/// locked shares and the attacker cannot recover it.
+pub const MINIMUM_LIQUIDITY: i128 = 1000;
+
 const FEE_NUMERATOR: i128 = 997;
 const FEE_DENOMINATOR: i128 = 1000;
 
@@ -85,6 +99,14 @@ impl ConstantProductAmm {
         Ok(())
     }
 
+    /// Deposit `amount_x` and `amount_y` and receive LP shares in return.
+    ///
+    /// The very first deposit sets the price. It mints `sqrt(x * y)` shares in
+    /// total, of which `MINIMUM_LIQUIDITY` are locked (counted in the supply but
+    /// held by no one) and the rest, `sqrt(x * y) - MINIMUM_LIQUIDITY`, go to the
+    /// provider, which is also the return value. A first deposit whose
+    /// `sqrt(x * y)` does not exceed `MINIMUM_LIQUIDITY` is rejected with
+    /// `InvalidAmount`.
     pub fn add_liquidity(
         env: Env,
         provider: Address,
@@ -105,19 +127,22 @@ impl ConstantProductAmm {
         let reserve_x = TokenClient::new(&env, &token_x).balance(&contract);
         let reserve_y = TokenClient::new(&env, &token_y).balance(&contract);
         let total_supply = read_total_supply(&env);
+        let is_first_deposit = total_supply == 0;
 
         // Checks: the ratio, share, and overflow checks all run before any
         // state changes, so a rejected deposit never mints LP shares.
-        let minted = if total_supply == 0 {
+        let minted = if is_first_deposit {
             let liquidity = integer_sqrt(
                 amount_x
                     .checked_mul(amount_y)
                     .ok_or(AmmError::ArithmeticOverflow)?,
             );
-            if liquidity <= 0 {
+            // The provider must be left with a positive share once
+            // MINIMUM_LIQUIDITY is set aside.
+            if liquidity <= MINIMUM_LIQUIDITY {
                 return Err(AmmError::InvalidAmount);
             }
-            liquidity
+            liquidity - MINIMUM_LIQUIDITY
         } else {
             if reserve_x == 0 || reserve_y == 0 {
                 return Err(AmmError::InsufficientLiquidity);
@@ -151,6 +176,9 @@ impl ConstantProductAmm {
         // Effects: the LP accounting is finalized before the external calls, so
         // reserves and LP supply can never be observed half-updated.
         mint_lp(&env, &provider, minted)?;
+        if is_first_deposit {
+            lock_lp(&env, MINIMUM_LIQUIDITY)?;
+        }
 
         // Interactions: the token transfers happen last. If either transfer
         // fails, Soroban rolls the whole invocation back, including the mint.
@@ -305,6 +333,18 @@ fn mint_lp(env: &Env, provider: &Address, amount: i128) -> Result<(), AmmError> 
         .checked_add(amount)
         .ok_or(AmmError::ArithmeticOverflow)?;
     set_lp_balance(env, provider, new_balance);
+    env.storage()
+        .instance()
+        .set(&DataKey::TotalSupply, &new_supply);
+    Ok(())
+}
+
+/// Add `amount` shares to the total supply without crediting any account. No
+/// balance holds them, so `burn_lp` can never remove them again.
+fn lock_lp(env: &Env, amount: i128) -> Result<(), AmmError> {
+    let new_supply = read_total_supply(env)
+        .checked_add(amount)
+        .ok_or(AmmError::ArithmeticOverflow)?;
     env.storage()
         .instance()
         .set(&DataKey::TotalSupply, &new_supply);
@@ -636,24 +676,121 @@ mod test {
     fn add_initial_liquidity_mints_lp_tokens() {
         let f = setup();
 
-        let minted = f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+        let minted = f.amm.add_liquidity(&f.alice, &2_000, &2_000);
 
-        assert_eq!(minted, 1_000);
+        // sqrt(2_000 * 2_000) = 2_000 shares exist; MINIMUM_LIQUIDITY of them
+        // are locked and the provider gets the rest.
+        assert_eq!(minted, 2_000 - MINIMUM_LIQUIDITY);
         assert_eq!(f.amm.lp_balance(&f.alice), 1_000);
-        assert_eq!(f.amm.total_supply(), 1_000);
-        assert_eq!(f.token_x.balance(&f.alice), 9_000);
-        assert_eq!(f.token_y.balance(&f.alice), 9_000);
+        assert_eq!(f.amm.total_supply(), 2_000);
+        assert_eq!(f.token_x.balance(&f.alice), 8_000);
+        assert_eq!(f.token_y.balance(&f.alice), 8_000);
 
         let (reserve_x, reserve_y) = f.amm.reserves();
-        assert_eq!(reserve_x, 1_000);
-        assert_eq!(reserve_y, 1_000);
+        assert_eq!(reserve_x, 2_000);
+        assert_eq!(reserve_y, 2_000);
+    }
+
+    #[test]
+    fn first_deposit_that_cannot_cover_the_minimum_is_rejected() {
+        let f = setup();
+
+        // 1 unit of each token is the deposit from the donation-attack report.
+        // sqrt(1 * 1) = 1 and sqrt(1_000 * 1_000) = sqrt(500 * 2_000) = 1_000
+        // do not exceed MINIMUM_LIQUIDITY, so nothing is left for the provider.
+        for (amount_x, amount_y) in [(1, 1), (1_000, 1_000), (500, 2_000)] {
+            assert_eq!(
+                f.amm.try_add_liquidity(&f.alice, &amount_x, &amount_y),
+                Err(Ok(AmmError::InvalidAmount))
+            );
+            assert_lock_released(&f);
+        }
+        assert_eq!(f.amm.total_supply(), 0);
+        assert_eq!(f.amm.lp_balance(&f.alice), 0);
+        assert_eq!(f.amm.reserves(), (0, 0));
+        assert_eq!(f.token_x.balance(&f.alice), 10_000);
+        assert_eq!(f.token_y.balance(&f.alice), 10_000);
+
+        // The smallest viable first deposit leaves the provider with one share.
+        assert_eq!(f.amm.add_liquidity(&f.alice, &1_001, &1_001), 1);
+        assert_eq!(f.amm.total_supply(), 1_001);
+    }
+
+    #[test]
+    fn locked_minimum_liquidity_can_never_be_withdrawn() {
+        let f = setup();
+        f.amm.add_liquidity(&f.alice, &2_000, &2_000);
+
+        // The locked shares are in the supply but on nobody's balance.
+        assert_eq!(
+            f.amm.total_supply() - f.amm.lp_balance(&f.alice),
+            MINIMUM_LIQUIDITY
+        );
+
+        // Alice redeems everything she holds...
+        assert_eq!(f.amm.remove_liquidity(&f.alice, &1_000), (1_000, 1_000));
+        assert_eq!(f.amm.lp_balance(&f.alice), 0);
+
+        // ...and the pool keeps the locked shares and the reserves behind them.
+        assert_eq!(f.amm.total_supply(), MINIMUM_LIQUIDITY);
+        assert_eq!(f.amm.reserves(), (1_000, 1_000));
+
+        // No account can burn them, so they cannot be pulled out.
+        assert_eq!(
+            f.amm.try_remove_liquidity(&f.alice, &1),
+            Err(Ok(AmmError::InsufficientLpBalance))
+        );
+        assert_eq!(
+            f.amm.try_remove_liquidity(&f.bob, &MINIMUM_LIQUIDITY),
+            Err(Ok(AmmError::InsufficientLpBalance))
+        );
+        assert_eq!(f.amm.reserves(), (1_000, 1_000));
+    }
+
+    #[test]
+    fn first_provider_cannot_drain_the_pool_with_a_donation() {
+        let f = setup();
+        let donation: i128 = 999_000;
+
+        // The attacker is alice. Give her enough to fund the whole attack.
+        f.token_x.mint(&f.alice, &1_000_000);
+        f.token_y.mint(&f.alice, &1_000_000);
+        let attacker_x_before = f.token_x.balance(&f.alice);
+        let attacker_y_before = f.token_y.balance(&f.alice);
+
+        // 1. Smallest first deposit the AMM accepts: the attacker gets 1 share
+        //    and the other 1_000 are locked. Before the fix, 1 unit of each
+        //    token minted the whole supply to the attacker.
+        assert_eq!(f.amm.add_liquidity(&f.alice, &1_001, &1_001), 1);
+        assert_eq!(f.amm.total_supply(), 1 + MINIMUM_LIQUIDITY);
+
+        // 2. Donate straight to the contract to inflate what one share is worth
+        //    (kept 1:1 so the victim can still deposit at the pool's ratio).
+        f.token_x.transfer(&f.alice, &f.amm.address, &donation);
+        f.token_y.transfer(&f.alice, &f.amm.address, &donation);
+        assert_eq!(f.amm.reserves(), (1_000_001, 1_000_001));
+
+        // 3. A victim deposits. Their share rounds down to 1 of 1_002.
+        assert_eq!(f.amm.add_liquidity(&f.bob, &1_998, &1_998), 1);
+
+        // 4. The attacker cashes out everything they can.
+        let (out_x, out_y) = f.amm.remove_liquidity(&f.alice, &1);
+
+        // The donation is stuck in the pool behind the locked shares, so the
+        // attack costs far more than it can ever take from the victim.
+        assert!(out_x < donation / 100 && out_y < donation / 100);
+        assert!(f.token_x.balance(&f.alice) < attacker_x_before - donation / 2);
+        assert!(f.token_y.balance(&f.alice) < attacker_y_before - donation / 2);
+        let (reserve_x, reserve_y) = f.amm.reserves();
+        assert!(reserve_x > donation && reserve_y > donation);
+        assert_eq!(f.amm.total_supply(), 1 + MINIMUM_LIQUIDITY);
     }
 
     #[test]
     fn add_liquidity_requires_exact_ratio() {
         let f = setup();
 
-        f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+        f.amm.add_liquidity(&f.alice, &2_000, &2_000);
         let _ = f
             .amm
             .try_add_liquidity(&f.alice, &1_000, &2_000)
@@ -663,7 +800,7 @@ mod test {
     #[test]
     fn add_liquidity_rejects_an_active_lock_without_moving_tokens() {
         let f = setup();
-        f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+        f.amm.add_liquidity(&f.alice, &2_000, &2_000);
         f.env.as_contract(&f.amm.address, || {
             f.env.storage().instance().set(&DataKey::Entered, &true);
         });
@@ -672,8 +809,8 @@ mod test {
             f.amm.try_add_liquidity(&f.bob, &1_000, &1_000),
             Err(Ok(AmmError::Reentrancy))
         );
-        assert_eq!(f.amm.reserves(), (1_000, 1_000));
-        assert_eq!(f.amm.total_supply(), 1_000);
+        assert_eq!(f.amm.reserves(), (2_000, 2_000));
+        assert_eq!(f.amm.total_supply(), 2_000);
         assert_eq!(f.amm.lp_balance(&f.bob), 0);
         assert_eq!(f.token_x.balance(&f.bob), 5_000);
         assert_eq!(f.token_y.balance(&f.bob), 5_000);
@@ -702,7 +839,7 @@ mod test {
             f.amm.try_remove_liquidity(&f.alice, &1_000),
             Err(Ok(AmmError::Reentrancy))
         );
-        assert_eq!(f.amm.lp_balance(&f.alice), 6_000);
+        assert_eq!(f.amm.lp_balance(&f.alice), 6_000 - MINIMUM_LIQUIDITY);
         assert_eq!(f.amm.total_supply(), 6_000);
         assert_eq!(f.amm.reserves(), (6_000, 6_000));
         assert_eq!(f.token_x.balance(&f.alice), 4_000);
@@ -752,15 +889,15 @@ mod test {
     #[test]
     fn add_liquidity_releases_the_lock_after_a_rejected_deposit() {
         let f = setup();
-        f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+        f.amm.add_liquidity(&f.alice, &2_000, &2_000);
 
         assert_eq!(
             f.amm.try_add_liquidity(&f.bob, &1_000, &2_000),
             Err(Ok(AmmError::RatioMismatch))
         );
         assert_lock_released(&f);
-        assert_eq!(f.amm.reserves(), (1_000, 1_000));
-        assert_eq!(f.amm.total_supply(), 1_000);
+        assert_eq!(f.amm.reserves(), (2_000, 2_000));
+        assert_eq!(f.amm.total_supply(), 2_000);
         assert_eq!(f.amm.lp_balance(&f.bob), 0);
         assert_eq!(f.token_x.balance(&f.bob), 5_000);
         assert_eq!(f.token_y.balance(&f.bob), 5_000);
@@ -776,15 +913,15 @@ mod test {
         // The token records the AMM's LP balance from inside the transfer.
         f.token_x.observe_amm(&f.amm.address);
 
-        let minted = f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+        let minted = f.amm.add_liquidity(&f.alice, &2_000, &2_000);
 
         assert_eq!(minted, 1_000);
         // The LP accounting was already finalized when the external call ran.
         // Transferring before the mint would still read 0 here.
         assert_eq!(f.token_x.observed_lp_balance(), 1_000);
-        assert_eq!(f.amm.total_supply(), 1_000);
+        assert_eq!(f.amm.total_supply(), 2_000);
         assert_eq!(f.amm.lp_balance(&f.alice), 1_000);
-        assert_eq!(f.amm.reserves(), (1_000, 1_000));
+        assert_eq!(f.amm.reserves(), (2_000, 2_000));
         assert_lock_released(&f);
     }
 
@@ -797,13 +934,13 @@ mod test {
             f.token_x
                 .set_hook(&f.amm.address, &f.bob, &f.token_x.address, &stage);
 
-            let minted = f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+            let minted = f.amm.add_liquidity(&f.alice, &2_000, &2_000);
 
             assert_eq!(minted, 1_000);
             assert_eq!(f.token_x.rejected_callbacks(), 1);
-            assert_eq!(f.amm.total_supply(), 1_000);
+            assert_eq!(f.amm.total_supply(), 2_000);
             assert_eq!(f.amm.lp_balance(&f.alice), 1_000);
-            assert_eq!(f.amm.reserves(), (1_000, 1_000));
+            assert_eq!(f.amm.reserves(), (2_000, 2_000));
             assert_lock_released(&f);
         }
     }
@@ -963,7 +1100,7 @@ mod test {
     fn snapshot_reserves_after_lp_mint_and_swap() {
         let f = setup();
 
-        let minted = f.amm.add_liquidity(&f.alice, &1_000, &1_000);
+        let minted = f.amm.add_liquidity(&f.alice, &2_000, &2_000);
         insta::assert_snapshot!(
             "reserves_after_lp_mint",
             format!(

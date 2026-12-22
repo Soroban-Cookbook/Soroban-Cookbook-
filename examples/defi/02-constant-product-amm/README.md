@@ -8,6 +8,7 @@ A Soroban implementation of a Uniswap V2-style constant product automated market
 - Add and remove liquidity in proportion to the current pool reserves
 - Swap with price impact and a 0.3% fee
 - Internal LP token minting, burning, and balance tracking
+- `MINIMUM_LIQUIDITY` (1000) LP shares locked forever on the first deposit
 - One reentrancy mutex shared by `add_liquidity`, `remove_liquidity`, and `swap`,
   held across authorization, reserve reads, and every transfer
 - Checks-effects-interactions ordering: LP accounting is finalized before the
@@ -16,11 +17,28 @@ A Soroban implementation of a Uniswap V2-style constant product automated market
 ## Contracts
 
 - `initialize(token_x: Address, token_y: Address)` — configure the pair once
-- `add_liquidity(provider: Address, amount_x: i128, amount_y: i128)`
+- `add_liquidity(provider: Address, amount_x: i128, amount_y: i128)` — returns the LP shares minted to `provider`
 - `remove_liquidity(provider: Address, lp_amount: i128)`
 - `swap(trader: Address, sell_token: Address, sell_amount: i128, min_buy_amount: i128)`
 - `lp_balance(provider: Address)` — check LP token shares
-- `total_supply()` — total LP token supply
+- `total_supply()` — total LP token supply, including the locked minimum
+
+## Minimum liquidity lock
+
+The first deposit mints `sqrt(amount_x * amount_y)` shares in total, but the
+provider only receives `sqrt(amount_x * amount_y) - MINIMUM_LIQUIDITY`. The
+`MINIMUM_LIQUIDITY` (1000) shares that remain are added to `total_supply()` and
+credited to no account, so nobody can ever redeem them. A first deposit with
+`sqrt(amount_x * amount_y) <= MINIMUM_LIQUIDITY` is rejected with
+`AmmError::InvalidAmount`.
+
+This closes the first-LP donation attack. Without the lock, a provider could
+deposit 1 unit of each token and own the whole 1-share supply, then donate
+tokens straight to the contract to make one share worth a large amount. Later
+depositors would round down to a tiny number of shares and the first provider
+would collect the difference. With the lock, the supply never drops below
+`MINIMUM_LIQUIDITY`, so a donation mostly lands behind shares nobody can claim
+and the attacker cannot get it back.
 
 ## Reentrancy and token assumptions
 

@@ -4,7 +4,7 @@
 use super::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
-    Address, BytesN, Env,
+    token, Address, BytesN, Env,
 };
 
 // ---------------------------------------------------------------------------
@@ -14,6 +14,7 @@ use soroban_sdk::{
 struct Ctx {
     env: Env,
     admin: Address,
+    token: Address,
     contract_id: Address,
 }
 
@@ -23,19 +24,40 @@ impl Ctx {
         env.mock_all_auths();
 
         let admin = Address::generate(&env);
+        let token = env
+            .register_stellar_asset_contract_v2(Address::generate(&env))
+            .address();
         let contract_id = env.register(DaoContract, ());
         let client = DaoContractClient::new(&env, &contract_id);
-        client.initialize(&admin, &min_quorum, &voting_duration, &exec_duration);
+        client.initialize(
+            &admin,
+            &token,
+            &min_quorum,
+            &voting_duration,
+            &exec_duration,
+        );
 
         Ctx {
             env,
             admin,
+            token,
             contract_id,
         }
     }
 
     fn client(&self) -> DaoContractClient<'_> {
         DaoContractClient::new(&self.env, &self.contract_id)
+    }
+
+    /// A fresh account holding `amount` of the treasury token.
+    fn funded_account(&self, amount: i128) -> Address {
+        let account = Address::generate(&self.env);
+        token::StellarAssetClient::new(&self.env, &self.token).mint(&account, &amount);
+        account
+    }
+
+    fn token_balance(&self, who: &Address) -> i128 {
+        token::Client::new(&self.env, &self.token).balance(who)
     }
 
     fn advance(&self, delta: u32) {
@@ -62,7 +84,7 @@ fn test_initialize_duplicate_fails() {
     let ctx = Ctx::new(100, 50, 100);
     let client = ctx.client();
 
-    let res = client.try_initialize(&ctx.admin, &100i128, &50u32, &100u32);
+    let res = client.try_initialize(&ctx.admin, &ctx.token, &100i128, &50u32, &100u32);
     assert!(res.is_err());
 }
 
@@ -74,13 +96,42 @@ fn test_initialize_duplicate_fails() {
 fn test_deposit_increases_balance() {
     let ctx = Ctx::new(10, 10, 20);
     let client = ctx.client();
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     assert_eq!(client.treasury_balance(), 1000);
 
     client.deposit(&depositor, &500i128);
     assert_eq!(client.treasury_balance(), 1500);
+}
+
+#[test]
+fn test_deposit_moves_real_tokens_into_contract() {
+    let ctx = Ctx::new(10, 10, 20);
+    let client = ctx.client();
+    let depositor = ctx.funded_account(2_000i128);
+
+    client.deposit(&depositor, &1000i128);
+
+    // The tokens left the depositor and now sit in the DAO contract.
+    assert_eq!(ctx.token_balance(&depositor), 1_000);
+    assert_eq!(ctx.token_balance(&ctx.contract_id), 1_000);
+    assert_eq!(client.treasury_balance(), 1_000);
+}
+
+#[test]
+fn test_deposit_without_tokens_fails() {
+    let ctx = Ctx::new(10, 10, 20);
+    let client = ctx.client();
+    let depositor = ctx.funded_account(100i128);
+
+    // The depositor only holds 100 tokens, so a 1000 deposit cannot succeed
+    // and must not be recorded.
+    let res = client.try_deposit(&depositor, &1000i128);
+    assert!(res.is_err());
+    assert_eq!(client.treasury_balance(), 0);
+    assert_eq!(ctx.token_balance(&depositor), 100);
+    assert_eq!(ctx.token_balance(&ctx.contract_id), 0);
 }
 
 #[test]
@@ -337,7 +388,7 @@ fn test_execute_transfer_proposal_success() {
     let executor = Address::generate(&ctx.env);
     let voter = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     // Fund the treasury
     client.deposit(&depositor, &1000i128);
@@ -355,6 +406,31 @@ fn test_execute_transfer_proposal_success() {
 }
 
 #[test]
+fn test_execute_transfer_pays_recipient_real_tokens() {
+    let ctx = Ctx::new(1, 50, 100);
+    let client = ctx.client();
+    let proposer = Address::generate(&ctx.env);
+    let executor = Address::generate(&ctx.env);
+    let voter = Address::generate(&ctx.env);
+    let recipient = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(1000i128);
+
+    client.deposit(&depositor, &1000i128);
+    assert_eq!(ctx.token_balance(&ctx.contract_id), 1_000);
+    assert_eq!(ctx.token_balance(&recipient), 0);
+
+    let id = client.propose_transfer(&proposer, &recipient, &300i128);
+    client.vote(&voter, &id, &true, &100i128);
+    ctx.advance(51);
+    client.execute(&executor, &id);
+
+    // 300 tokens moved from the contract to the recipient.
+    assert_eq!(ctx.token_balance(&recipient), 300);
+    assert_eq!(ctx.token_balance(&ctx.contract_id), 700);
+    assert_eq!(client.treasury_balance(), 700);
+}
+
+#[test]
 fn test_execute_fails_when_voting_not_ended() {
     let ctx = Ctx::new(10, 50, 100);
     let client = ctx.client();
@@ -362,7 +438,7 @@ fn test_execute_fails_when_voting_not_ended() {
     let executor = Address::generate(&ctx.env);
     let voter = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     let id = client.propose_transfer(&proposer, &recipient, &100i128);
@@ -381,7 +457,7 @@ fn test_execute_fails_insufficient_treasury() {
     let executor = Address::generate(&ctx.env);
     let voter = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     // Fund treasury with only 50
     client.deposit(&depositor, &50i128);
@@ -402,7 +478,7 @@ fn test_execute_fails_when_proposal_failed() {
     let proposer = Address::generate(&ctx.env);
     let executor = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     let id = client.propose_transfer(&proposer, &recipient, &100i128);
@@ -421,7 +497,7 @@ fn test_execute_fails_when_already_executed() {
     let executor = Address::generate(&ctx.env);
     let voter = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     let id = client.propose_transfer(&proposer, &recipient, &100i128);
@@ -442,7 +518,7 @@ fn test_execute_fails_after_exec_window_expires() {
     let executor = Address::generate(&ctx.env);
     let voter = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     let id = client.propose_transfer(&proposer, &recipient, &100i128);
@@ -506,7 +582,7 @@ fn test_cancel_executed_proposal_fails() {
     let executor = Address::generate(&ctx.env);
     let voter = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     let id = client.propose_transfer(&proposer, &recipient, &100i128);
@@ -572,7 +648,7 @@ fn test_multiple_voters_weighted_correctly() {
     let v2 = Address::generate(&ctx.env);
     let v3 = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
     let id = client.propose_transfer(&proposer, &recipient, &50i128);
@@ -601,7 +677,7 @@ fn test_treasury_balance_after_multiple_transfers() {
     let voter = Address::generate(&ctx.env);
     let executor = Address::generate(&ctx.env);
     let recipient = Address::generate(&ctx.env);
-    let depositor = Address::generate(&ctx.env);
+    let depositor = ctx.funded_account(10_000i128);
 
     client.deposit(&depositor, &1000i128);
 

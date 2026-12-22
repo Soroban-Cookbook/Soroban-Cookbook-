@@ -73,9 +73,10 @@ fn test_constant_product_amm_add_liquidity_and_swap() {
     amm.initialize(&token_x.address(), &token_y.address());
 
     // The first provider sets the price ratio and receives the LP tokens.
+    // MINIMUM_LIQUIDITY of the 10_000 shares are locked and not given to alice.
     let liquidity = amm.add_liquidity(&alice, &10_000, &10_000);
-    assert_eq!(liquidity, 10_000);
-    assert_eq!(amm.lp_balance(&alice), 10_000);
+    assert_eq!(liquidity, 10_000 - constant_product_amm::MINIMUM_LIQUIDITY);
+    assert_eq!(amm.lp_balance(&alice), liquidity);
     assert_eq!(amm.total_supply(), 10_000);
     assert_eq!(amm.reserves(), (10_000, 10_000));
 
@@ -633,7 +634,11 @@ fn test_dao_treasury_proposal_lifecycle() {
     let voter = Address::generate(&env);
     let recipient = Address::generate(&env);
 
-    client.initialize(&admin, &1, &10, &20);
+    let treasury_token = env
+        .register_stellar_asset_contract_v2(Address::generate(&env))
+        .address();
+    token::StellarAssetClient::new(&env, &treasury_token).mint(&proposer, &1_000);
+    client.initialize(&admin, &treasury_token, &1, &10, &20);
     client.deposit(&proposer, &1_000);
     assert_eq!(client.treasury_balance(), 1_000);
 
@@ -687,7 +692,10 @@ fn test_dao_treasury_requires_quorum() {
     let proposer = Address::generate(&env);
     let voter = Address::generate(&env);
 
-    client.initialize(&admin, &100, &10, &20);
+    let treasury_token = env
+        .register_stellar_asset_contract_v2(Address::generate(&env))
+        .address();
+    client.initialize(&admin, &treasury_token, &100, &10, &20);
     let proposal_id = client.propose_transfer(&proposer, &proposer, &100);
     client.vote(&voter, &proposal_id, &true, &10);
 

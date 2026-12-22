@@ -1,7 +1,9 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
 
-use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, Symbol, Vec};
+use soroban_sdk::{
+    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol, Vec,
+};
 
 // ---------------------------------------------------------------------------
 // Role-Based Access Control (RBAC) Modifiers
@@ -79,6 +81,19 @@ pub const ROLE_ADMIN: Symbol = symbol_short!("ADMIN");
 pub const ROLE_MINTER: Symbol = symbol_short!("MINTER");
 /// Allowed to pause/unpause the contract.
 pub const ROLE_PAUSER: Symbol = symbol_short!("PAUSER");
+
+// ---------------------------------------------------------------------------
+// Errors
+// ---------------------------------------------------------------------------
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum RbacError {
+    /// The change would remove the last remaining ADMIN, leaving nobody able
+    /// to call `grant_role` again.
+    LastAdmin = 1,
+}
 
 // ---------------------------------------------------------------------------
 // Storage keys
@@ -172,7 +187,22 @@ impl RbacContract {
     }
 
     /// Revoke `role` from `account`. Caller must hold ADMIN.
-    pub fn revoke_role(env: Env, caller: Address, role: Symbol, account: Address) {
+    ///
+    /// # Last-admin guard
+    ///
+    /// Only ADMIN can call `grant_role`, so a contract with zero admins can
+    /// never grant anything again. To avoid bricking the contract, removing
+    /// the final ADMIN fails with [`RbacError::LastAdmin`]. Grant ADMIN to a
+    /// successor first, then remove the old admin. The check runs on the
+    /// member list *after* the removal (see `ensure_admin_remains`), so
+    /// revoking from an account that does not hold ADMIN is still a no-op.
+    /// `renounce_role` applies the same guard.
+    pub fn revoke_role(
+        env: Env,
+        caller: Address,
+        role: Symbol,
+        account: Address,
+    ) -> Result<(), RbacError> {
         caller.require_auth();
         Self::only_role(&env, &caller, ROLE_ADMIN);
 
@@ -190,6 +220,7 @@ impl RbacContract {
                 updated.push_back(m);
             }
         }
+        Self::ensure_admin_remains(&role, &updated)?;
         env.storage().instance().set(&key, &updated);
 
         env.events().publish(
@@ -201,12 +232,15 @@ impl RbacContract {
                 timestamp: env.ledger().timestamp(),
             },
         );
+        Ok(())
     }
 
     /// Renounce a role the caller currently holds.
     ///
     /// Useful for self-service role removal without requiring an admin.
-    pub fn renounce_role(env: Env, caller: Address, role: Symbol) {
+    /// The last ADMIN cannot renounce; see the last-admin guard on
+    /// `revoke_role`.
+    pub fn renounce_role(env: Env, caller: Address, role: Symbol) -> Result<(), RbacError> {
         caller.require_auth();
 
         let key = DataKey::RoleMembers(role.clone());
@@ -222,6 +256,7 @@ impl RbacContract {
                 updated.push_back(m);
             }
         }
+        Self::ensure_admin_remains(&role, &updated)?;
         env.storage().instance().set(&key, &updated);
 
         env.events().publish(
@@ -233,6 +268,7 @@ impl RbacContract {
                 timestamp: env.ledger().timestamp(),
             },
         );
+        Ok(())
     }
 
     // -----------------------------------------------------------------------
@@ -384,6 +420,15 @@ impl RbacContract {
     // -----------------------------------------------------------------------
     // Private helpers
     // -----------------------------------------------------------------------
+
+    /// Last-admin guard: fail if `remaining` (the member list that is about
+    /// to be stored for `role`) would leave the ADMIN role empty.
+    fn ensure_admin_remains(role: &Symbol, remaining: &Vec<Address>) -> Result<(), RbacError> {
+        if *role == ROLE_ADMIN && remaining.is_empty() {
+            return Err(RbacError::LastAdmin);
+        }
+        Ok(())
+    }
 
     fn check_role(env: &Env, account: &Address, role: Symbol) -> bool {
         let members: Vec<Address> = env
