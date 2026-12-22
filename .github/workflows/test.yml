@@ -43,6 +43,25 @@ jobs:
       - name: Run Clippy
         run: ./scripts/ci-workspace.sh clippy --tests --lib --target x86_64-unknown-linux-gnu -- -D warnings
 
+  changelog:
+    name: Changelog Entry
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for CHANGELOG entry
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" == *"[skip changelog]"* ]]; then
+            echo "Skipping changelog check: PR title contains [skip changelog]"
+            exit 0
+          fi
+          ./scripts/check-changelog.sh "origin/${{ github.base_ref }}" "$GITHUB_SHA"
+
   smoke:
     name: Smoke Tests
     runs-on: ubuntu-latest
