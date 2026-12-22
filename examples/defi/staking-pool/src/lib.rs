@@ -1,5 +1,17 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
+//! Lockup-tier staking pool (crate `staking-pool-legacy`).
+//!
+//! **Not the canonical staking example.** The canonical example is
+//! `examples/defi/07-staking-pool` (crate `staking-pool`), which accrues rewards
+//! continuously through a `reward_per_share` accumulator and moves real SEP-41
+//! tokens on stake/unstake/claim.
+//!
+//! This crate implements a *different* design and is kept for comparison:
+//! fixed 30 / 90 / 180-day lockup terms, a tiered maturity boost
+//! (0% / 10% / 25%), and a 20% penalty for withdrawing before maturity.
+//! Use it only when you specifically need explicit lockup terms with an
+//! early-exit penalty. See `README.md` for a line-by-line comparison.
 
 use soroban_sdk::{
     contract, contractimpl, contracttype, symbol_short, token, Address, Env, Symbol, Vec,
