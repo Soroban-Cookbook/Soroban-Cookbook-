@@ -9254,10 +9254,11 @@ cargo test
 <h2 id="next-09--vault-strategies"><a class="header" href="#next-09--vault-strategies">Next: <a href="examples/defi/./09-vault-strategies.html">09 · Vault Strategies</a></a></h2>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="09--vault-strategies"><a class="header" href="#09--vault-strategies">09 · Vault Strategies</a></h1>
 <p><strong>Source:</strong> <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/09-vault-strategies"><code>examples/defi/09-vault-strategies/</code></a></p>
-<p>A yield-bearing vault that supports three pluggable strategies — Conservative (~3 % APY), Balanced (~8 % APY), and Aggressive (~20 % APY). The admin can switch the active strategy, subject to TVL circuit-breakers and allocation caps.</p>
+<p>A yield-bearing vault that supports three pluggable strategies — Conservative (~3 % APY), Balanced (~8 % APY), and Aggressive (~20 % APY). The admin can switch the active strategy, subject to TVL circuit-breakers and allocation caps. Deposits and withdrawals move real tokens through a SAC-compliant token set at initialization.</p>
 <h2 id="what-youll-learn-9"><a class="header" href="#what-youll-learn-9">What You'll Learn</a></h2>
 <ul>
 <li>The pluggable strategy interface (<code>StrategyParams</code> + <code>StrategyType</code>)</li>
+<li>Real token custody: <code>initialize</code> takes a token address; deposits pull and withdrawals push tokens via <code>token::Client::transfer</code></li>
 <li>TVL circuit-breaker: strategy switch blocked if total value at risk exceeds a threshold</li>
 <li>Emergency pause: deposits blocked, withdrawals always open</li>
 <li>Basis-point allocation caps per strategy</li>
@@ -9273,10 +9274,14 @@ cargo test
 <h2 id="quick-code-12"><a class="header" href="#quick-code-12">Quick Code</a></h2>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>client.deposit(&amp;user, &amp;10_000_i128);
+</span>// Token the vault custodies (any SAC-compliant token contract)
+client.initialize(&amp;admin, &amp;token, &amp;StrategyType::Conservative);
+
+token_admin.mint(&amp;user, &amp;10_000_i128);      // fund the depositor
+client.deposit(&amp;user, &amp;10_000_i128);        // pulls tokens into the vault
 client.switch_strategy(&amp;admin, &amp;StrategyType::Balanced);
-let yield_est = client.estimate_yield(&amp;10_000_i128, &amp;365u64);
-client.withdraw(&amp;user, &amp;shares);
+let yield_est = client.estimate_yield(&amp;10_000_i128, &amp;365);
+client.withdraw(&amp;user, &amp;10_000_i128);       // pushes tokens back to the user
 <span class="boring">}</span></code></pre></pre>
 <h2 id="run-the-example-8"><a class="header" href="#run-the-example-8">Run the Example</a></h2>
 <pre><code class="language-bash">cd examples/defi/09-vault-strategies
