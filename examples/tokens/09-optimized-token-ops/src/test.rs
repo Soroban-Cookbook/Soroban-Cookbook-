@@ -47,12 +47,12 @@ fn test_batch_transfer_naive_completes() {
 
     env.mock_all_auths();
     client.initialize(&owner, &1000);
-    client.batch_transfer_naive(&owner, &payments).unwrap();
+    client.batch_transfer_naive(&owner, &payments);
 
-    assert_eq!(client.balance(&owner), 450);
-    assert_eq!(client.balance(&payments[0].recipient), 100);
-    assert_eq!(client.balance(&payments[1].recipient), 150);
-    assert_eq!(client.balance(&payments[2].recipient), 250);
+    assert_eq!(client.balance(&owner), 500);
+    assert_eq!(client.balance(&payments.get(0).unwrap().recipient), 100);
+    assert_eq!(client.balance(&payments.get(1).unwrap().recipient), 150);
+    assert_eq!(client.balance(&payments.get(2).unwrap().recipient), 250);
 }
 
 #[test]
@@ -64,12 +64,29 @@ fn test_batch_transfer_optimized_completes() {
 
     env.mock_all_auths();
     client.initialize(&owner, &1000);
-    client.batch_transfer_optimized(&owner, &payments).unwrap();
+    client.batch_transfer_optimized(&owner, &payments);
 
-    assert_eq!(client.balance(&owner), 450);
-    assert_eq!(client.balance(&payments[0].recipient), 100);
-    assert_eq!(client.balance(&payments[1].recipient), 150);
-    assert_eq!(client.balance(&payments[2].recipient), 250);
+    assert_eq!(client.balance(&owner), 500);
+    assert_eq!(client.balance(&payments.get(0).unwrap().recipient), 100);
+    assert_eq!(client.balance(&payments.get(1).unwrap().recipient), 150);
+    assert_eq!(client.balance(&payments.get(2).unwrap().recipient), 250);
+}
+
+#[test]
+fn test_batch_transfer_rejects_overspend() {
+    let env = Env::default();
+    let client = setup(&env);
+    let owner = Address::generate(&env);
+    let payments = sample_payments(&env);
+
+    env.mock_all_auths();
+    client.initialize(&owner, &100);
+
+    assert!(client.try_batch_transfer_naive(&owner, &payments).is_err());
+    assert!(client
+        .try_batch_transfer_optimized(&owner, &payments)
+        .is_err());
+    assert_eq!(client.balance(&owner), 100);
 }
 
 #[test]
@@ -84,7 +101,7 @@ fn test_batch_transfer_benchmarks() {
 
     println!("--- Naive Batch Transfer Benchmark ---");
     env.budget().reset_default();
-    client.batch_transfer_naive(&owner, &payments).unwrap();
+    client.batch_transfer_naive(&owner, &payments);
     env.budget().print();
 
     let env = Env::default();
@@ -97,6 +114,6 @@ fn test_batch_transfer_benchmarks() {
 
     println!("--- Optimized Batch Transfer Benchmark ---");
     env.budget().reset_default();
-    client.batch_transfer_optimized(&owner, &payments).unwrap();
+    client.batch_transfer_optimized(&owner, &payments);
     env.budget().print();
 }

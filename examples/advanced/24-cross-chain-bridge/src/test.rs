@@ -33,6 +33,36 @@ impl MockTokenContract {
         env.storage()
             .instance()
             .set(&balance_key, &(balance + amount));
+        let total_supply: i128 = env
+            .storage()
+            .instance()
+            .get(&symbol_short!("supply"))
+            .unwrap_or(0);
+        env.storage()
+            .instance()
+            .set(&symbol_short!("supply"), &(total_supply + amount));
+    }
+
+    pub fn burn(env: Env, from: Address, amount: i128) {
+        from.require_auth();
+
+        let balance_key = (symbol_short!("balance"), from.clone());
+        let balance: i128 = env.storage().instance().get(&balance_key).unwrap_or(0);
+        if balance < amount {
+            panic!("Insufficient balance");
+        }
+        env.storage()
+            .instance()
+            .set(&balance_key, &(balance - amount));
+
+        let total_supply: i128 = env
+            .storage()
+            .instance()
+            .get(&symbol_short!("supply"))
+            .unwrap_or(0);
+        env.storage()
+            .instance()
+            .set(&symbol_short!("supply"), &(total_supply - amount));
     }
 
     pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
@@ -60,6 +90,13 @@ impl MockTokenContract {
         env.storage()
             .instance()
             .get(&(symbol_short!("balance"), address))
+            .unwrap_or(0)
+    }
+
+    pub fn total_supply(env: Env) -> i128 {
+        env.storage()
+            .instance()
+            .get(&symbol_short!("supply"))
             .unwrap_or(0)
     }
 }
@@ -202,6 +239,8 @@ fn test_lock_tokens() {
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
+
+    token_client.initialize(&bridge_id);
 
     // Mint tokens to sender
     let sender = Address::generate(&env);
@@ -389,9 +428,10 @@ fn test_burn_tokens() {
         &300i128,
     );
 
-    // Verify balances
+    // Verify the sender's tokens were burned, not transferred into a bridge reserve.
     assert_eq!(get_token_balance(&env, &token_id, &sender), 700);
-    assert_eq!(get_token_balance(&env, &token_id, &bridge_id), 300);
+    assert_eq!(get_token_balance(&env, &token_id, &bridge_id), 0);
+    assert_eq!(token_client.total_supply(), 700);
 
     // Verify nonce
     assert_eq!(bridge_client.get_nonce(), 1);
@@ -427,10 +467,8 @@ fn test_mint_tokens() {
     env.mock_all_auths();
 
     // Setup token
-    let token_admin = Address::generate(&env);
     let token_id = env.register_contract(None, MockTokenContract);
     let token_client = MockTokenContractClient::new(&env, &token_id);
-    token_client.initialize(&token_admin);
 
     // Setup bridge
     let bridge_admin = Address::generate(&env);
@@ -440,9 +478,13 @@ fn test_mint_tokens() {
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
-
-    // Mint tokens to bridge for reserve
-    token_client.mint(&bridge_id, &1000i128);
+    token_client.initialize(&bridge_id);
+    bridge_client.map_token(
+        &bridge_admin,
+        &symbol_short!("ethereum"),
+        &token_id,
+        &token_id,
+    );
 
     // Create transfer
     let recipient = Address::generate(&env);
@@ -467,9 +509,10 @@ fn test_mint_tokens() {
     // Mint tokens
     bridge_client.mint_tokens(&transfer, &signatures);
 
-    // Verify recipient balance
+    // Verify tokens were minted into circulation instead of drawn from a reserve.
     assert_eq!(get_token_balance(&env, &token_id, &recipient), 200);
-    assert_eq!(get_token_balance(&env, &token_id, &bridge_id), 800);
+    assert_eq!(get_token_balance(&env, &token_id, &bridge_id), 0);
+    assert_eq!(token_client.total_supply(), 200);
 }
 
 #[test]
@@ -479,10 +522,8 @@ fn test_mint_duplicate_transfer_panics() {
     env.mock_all_auths();
 
     // Setup token and bridge
-    let token_admin = Address::generate(&env);
     let token_id = env.register_contract(None, MockTokenContract);
     let token_client = MockTokenContractClient::new(&env, &token_id);
-    token_client.initialize(&token_admin);
 
     let bridge_admin = Address::generate(&env);
     let (signer, validator) = validator_keypair(&env, 1);
@@ -491,8 +532,13 @@ fn test_mint_duplicate_transfer_panics() {
     let bridge_id = env.register_contract(None, CrossChainBridgeContract);
     let bridge_client = CrossChainBridgeContractClient::new(&env, &bridge_id);
     bridge_client.initialize(&bridge_admin, &validators, &1u32);
-
-    token_client.mint(&bridge_id, &1000i128);
+    token_client.initialize(&bridge_id);
+    bridge_client.map_token(
+        &bridge_admin,
+        &symbol_short!("ethereum"),
+        &token_id,
+        &token_id,
+    );
 
     // Create transfer
     let transfer = BridgeTransfer {

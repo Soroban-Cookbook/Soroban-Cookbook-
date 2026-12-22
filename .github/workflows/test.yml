@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 env:
-  RUST_VERSION: stable
+  RUST_VERSION: "1.96.0"
   # Examples still call the deprecated Events::publish API behind
   # #![allow(deprecated)]; allow while migrating off it (see CHANGELOG.md).
   RUSTFLAGS: "-D warnings -A deprecated"
@@ -39,7 +39,7 @@ jobs:
         with:
           toolchain: ${{ env.RUST_VERSION }}
           components: clippy
-          target: wasm32-unknown-unknown
+          target: wasm32v1-none
 
       - name: Run Clippy
         run: ./scripts/ci-workspace.sh clippy --tests --lib --target x86_64-unknown-linux-gnu -- -D warnings
@@ -97,7 +97,7 @@ jobs:
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           toolchain: ${{ env.RUST_VERSION }}
-          target: wasm32-unknown-unknown
+          target: wasm32v1-none
 
       - name: Cache cargo registry
         uses: actions/cache@v6

@@ -95,7 +95,7 @@ Closes #
 - [ ] Code formatting passes: `cargo fmt --all --check`
 - [ ] Linting passes with no warnings: `cargo clippy --workspace --all-targets --all-features -- -D warnings`
 - [ ] All tests pass: `cargo test --workspace --all-features`
-- [ ] WASM build succeeds: `cargo build --workspace --target wasm32-unknown-unknown --release`
+- [ ] WASM build succeeds: `cargo build --workspace --target wasm32v1-none --release`
 
 ### Breaking Changes
 - [ ] Breaking changes are documented in this PR description under a **Breaking Changes** heading (or N/A)
