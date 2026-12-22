@@ -70,9 +70,16 @@ pub enum FactoryDataKey {
     /// Ordered list of registered template IDs.
     TemplateIds,
     /// All deployed instances (across all templates).
+    ///
+    /// Deprecated: kept only so existing stored keys keep their encoding.
+    /// Deployments are now stored one entry per index (see `Instance(u32)`).
     Instances,
     FeeToken,
     DeployFee,
+    /// Number of deployed instances recorded so far (append index).
+    DeploymentCount,
+    /// Individual deployed instance record stored in persistent storage.
+    Instance(u32),
 }
 
 // ---------------------------------------------------------------------------
@@ -203,16 +210,11 @@ impl AjoFactory {
             .instance()
             .set(&FactoryDataKey::DeployFee, &deploy_fee);
 
-        // Legacy list kept for backward-compat with `get_deployed_ajos`.
-        let ajos: Vec<Address> = Vec::new(&env);
+        // Deployments are stored individually in persistent storage; the
+        // counter is the next append index.
         env.storage()
             .instance()
-            .set(&FactoryDataKey::DeployedAjos, &ajos);
-
-        let instances: Vec<InstanceRecord> = Vec::new(&env);
-        env.storage()
-            .instance()
-            .set(&FactoryDataKey::Instances, &instances);
+            .set(&FactoryDataKey::DeploymentCount, &0u32);
 
         // Register the default Ajo template.
         let mut ids: Vec<Symbol> = Vec::new(&env);
@@ -393,14 +395,8 @@ impl AjoFactory {
 
         Self::collect_fee(&env, &creator)?;
 
-        let mut instances: Vec<InstanceRecord> = env
-            .storage()
-            .instance()
-            .get(&FactoryDataKey::Instances)
-            .unwrap_or(Vec::new(&env));
-
-        let nonce = instances.len();
-        let salt_preimage = DeploySalt::Instance(creator.clone(), nonce);
+        let index = deployment_count(&env);
+        let salt_preimage = DeploySalt::Instance(creator.clone(), index);
         let salt = env.crypto().sha256(&salt_preimage.to_xdr(&env));
 
         let deployed_address = env
@@ -421,10 +417,7 @@ impl AjoFactory {
             template_id: template_id.clone(),
             creator: creator.clone(),
         };
-        instances.push_back(record);
-        env.storage()
-            .instance()
-            .set(&FactoryDataKey::Instances, &instances);
+        store_instance(&env, index, record);
 
         env.events().publish(
             (
@@ -460,22 +453,10 @@ impl AjoFactory {
             .get(&FactoryDataKey::WasmHash)
             .ok_or(FactoryError::NotInitialized)?;
 
-        let mut ajos: Vec<Address> = env
-            .storage()
-            .instance()
-            .get(&FactoryDataKey::DeployedAjos)
-            .unwrap_or(Vec::new(&env));
-
-        let mut instances: Vec<InstanceRecord> = env
-            .storage()
-            .instance()
-            .get(&FactoryDataKey::Instances)
-            .unwrap_or(Vec::new(&env));
-
         Self::collect_fee(&env, &creator)?;
 
-        let nonce = ajos.len();
-        let salt_preimage = DeploySalt::Ajo(creator.clone(), nonce);
+        let index = deployment_count(&env);
+        let salt_preimage = DeploySalt::Ajo(creator.clone(), index);
         let salt = env.crypto().sha256(&salt_preimage.to_xdr(&env));
 
         let deployed_address = env.deployer().with_current_contract(salt).deploy(wasm_hash);
@@ -483,20 +464,12 @@ impl AjoFactory {
         let ajo_client = AjoClient::new(&env, &deployed_address);
         ajo_client.initialize(&amount, &max_members, &creator);
 
-        ajos.push_back(deployed_address.clone());
-        env.storage()
-            .instance()
-            .set(&FactoryDataKey::DeployedAjos, &ajos);
-
         let record = InstanceRecord {
             address: deployed_address.clone(),
             template_id: TEMPLATE_AJO,
             creator: creator.clone(),
         };
-        instances.push_back(record);
-        env.storage()
-            .instance()
-            .set(&FactoryDataKey::Instances, &instances);
+        store_instance(&env, index, record);
 
         env.events().publish(
             (symbol_short!("Created"), deployed_address.clone()),
@@ -511,20 +484,83 @@ impl AjoFactory {
     // -----------------------------------------------------------------------
 
     /// All deployed Ajo addresses (legacy).
+    ///
+    /// Reads from the indexed persistent deployment records. New callers
+    /// should use [`list_instances`](Self::list_instances) to page results.
     pub fn get_deployed_ajos(env: Env) -> Vec<Address> {
-        env.storage()
-            .instance()
-            .get(&FactoryDataKey::DeployedAjos)
-            .unwrap_or(Vec::new(&env))
+        let total = deployment_count(&env);
+        let records = Self::list_instances(env.clone(), 0, total);
+        let mut ajos = Vec::new(&env);
+        for record in records.iter() {
+            if record.template_id == TEMPLATE_AJO {
+                ajos.push_back(record.address);
+            }
+        }
+        ajos
     }
 
-    /// All deployed instances across all templates.
+    /// All deployed instances across all templates (legacy).
+    ///
+    /// Reads from the indexed persistent deployment records. New callers
+    /// should use [`list_instances`](Self::list_instances) to page results.
     pub fn get_deployed_instances(env: Env) -> Vec<InstanceRecord> {
-        env.storage()
-            .instance()
-            .get(&FactoryDataKey::Instances)
-            .unwrap_or(Vec::new(&env))
+        let total = deployment_count(&env);
+        Self::list_instances(env, 0, total)
     }
+
+    /// Return a paginated slice of deployed instances.
+    ///
+    /// `offset` is the zero-based start index and `limit` is the maximum number
+    /// of records to return. An offset past the end or a zero limit yields an
+    /// empty `Vec`. Instances are stored one persistent entry per index, so
+    /// this reads only the requested page.
+    pub fn list_instances(env: Env, offset: u32, limit: u32) -> Vec<InstanceRecord> {
+        let mut out = Vec::new(&env);
+        if limit == 0 {
+            return out;
+        }
+        let total = deployment_count(&env);
+        if offset >= total {
+            return out;
+        }
+        let end = offset.saturating_add(limit).min(total);
+        let mut index = offset;
+        while index < end {
+            if let Some(record) = env
+                .storage()
+                .persistent()
+                .get::<_, InstanceRecord>(&FactoryDataKey::Instance(index))
+            {
+                out.push_back(record);
+            }
+            index = index.saturating_add(1);
+        }
+        out
+    }
+}
+
+// Bounded TTL values for individual persistent deployment records.
+const INSTANCE_TTL_THRESHOLD: u32 = 17_280;
+const INSTANCE_TTL_EXTEND: u32 = 120_960;
+
+/// Read the next append index from instance storage.
+fn deployment_count(env: &Env) -> u32 {
+    env.storage()
+        .instance()
+        .get(&FactoryDataKey::DeploymentCount)
+        .unwrap_or(0)
+}
+
+/// Write one deployment record to persistent storage and advance the counter.
+fn store_instance(env: &Env, index: u32, record: InstanceRecord) {
+    let key = FactoryDataKey::Instance(index);
+    env.storage().persistent().set(&key, &record);
+    env.storage()
+        .persistent()
+        .extend_ttl(&key, INSTANCE_TTL_THRESHOLD, INSTANCE_TTL_EXTEND);
+    env.storage()
+        .instance()
+        .set(&FactoryDataKey::DeploymentCount, &index.saturating_add(1));
 }
 
 // Re-export the template contract for WASM upload in tests.
