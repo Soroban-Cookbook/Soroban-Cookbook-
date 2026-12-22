@@ -4,12 +4,21 @@
 
 # Getting Started
 
+- [Prerequisites](./getting-started/prerequisites.md)
+- [Installation](./getting-started/installation.md)
 - [Setup Environment](./guides/getting-started.md)
 - [macOS Setup Guide](./guides/macos-setup.md)
+
+# Core Concepts
+
+- [Smart Contracts](./core-concepts/smart-contracts.md)
+- [Transactions](./core-concepts/transactions.md)
+- [Tokens](./core-concepts/tokens.md)
 
 # Community
 
 - [Community Calls](./community-calls.md)
+- [Contributors](./contributors.md)
 
 # Guides
 
@@ -61,6 +70,7 @@
 - [Off-chain Signatures](./examples/off-chain-signatures.md)
 - [Diamond Pattern (canonical)](./examples/advanced/38-diamond-pattern.md)
 - [Diamond Security (security-focused)](./examples/advanced/19-diamond-security.md)
+- [Diamond Security (security controls)](./examples/advanced/05-diamond-security/README.md)
 - [Diamond Facets (router orchestration)](./examples/advanced/18-diamond-facets.md)
 
 # Use Cases
@@ -133,8 +143,15 @@
 
 - [Documentation Analytics](./docs/documentation-analytics.md)
 
+# Troubleshooting
+
+- [FAQ](./troubleshooting/faq.md)
+- [Troubleshooting Guide](./docs/troubleshooting.md)
+
 # API Reference
 
+- [RPC Methods](./api-reference/rpc-methods.md)
+- [Soroban SDK Reference](./api-reference/soroban-sdk.md)
 - [Code Examples](./docs/code-examples.md)
 - [Quick Reference](./docs/quick-reference.md)
 - [Best Practices](./docs/best-practices.md)
@@ -156,13 +173,15 @@
 - [Translation Workflow](./docs/translation-workflow.md)
 - [Common Patterns](./docs/common-patterns.md)
 - [Factory, Proxy, and Registry Patterns](./docs/cross-contract-patterns.md)
-- [Troubleshooting](./docs/troubleshooting.md)
 - [Token Development Walkthrough](./docs/token-development-video.md)
 - [DeFi Development Walkthrough](./docs/defi-development-video.md)
 - [Wallet Ecosystem Survey](./docs/wallet-ecosystem.md)
 - [Wallet Integration Guide](./docs/wallet-integration.md)
 - [Security Best Practices](./docs/security-best-practices.md)
 - [Site Search](./docs/search.md)
+- [Architecture Guide](./docs/architecture-guide.md)
+- [Advanced Patterns Guide](./docs/advanced-patterns.md)
+- [Audit Report](./docs/audit_report.md)
 
 # Languages
 
