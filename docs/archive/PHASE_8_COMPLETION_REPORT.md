@@ -125,9 +125,9 @@ Thank you to everyone who submitted PRs, reported issues, and supported fellow b
 We are excited to share that **Phase 8 (Community & Ecosystem)** of the Soroban Cookbook has been successfully completed!
 
 ### Highlights of Phase 8 Deliverables:
-- **Project Templates:** Ready-to-fork starter kits with contracts, tests, and web frontends ([templates/](templates/)).
-- **Token Security Checklist:** Complete verification checklist for token contracts ([book/src/docs/token-security-checklist.md](book/src/docs/token-security-checklist.md)).
-- **Production Showcase:** 11 featured production projects built with the cookbook ([SHOWCASE.md](SHOWCASE.md)).
+- **Project Templates:** Ready-to-fork starter kits with contracts, tests, and web frontends ([templates/](../../templates/)).
+- **Token Security Checklist:** Complete verification checklist for token contracts ([book/src/docs/token-security-checklist.md](../../book/src/docs/token-security-checklist.md)).
+- **Production Showcase:** 11 featured production projects built with the cookbook ([SHOWCASE.md](../../SHOWCASE.md)).
 - **Community Governance & Metrics:** Transparent monthly calls, survey systems, and automated metrics tracking.
 
 ### Special Thanks
