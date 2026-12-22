@@ -9,7 +9,9 @@
 #![cfg(test)]
 
 use collateralized_lending::{LendingConfig, LendingContract, LendingContractClient};
-use constant_product_amm::{AmmError, ConstantProductAmm, ConstantProductAmmClient};
+use constant_product_amm::{
+    AmmError, ConstantProductAmm, ConstantProductAmmClient, MINIMUM_LIQUIDITY,
+};
 use lending_pool::{LendingPool, LendingPoolClient};
 use proptest::prelude::*;
 use soroban_sdk::{
@@ -326,7 +328,7 @@ proptest! {
 
     #[test]
     fn fuzz_amm_initial_liquidity_mint_is_sqrt(
-        amount in 100i128..50_000i128,
+        amount in (MINIMUM_LIQUIDITY + 1)..50_000i128,
     ) {
         let env = Env::default();
         env.mock_all_auths();
@@ -342,7 +344,8 @@ proptest! {
         amm.try_initialize(&token_x_id, &token_y_id).unwrap().unwrap();
         let minted = amm.try_add_liquidity(&provider, &amount, &amount).unwrap().unwrap();
         let expected = integer_sqrt(amount * amount);
-        prop_assert_eq!(minted, expected);
+        // The provider gets sqrt(x * y) minus the locked minimum.
+        prop_assert_eq!(minted, expected - MINIMUM_LIQUIDITY);
         prop_assert_eq!(amm.total_supply(), expected);
     }
 
@@ -378,7 +381,7 @@ proptest! {
         f.amm.try_add_liquidity(&f.provider, &extra, &extra).unwrap().unwrap();
         let supply = f.amm.total_supply();
         let provider_lp = f.amm.lp_balance(&f.provider);
-        prop_assert_eq!(supply, provider_lp);
+        prop_assert_eq!(supply, provider_lp + MINIMUM_LIQUIDITY);
     }
 
     #[test]

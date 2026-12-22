@@ -2,7 +2,7 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, BytesN, Env,
+    contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, BytesN, Env,
 };
 
 #[contracttype]
@@ -44,6 +44,8 @@ pub struct Proposal {
 #[derive(Clone)]
 pub enum DataKey {
     Admin,
+    /// Token contract held in the treasury; set once in `initialize`.
+    Token,
     MinQuorum,
     VotingDuration,
     ExecDuration,
@@ -76,9 +78,13 @@ pub struct DaoContract;
 
 #[contractimpl]
 impl DaoContract {
+    /// `token` is the token contract (e.g. a Stellar Asset Contract) whose
+    /// units make up the treasury. `deposit` pulls it in and executed
+    /// `Transfer` proposals pay it out.
     pub fn initialize(
         env: Env,
         admin: Address,
+        token: Address,
         min_quorum: i128,
         voting_duration: u32,
         exec_duration: u32,
@@ -88,6 +94,7 @@ impl DaoContract {
         }
         admin.require_auth();
         env.storage().instance().set(&DataKey::Admin, &admin);
+        env.storage().instance().set(&DataKey::Token, &token);
         env.storage()
             .instance()
             .set(&DataKey::MinQuorum, &min_quorum);
@@ -122,6 +129,12 @@ impl DaoContract {
             .unwrap_or(0)
     }
 
+    /// Move `amount` of the treasury token from `depositor` into this contract.
+    ///
+    /// The tokens really change hands via `token::Client::transfer`; the
+    /// `TreasuryBalance` counter only mirrors what the DAO has received and
+    /// not yet paid out. Fails (and changes nothing) if `depositor` does not
+    /// hold `amount`.
     pub fn deposit(env: Env, depositor: Address, amount: i128) -> Result<(), DaoError> {
         Self::require_initialized(&env)?;
         depositor.require_auth();
@@ -130,6 +143,14 @@ impl DaoContract {
         }
         let balance = Self::treasury_balance(env.clone());
         let updated = balance.checked_add(amount).ok_or(DaoError::InvalidAmount)?;
+
+        let token = Self::load_token(&env)?;
+        token::Client::new(&env, &token).transfer(
+            &depositor,
+            env.current_contract_address(),
+            &amount,
+        );
+
         env.storage()
             .persistent()
             .set(&DataKey::TreasuryBalance, &updated);
@@ -223,6 +244,13 @@ impl DaoContract {
         Ok(())
     }
 
+    /// Execute a passed proposal. A `Transfer` proposal pays real tokens out of
+    /// the treasury to its recipient.
+    ///
+    /// Caveat: voting here is one address, one vote, with no membership or
+    /// token-weight gating, so anyone can vote from as many addresses as they
+    /// like. A production DAO must gate voting (membership list, token-weighted
+    /// or snapshot-based power) before letting `execute` release real funds.
     pub fn execute(env: Env, executor: Address, proposal_id: u32) -> Result<(), DaoError> {
         Self::require_initialized(&env)?;
         executor.require_auth();
@@ -256,6 +284,14 @@ impl DaoContract {
             env.storage().persistent().set(
                 &DataKey::TreasuryBalance,
                 &(balance - proposal.transfer_amount),
+            );
+
+            // Pay the recipient out of the contract's real token balance.
+            let token = Self::load_token(&env)?;
+            token::Client::new(&env, &token).transfer(
+                &env.current_contract_address(),
+                &proposal.recipient,
+                &proposal.transfer_amount,
             );
         }
 
@@ -413,6 +449,13 @@ impl DaoContract {
             .persistent()
             .get(&DataKey::Proposal(proposal_id))
             .ok_or(DaoError::ProposalNotFound)
+    }
+
+    fn load_token(env: &Env) -> Result<Address, DaoError> {
+        env.storage()
+            .instance()
+            .get(&DataKey::Token)
+            .ok_or(DaoError::NotInitialized)
     }
 
     fn require_initialized(env: &Env) -> Result<(), DaoError> {

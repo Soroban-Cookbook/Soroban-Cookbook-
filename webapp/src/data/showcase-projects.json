@@ -1,0 +1,62 @@
+﻿[
+  {
+    "name": "SoroStream",
+    "category": "DeFi",
+    "status": "Open source",
+    "stack": "Rust, Soroban",
+    "summary": "Streaming payments contracts for per-second value transfer and subscriptions.",
+    "cookbookPatterns": ["Storage patterns", "require_auth", "Events", "Token transfer"],
+    "repo": "https://github.com/SoroStream/sorostream-contracts",
+    "verification": "Public repository; maintainer confirmation pending (see SHOWCASE.md)"
+  },
+  {
+    "name": "StellarStream",
+    "category": "DeFi",
+    "status": "Open source",
+    "stack": "Soroban, React, Node/Express",
+    "summary": "Payment-streaming MVP with dashboard, API, and Soroban stream lifecycle contract.",
+    "cookbookPatterns": ["Storage patterns", "Authorization", "Events", "Deployment workflow"],
+    "repo": "https://github.com/ritik4ever/stellar-stream",
+    "verification": "Public repository; maintainer confirmation pending (see SHOWCASE.md)"
+  },
+  {
+    "name": "soroban-nft-marketplace",
+    "category": "Tokens",
+    "status": "Open source",
+    "stack": "Rust, Soroban, Next.js",
+    "summary": "On-chain NFT marketplace for minting, listing, auctions, and collection.",
+    "cookbookPatterns": ["NFT patterns", "Escrow", "Authorization"],
+    "repo": "https://github.com/waveforge-labs/soroban-nft-marketplace",
+    "verification": "Public repository; maintainer confirmation pending (see SHOWCASE.md)"
+  },
+  {
+    "name": "soroban-verify",
+    "category": "Tooling",
+    "status": "Open source",
+    "stack": "Rust, Soroban",
+    "summary": "Contract verification tool for matching deployed Soroban contracts to source.",
+    "cookbookPatterns": ["Contract info", "Deployment identity", "WASM build workflow"],
+    "repo": "https://github.com/SorobanVerify/soroban-verify",
+    "verification": "Public repository; maintainer confirmation pending (see SHOWCASE.md)"
+  },
+  {
+    "name": "StellarRoute Route Visualizer",
+    "category": "DeFi",
+    "status": "Open source",
+    "stack": "React, TypeScript",
+    "summary": "Embeddable visualizer for Stellar DEX and AMM trade routes with slippage details.",
+    "cookbookPatterns": ["Contract state reads", "AMM interaction", "Events"],
+    "repo": "https://github.com/StellarRoute/route-visualizer",
+    "verification": "Public repository; maintainer confirmation pending (see SHOWCASE.md)"
+  },
+  {
+    "name": "soroban-oracle-safety",
+    "category": "Infrastructure",
+    "status": "Open source",
+    "stack": "Rust, Soroban",
+    "summary": "SEP-40 oracle safety adapters with TWAP, circuit breakers, and price feeds.",
+    "cookbookPatterns": ["Oracle integration", "Storage patterns", "Safety checks"],
+    "repo": "https://github.com/nice-bills/soroban-oracle-safety",
+    "verification": "Public repository; maintainer confirmation pending (see SHOWCASE.md)"
+  }
+]

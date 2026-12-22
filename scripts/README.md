@@ -169,6 +169,7 @@ Deploy smart contracts to testnet or mainnet.
 All scripts require:
 
 - Rust and Cargo installed
+- Python 3 installed
 - `wasm32v1-none` target added
 - Stellar CLI installed
 
@@ -182,7 +183,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 rustup target add wasm32v1-none
 
 # Install Stellar CLI
-cargo install --locked stellar-cli --version 22.1.0
+cargo install --locked stellar-cli --version 30.1.0
 ```
 
 ## 📋 Common Use Cases

@@ -6,6 +6,9 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/wasm-artifact.sh"
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -42,7 +45,17 @@ fi
 # --- Dependency check ---
 
 if ! command -v stellar &> /dev/null; then
-    print_error "stellar CLI not found. Install with: cargo install --locked stellar-cli --version 22.1.0"
+    print_error "stellar CLI not found. Install with: cargo install --locked stellar-cli --version 30.1.0"
+    exit 1
+fi
+
+if ! command -v cargo &> /dev/null; then
+    print_error "Rust/Cargo is not installed. Please install from https://rustup.rs/"
+    exit 1
+fi
+
+if ! command -v python3 &> /dev/null; then
+    print_error "Python 3 is required to resolve Cargo workspace artifacts."
     exit 1
 fi
 
@@ -61,10 +74,13 @@ fi
 print_info "Building contract in $CONTRACT_PATH..."
 (cd "$CONTRACT_PATH" && stellar contract build --quiet)
 
-WASM_FILE=$(find "$CONTRACT_PATH/target/wasm32v1-none/release" -name "*.wasm" ! -name "*.d" | head -n 1)
+if ! WASM_FILE=$(resolve_wasm_artifact "$CONTRACT_PATH/Cargo.toml"); then
+    print_error "Unable to locate the WASM artifact for $CONTRACT_PATH"
+    exit 1
+fi
 
-if [ -z "$WASM_FILE" ]; then
-    print_error "WASM file not found after build"
+if [ ! -f "$WASM_FILE" ]; then
+    print_error "WASM file not found after build: $WASM_FILE"
     exit 1
 fi
 

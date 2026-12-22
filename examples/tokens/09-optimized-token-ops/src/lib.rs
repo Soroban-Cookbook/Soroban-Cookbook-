@@ -191,3 +191,6 @@ fn sum_payments(payments: &Vec<Payment>) -> Result<i128, TokenError> {
     }
     Ok(total)
 }
+
+#[cfg(test)]
+mod test;

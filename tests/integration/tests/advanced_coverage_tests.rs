@@ -210,16 +210,25 @@ fn test_circuit_breaker_recovers_after_recovery_window() {
     client.fail(&caller);
     client.fail(&caller);
     assert_eq!(client.get_state(), circuit_breaker::CircuitState::Paused);
+    let trip_ledger = client.get_last_failure_ledger();
 
-    // Not yet past the recovery window.
-    env.ledger().with_mut(|l| l.timestamp += 10);
+    // Advancing only the ledger timestamp must not close the breaker: the
+    // recovery window is counted in ledger sequence numbers.
+    env.ledger().with_mut(|l| l.timestamp += 10_000);
     assert_eq!(
         client.try_execute(&caller),
         Err(Ok(circuit_breaker::CircuitError::CircuitPaused))
     );
 
-    // Past the recovery window the breaker closes again.
-    env.ledger().with_mut(|l| l.timestamp += 100);
+    // Not yet past the recovery window.
+    env.ledger().with_mut(|l| l.sequence = trip_ledger + 10);
+    assert_eq!(
+        client.try_execute(&caller),
+        Err(Ok(circuit_breaker::CircuitError::CircuitPaused))
+    );
+
+    // Past the recovery window in ledgers the breaker closes again.
+    env.ledger().with_mut(|l| l.sequence = trip_ledger + 50);
     client.execute(&caller);
     assert_eq!(client.get_state(), circuit_breaker::CircuitState::Active);
     assert_eq!(client.get_failure_count(), 0);
