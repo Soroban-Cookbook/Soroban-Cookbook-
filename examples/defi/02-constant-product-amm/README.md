@@ -8,6 +8,7 @@ A Soroban implementation of a Uniswap V2-style constant product automated market
 - Add and remove liquidity in proportion to the current pool reserves
 - Swap with price impact and a 0.3% fee
 - Internal LP token minting, burning, and balance tracking
+- `MINIMUM_LIQUIDITY` (1000) LP shares locked forever on the first deposit
 - One reentrancy mutex shared by `add_liquidity`, `remove_liquidity`, and `swap`,
   held across authorization, reserve reads, and every transfer
 - Checks-effects-interactions ordering: LP accounting is finalized before the
@@ -16,21 +17,43 @@ A Soroban implementation of a Uniswap V2-style constant product automated market
 ## Contracts
 
 - `initialize(token_x: Address, token_y: Address)` — configure the pair once
-- `add_liquidity(provider: Address, amount_x: i128, amount_y: i128)`
+- `add_liquidity(provider: Address, amount_x: i128, amount_y: i128)` — returns the LP shares minted to `provider`
 - `remove_liquidity(provider: Address, lp_amount: i128)`
 - `swap(trader: Address, sell_token: Address, sell_amount: i128, min_buy_amount: i128)`
 - `lp_balance(provider: Address)` — check LP token shares
-- `total_supply()` — total LP token supply
+- `total_supply()` — total LP token supply, including the locked minimum
+
+## Minimum liquidity lock
+
+The first deposit mints `sqrt(amount_x * amount_y)` shares in total, but the
+provider only receives `sqrt(amount_x * amount_y) - MINIMUM_LIQUIDITY`. The
+`MINIMUM_LIQUIDITY` (1000) shares that remain are added to `total_supply()` and
+credited to no account, so nobody can ever redeem them. A first deposit with
+`sqrt(amount_x * amount_y) <= MINIMUM_LIQUIDITY` is rejected with
+`AmmError::InvalidAmount`.
+
+This closes the first-LP donation attack. Without the lock, a provider could
+deposit 1 unit of each token and own the whole 1-share supply, then donate
+tokens straight to the contract to make one share worth a large amount. Later
+depositors would round down to a tiny number of shares and the first provider
+would collect the difference. With the lock, the supply never drops below
+`MINIMUM_LIQUIDITY`, so a donation mostly lands behind shares nobody can claim
+and the attacker cannot get it back.
 
 ## Reentrancy and token assumptions
 
 Every reserve-changing entry point (`add_liquidity`, `remove_liquidity`, and
-`swap`) acquires the same instance-storage mutex (`DataKey::Entered`) before
-authorization or any token call, including `balance`. It holds the mutex through
-every token transfer. An already-held mutex returns `AmmError::Reentrancy`
+`swap`) acquires the same mutex (`DataKey::Entered`, kept in temporary storage)
+before authorization or any token call, including `balance`. It holds the mutex
+through every token transfer. An already-held mutex returns `AmmError::Reentrancy`
 without reading reserves or moving tokens. The scoped `AmmGuard` releases the
 mutex on successful and error returns; if a token call traps, Soroban rolls back
 the invocation, including the mutex and token changes.
+
+The mutex lives in temporary storage rather than instance storage. A lock is only
+meaningful for the duration of a single call tree, so it never needs to survive
+the transaction or be committed to ledger state, and temporary entries are the
+cheapest place to hold such transaction-scoped flags.
 
 `add_liquidity` follows checks-effects-interactions. The amount, ratio, share,
 and overflow checks all run first, then the LP mint is applied, and only then

@@ -453,6 +453,16 @@ fn test_gov_vote_quorum_not_met() {
 // Category 3 – DAO Treasury (3 tests)
 // ===========================================================================
 
+/// Registers a Stellar Asset Contract to use as the DAO treasury token and
+/// mints `funds` of it to `holder`, so `deposit` has real tokens to move.
+fn dao_token(env: &Env, holder: &Address, funds: i128) -> Address {
+    let token = env
+        .register_stellar_asset_contract_v2(Address::generate(env))
+        .address();
+    soroban_sdk::token::StellarAssetClient::new(env, &token).mint(holder, &funds);
+    token
+}
+
 // 3-1  Depositing increases the treasury balance.
 #[test]
 fn test_dao_treasury_deposit() {
@@ -464,7 +474,13 @@ fn test_dao_treasury_deposit() {
 
     let dao_id = env.register_contract(None, dao_treasury::DaoContract);
     let client = dao_treasury::DaoContractClient::new(&env, &dao_id);
-    client.initialize(&admin, &10i128, &50u32, &100u32);
+    client.initialize(
+        &admin,
+        &dao_token(&env, &depositor, 1000i128),
+        &10i128,
+        &50u32,
+        &100u32,
+    );
 
     assert_eq!(client.treasury_balance(), 0);
     client.deposit(&depositor, &500i128);
@@ -487,7 +503,13 @@ fn test_dao_treasury_withdrawal_via_governance() {
 
     let dao_id = env.register_contract(None, dao_treasury::DaoContract);
     let client = dao_treasury::DaoContractClient::new(&env, &dao_id);
-    client.initialize(&admin, &50i128, &50u32, &100u32);
+    client.initialize(
+        &admin,
+        &dao_token(&env, &depositor, 1000i128),
+        &50i128,
+        &50u32,
+        &100u32,
+    );
     client.deposit(&depositor, &1000i128);
 
     let proposal_id = client.propose_transfer(&proposer, &recipient, &400i128);
@@ -517,7 +539,13 @@ fn test_dao_treasury_over_withdrawal_guard() {
 
     let dao_id = env.register_contract(None, dao_treasury::DaoContract);
     let client = dao_treasury::DaoContractClient::new(&env, &dao_id);
-    client.initialize(&admin, &10i128, &50u32, &100u32);
+    client.initialize(
+        &admin,
+        &dao_token(&env, &depositor, 100i128),
+        &10i128,
+        &50u32,
+        &100u32,
+    );
     client.deposit(&depositor, &100i128);
 
     // Propose more than what is in the treasury.
@@ -713,7 +741,13 @@ fn test_gov_concurrent_dao_proposals_independent_votes() {
 
     let dao_id = env.register_contract(None, dao_treasury::DaoContract);
     let client = dao_treasury::DaoContractClient::new(&env, &dao_id);
-    client.initialize(&admin, &10i128, &50u32, &100u32);
+    client.initialize(
+        &admin,
+        &dao_token(&env, &depositor, 3000i128),
+        &10i128,
+        &50u32,
+        &100u32,
+    );
     client.deposit(&depositor, &3000i128);
 
     let pid0 = client.propose_transfer(&proposer, &recipient, &100i128);
@@ -1114,7 +1148,13 @@ fn test_e2e_dao_treasury_full_flow() {
 
     let dao_id = env.register_contract(None, dao_treasury::DaoContract);
     let client = dao_treasury::DaoContractClient::new(&env, &dao_id);
-    client.initialize(&admin, &30i128, &40u32, &80u32);
+    client.initialize(
+        &admin,
+        &dao_token(&env, &depositor, 2000i128),
+        &30i128,
+        &40u32,
+        &80u32,
+    );
 
     client.deposit(&depositor, &2000i128);
     assert_eq!(client.treasury_balance(), 2000);

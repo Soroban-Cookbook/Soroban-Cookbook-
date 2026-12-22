@@ -15,4 +15,4 @@ mdbook serve
 mdbook build
 ```
 
-See [DOCS_SETUP.md](../DOCS_SETUP.md) for complete documentation.
+See [DOCS_SETUP.md](../docs/DOCS_SETUP.md) for complete documentation.

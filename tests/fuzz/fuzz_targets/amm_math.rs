@@ -1,7 +1,7 @@
 #![no_main]
 #![allow(deprecated)]
 
-use constant_product_amm::{ConstantProductAmm, ConstantProductAmmClient};
+use constant_product_amm::{ConstantProductAmm, ConstantProductAmmClient, MINIMUM_LIQUIDITY};
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::testutils::arbitrary::{arbitrary, Arbitrary};
 use soroban_sdk::testutils::Address as _;
@@ -38,8 +38,11 @@ fuzz_target!(|input: Input| {
     let token_x = TokenClient::new(&env, &token_x_id);
     let token_y = TokenClient::new(&env, &token_y_id);
 
-    let reserve_x = (input.reserve_x % MAX_AMOUNT).max(1) as i128;
-    let reserve_y = (input.reserve_y % MAX_AMOUNT).max(1) as i128;
+    // The first deposit must exceed MINIMUM_LIQUIDITY, so keep both reserves
+    // above it.
+    let min_reserve = MINIMUM_LIQUIDITY as u64 + 1;
+    let reserve_x = (input.reserve_x % MAX_AMOUNT).max(min_reserve) as i128;
+    let reserve_y = (input.reserve_y % MAX_AMOUNT).max(min_reserve) as i128;
     let sell_amount = (input.sell_amount % MAX_AMOUNT) as i128;
     let min_buy_amount = if input.min_buy_amount.is_multiple_of(2) {
         0

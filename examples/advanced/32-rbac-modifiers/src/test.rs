@@ -111,6 +111,50 @@ fn test_revoke_role_non_admin_panics() {
     client.revoke_role(&non_admin, &ROLE_MINTER, &minter);
 }
 
+#[test]
+fn test_revoke_last_admin_fails() {
+    let (env, admin, client) = setup();
+
+    // The sole admin cannot revoke their own ADMIN role.
+    let result = client.try_revoke_role(&admin, &ROLE_ADMIN, &admin);
+    assert_eq!(result, Err(Ok(RbacError::LastAdmin)));
+
+    // Nothing changed: the admin is still in charge and the contract is usable.
+    assert!(client.has_role(&ROLE_ADMIN, &admin));
+    assert_eq!(client.get_role_members(&ROLE_ADMIN).len(), 1);
+    let minter = Address::generate(&env);
+    client.grant_role(&admin, &ROLE_MINTER, &minter);
+    assert!(client.has_role(&ROLE_MINTER, &minter));
+}
+
+#[test]
+fn test_revoke_admin_allowed_when_another_admin_remains() {
+    let (env, admin, client) = setup();
+    let successor = Address::generate(&env);
+
+    // Hand over: grant ADMIN to the successor first, then remove the old admin.
+    client.grant_role(&admin, &ROLE_ADMIN, &successor);
+    client.revoke_role(&admin, &ROLE_ADMIN, &admin);
+
+    assert!(!client.has_role(&ROLE_ADMIN, &admin));
+    assert!(client.has_role(&ROLE_ADMIN, &successor));
+
+    // The successor is now the last admin and is protected in turn.
+    let result = client.try_revoke_role(&successor, &ROLE_ADMIN, &successor);
+    assert_eq!(result, Err(Ok(RbacError::LastAdmin)));
+    assert!(client.has_role(&ROLE_ADMIN, &successor));
+}
+
+#[test]
+fn test_revoke_admin_from_non_holder_is_noop() {
+    let (env, admin, client) = setup();
+    let nobody = Address::generate(&env);
+
+    // Revoking ADMIN from an account that never held it must not trip the guard.
+    client.revoke_role(&admin, &ROLE_ADMIN, &nobody);
+    assert!(client.has_role(&ROLE_ADMIN, &admin));
+}
+
 // ---------------------------------------------------------------------------
 // renounce_role
 // ---------------------------------------------------------------------------
@@ -125,6 +169,23 @@ fn test_renounce_role() {
 
     client.renounce_role(&minter, &ROLE_MINTER);
     assert!(!client.has_role(&ROLE_MINTER, &minter));
+}
+
+#[test]
+fn test_renounce_last_admin_fails() {
+    let (env, admin, client) = setup();
+
+    // renounce_role must not be a way around the last-admin guard.
+    let result = client.try_renounce_role(&admin, &ROLE_ADMIN);
+    assert_eq!(result, Err(Ok(RbacError::LastAdmin)));
+    assert!(client.has_role(&ROLE_ADMIN, &admin));
+
+    // With a second admin in place, renouncing is allowed.
+    let other = Address::generate(&env);
+    client.grant_role(&admin, &ROLE_ADMIN, &other);
+    client.renounce_role(&admin, &ROLE_ADMIN);
+    assert!(!client.has_role(&ROLE_ADMIN, &admin));
+    assert!(client.has_role(&ROLE_ADMIN, &other));
 }
 
 #[test]
