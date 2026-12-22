@@ -10,6 +10,7 @@ target/
 soroban-ledger*.json
 *.wasm
 *.optimized.wasm
+.contract-id-*
 
 # IDE
 # Shared VS Code config is committed (see docs/ide-integration.md); everything
