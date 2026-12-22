@@ -134,3 +134,30 @@ cargo test -p vault-strategies
   prevent a "rug by pause" attack vector.
 - Admin key management is out of scope here; in production use a multisig or
   timelock (see [`02-timelock`](../../advanced/02-timelock/)).
+
+## Scope and Simplifications
+
+This example is **accounting-only** — it models vault bookkeeping and risk
+guards, not real DeFi mechanics:
+
+- **No token transfers.** Deposits and withdrawals update internal
+  `total_deposits`/`user_deposits` counters only; the contract never moves
+  SEP-41 tokens and holds no custody of real funds.
+- **Static APY constants.** The ~3% / ~8% / ~20% APYs are hard-coded
+  `expected_apy_bps` values used for display and `estimate_yield()`; they are
+  not measured, guaranteed, or paid out.
+- **Simulated yield.** `estimate_yield(amount, periods)` is pure arithmetic for
+  off-chain planning. No yield is ever minted to depositors, and no strategy
+  actually executes trades, lending, or farming.
+- **No real strategy execution.** `StrategyType` variants are labels that
+  change the risk guards (allocation cap, TVL guard); there is no
+  cross-contract call to an external protocol.
+
+A production vault would custody real SEP-41 tokens, credit accrued yield to
+depositors, and call external protocols per strategy.
+
+## TTL Extension
+
+Stateful entry points extend the instance TTL via the shared
+`soroban-validation::ttl` helpers (threshold ~1 day, extended to ~7 days), so
+configuration and accounting entries are not archived while the vault is active.

@@ -4,6 +4,7 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, Address, BytesN, Env, Map, Symbol,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -59,12 +60,14 @@ impl BridgeValidators {
         env.storage()
             .instance()
             .set(&DataKey::ValidatorCount, &0u32);
+        extend_instance(&env);
 
         Ok(())
     }
 
     pub fn add_validator(env: Env, pubkey: BytesN<32>, power: u32) -> Result<(), Error> {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
+        extend_instance(&env);
         admin.require_auth();
 
         if env
@@ -84,6 +87,7 @@ impl BridgeValidators {
         env.storage()
             .persistent()
             .set(&DataKey::Validator(pubkey.clone()), &validator);
+        extend_persistent(&env, &DataKey::Validator(pubkey.clone()));
 
         let mut count: u32 = env
             .storage()
@@ -100,6 +104,7 @@ impl BridgeValidators {
 
     pub fn remove_validator(env: Env, pubkey: BytesN<32>) -> Result<(), Error> {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
+        extend_instance(&env);
         admin.require_auth();
 
         if !env
@@ -129,6 +134,7 @@ impl BridgeValidators {
 
     pub fn slash_validator(env: Env, pubkey: BytesN<32>) -> Result<(), Error> {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
+        extend_instance(&env);
         admin.require_auth();
 
         let mut validator: Validator = env
@@ -141,13 +147,15 @@ impl BridgeValidators {
         validator.power = 0;
         env.storage()
             .persistent()
-            .set(&DataKey::Validator(pubkey), &validator);
+            .set(&DataKey::Validator(pubkey.clone()), &validator);
+        extend_persistent(&env, &DataKey::Validator(pubkey));
 
         Ok(())
     }
 
     pub fn set_threshold(env: Env, new_threshold: u32) -> Result<(), Error> {
         let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
+        extend_instance(&env);
         admin.require_auth();
 
         if new_threshold == 0 {
@@ -174,14 +182,17 @@ impl BridgeValidators {
         }
 
         let threshold: u32 = env.storage().instance().get(&DataKey::Threshold).unwrap();
+        extend_instance(&env);
         let mut total_power = 0;
 
         for (pubkey, sig) in signatures.iter() {
+            let validator_key = DataKey::Validator(pubkey.clone());
             let validator: Validator = env
                 .storage()
                 .persistent()
-                .get(&DataKey::Validator(pubkey.clone()))
+                .get(&validator_key)
                 .ok_or(Error::ValidatorNotFound)?;
+            extend_persistent(&env, &validator_key);
 
             if !validator.active {
                 continue;
@@ -201,6 +212,7 @@ impl BridgeValidators {
         env.storage()
             .persistent()
             .set(&DataKey::Processed(message_hash.clone()), &true);
+        extend_persistent(&env, &DataKey::Processed(message_hash.clone()));
 
         // Emit event
         env.events()

@@ -9,6 +9,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 soroban-sdk = { workspace = true, features = ["alloc"] }
+soroban-validation = { path = "../../../shared" }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils", "alloc"] }

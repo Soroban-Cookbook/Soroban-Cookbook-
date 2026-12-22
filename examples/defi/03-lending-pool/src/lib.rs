@@ -1,13 +1,24 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 #![allow(deprecated)]
 
-use soroban_sdk::{contract, contractimpl, contracttype, token::TokenClient, Address, Env, Map};
+use soroban_sdk::{contract, contractimpl, contracttype, token::TokenClient, Address, Env};
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 #[derive(Clone)]
 #[contracttype]
 pub struct UserPosition {
     pub deposit: i128,
     pub borrow: i128,
+}
+
+/// Per-user storage key: every position lives in its own persistent entry so
+/// the number of users can grow without bound. Storing all positions in a
+/// single instance-storage `Map` would grow the instance entry until it hits
+/// Soroban's per-entry size limit and make every operation more expensive.
+#[derive(Clone)]
+#[contracttype]
+pub enum DataKey {
+    Position(Address),
 }
 
 #[contract]
@@ -20,6 +31,37 @@ fn token_client(env: &Env) -> TokenClient<'_> {
         .get(&soroban_sdk::Symbol::new(env, "token"))
         .unwrap();
     TokenClient::new(env, &token)
+}
+
+/// Load one user's position from its own persistent entry, refreshing the
+/// entry's TTL when it exists. Unknown users get an empty position.
+fn load_position(env: &Env, user: &Address) -> UserPosition {
+    let key = DataKey::Position(user.clone());
+    if let Some(position) = env.storage().persistent().get(&key) {
+        extend_persistent(env, &key);
+        position
+    } else {
+        UserPosition {
+            deposit: 0,
+            borrow: 0,
+        }
+    }
+}
+
+/// Write one user's position to its own persistent entry and refresh the
+/// entry's TTL so active positions never expire.
+fn save_position(env: &Env, user: &Address, position: &UserPosition) {
+    let key = DataKey::Position(user.clone());
+    env.storage().persistent().set(&key, position);
+    extend_persistent(env, &key);
+}
+
+/// Maximum borrow against `deposit`: a hard-coded 80% limit.
+///
+/// The multiplication is checked so absurdly large deposits trap with a
+/// controlled overflow error instead of silently wrapping.
+fn max_borrow(deposit: i128) -> i128 {
+    deposit.checked_mul(80).expect("overflow") / 100
 }
 
 #[contractimpl]
@@ -57,10 +99,9 @@ impl LendingPool {
             &soroban_sdk::Symbol::new(&env, "kink_utilization"),
             &kink_utilization,
         );
-        env.storage().instance().set(
-            &soroban_sdk::Symbol::new(&env, "positions"),
-            &Map::<Address, UserPosition>::new(&env),
-        );
+        // Pool totals and configuration live in instance storage; per-user
+        // positions are created lazily in persistent storage on first use.
+        extend_instance(&env);
     }
 
     pub fn deposit(env: Env, user: Address, amount: i128) {
@@ -68,17 +109,9 @@ impl LendingPool {
         if amount <= 0 {
             panic!("amount must be positive");
         }
-        let mut positions: Map<Address, UserPosition> = env
-            .storage()
-            .instance()
-            .get(&soroban_sdk::Symbol::new(&env, "positions"))
-            .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = load_position(&env, &user);
         position.deposit += amount;
-        positions.set(user.clone(), position);
+        save_position(&env, &user, &position);
 
         let mut total_deposits: i128 = env
             .storage()
@@ -87,13 +120,11 @@ impl LendingPool {
             .unwrap();
         total_deposits += amount;
 
-        env.storage()
-            .instance()
-            .set(&soroban_sdk::Symbol::new(&env, "positions"), &positions);
         env.storage().instance().set(
             &soroban_sdk::Symbol::new(&env, "total_deposits"),
             &total_deposits,
         );
+        extend_instance(&env);
 
         token_client(&env).transfer(&user, env.current_contract_address(), &amount);
     }
@@ -103,24 +134,16 @@ impl LendingPool {
         if amount <= 0 {
             panic!("amount must be positive");
         }
-        let mut positions: Map<Address, UserPosition> = env
-            .storage()
-            .instance()
-            .get(&soroban_sdk::Symbol::new(&env, "positions"))
-            .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = load_position(&env, &user);
         if position.deposit < amount {
             panic!("insufficient deposit");
         }
         position.deposit -= amount;
-        let max_borrow = position.deposit * 80 / 100;
-        if position.borrow > max_borrow {
+        let limit = max_borrow(position.deposit);
+        if position.borrow > limit {
             panic!("insufficient collateral remaining");
         }
-        positions.set(user.clone(), position);
+        save_position(&env, &user, &position);
 
         let mut total_deposits: i128 = env
             .storage()
@@ -129,13 +152,11 @@ impl LendingPool {
             .unwrap();
         total_deposits -= amount;
 
-        env.storage()
-            .instance()
-            .set(&soroban_sdk::Symbol::new(&env, "positions"), &positions);
         env.storage().instance().set(
             &soroban_sdk::Symbol::new(&env, "total_deposits"),
             &total_deposits,
         );
+        extend_instance(&env);
 
         token_client(&env).transfer(&env.current_contract_address(), &user, &amount);
     }
@@ -158,32 +179,23 @@ impl LendingPool {
         if total_borrows + amount > total_deposits {
             panic!("insufficient liquidity");
         }
+        extend_instance(&env);
 
-        let mut positions: Map<Address, UserPosition> = env
-            .storage()
-            .instance()
-            .get(&soroban_sdk::Symbol::new(&env, "positions"))
-            .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
-        let max_borrow = position.deposit * 80 / 100;
-        if position.borrow + amount > max_borrow {
+        let mut position = load_position(&env, &user);
+        let limit = max_borrow(position.deposit);
+        if position.borrow + amount > limit {
             panic!("exceeds borrow limit");
         }
 
         position.borrow += amount;
-        positions.set(user.clone(), position);
+        save_position(&env, &user, &position);
 
         let new_total_borrows = total_borrows + amount;
-        env.storage()
-            .instance()
-            .set(&soroban_sdk::Symbol::new(&env, "positions"), &positions);
         env.storage().instance().set(
             &soroban_sdk::Symbol::new(&env, "total_borrows"),
             &new_total_borrows,
         );
+        extend_instance(&env);
 
         token_client(&env).transfer(&env.current_contract_address(), &user, &amount);
     }
@@ -193,22 +205,14 @@ impl LendingPool {
         if amount <= 0 {
             panic!("amount must be positive");
         }
-        let mut positions: Map<Address, UserPosition> = env
-            .storage()
-            .instance()
-            .get(&soroban_sdk::Symbol::new(&env, "positions"))
-            .unwrap();
-        let mut position = positions.get(user.clone()).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        });
+        let mut position = load_position(&env, &user);
         let repay_amount = if amount > position.borrow {
             position.borrow
         } else {
             amount
         };
         position.borrow -= repay_amount;
-        positions.set(user.clone(), position);
+        save_position(&env, &user, &position);
 
         let mut total_borrows: i128 = env
             .storage()
@@ -217,13 +221,11 @@ impl LendingPool {
             .unwrap();
         total_borrows -= repay_amount;
 
-        env.storage()
-            .instance()
-            .set(&soroban_sdk::Symbol::new(&env, "positions"), &positions);
         env.storage().instance().set(
             &soroban_sdk::Symbol::new(&env, "total_borrows"),
             &total_borrows,
         );
+        extend_instance(&env);
 
         if repay_amount > 0 {
             token_client(&env).transfer(&user, env.current_contract_address(), &repay_amount);
@@ -241,10 +243,11 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "total_borrows"))
             .unwrap();
+        extend_instance(&env);
         if total_deposits == 0 {
             0
         } else {
-            total_borrows * 100 / total_deposits
+            total_borrows.checked_mul(100).expect("overflow") / total_deposits
         }
     }
 
@@ -265,25 +268,21 @@ impl LendingPool {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "kink_utilization"))
             .unwrap();
+        extend_instance(&env);
 
         if utilization <= kink_utilization {
-            base_rate + (utilization * kink_rate / kink_utilization)
+            base_rate + (utilization.checked_mul(kink_rate).expect("overflow") / kink_utilization)
         } else {
             let excess_utilization = utilization - kink_utilization;
-            base_rate + kink_rate + (excess_utilization * 200 / (100 - kink_utilization))
+            base_rate
+                + kink_rate
+                + (excess_utilization.checked_mul(200).expect("overflow")
+                    / (100 - kink_utilization))
         }
     }
 
     pub fn get_user_position(env: Env, user: Address) -> UserPosition {
-        let positions: Map<Address, UserPosition> = env
-            .storage()
-            .instance()
-            .get(&soroban_sdk::Symbol::new(&env, "positions"))
-            .unwrap();
-        positions.get(user).unwrap_or(UserPosition {
-            deposit: 0,
-            borrow: 0,
-        })
+        load_position(&env, &user)
     }
 }
 

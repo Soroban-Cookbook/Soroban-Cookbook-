@@ -18,6 +18,7 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -115,6 +116,8 @@ impl RateLimiterContract {
         env.storage()
             .instance()
             .set(&DataKey::DefaultLimit, &default_limit);
+        // Keep the instance configuration (admin + default limit) alive.
+        extend_instance(&env);
         Ok(())
     }
 
@@ -124,6 +127,7 @@ impl RateLimiterContract {
         validate_limit(&limit)?;
 
         env.storage().instance().set(&DataKey::DefaultLimit, &limit);
+        extend_instance(&env);
         env.events()
             .publish((CONTRACT_NS, ACTION_ADMIN, admin), symbol_short!("default"));
         Ok(())
@@ -137,6 +141,7 @@ impl RateLimiterContract {
         env.storage()
             .persistent()
             .set(&DataKey::UserLimit(user.clone()), &limit);
+        extend_persistent(&env, &DataKey::UserLimit(user.clone()));
         env.events().publish(
             (CONTRACT_NS, ACTION_ADMIN, admin, user),
             symbol_short!("set_user"),
@@ -188,6 +193,7 @@ impl RateLimiterContract {
         env.storage()
             .persistent()
             .set(&DataKey::Usage(user.clone()), &usage);
+        extend_persistent(&env, &DataKey::Usage(user.clone()));
 
         env.events()
             .publish((CONTRACT_NS, ACTION_CONSUME, user), (amount, usage.calls));
@@ -196,7 +202,13 @@ impl RateLimiterContract {
 
     /// The limit that applies to `user`: their override, else the default.
     pub fn limit_of(env: Env, user: Address) -> Result<Limit, RateLimitError> {
-        if let Some(limit) = env.storage().persistent().get(&DataKey::UserLimit(user)) {
+        extend_instance(&env);
+        if let Some(limit) = env
+            .storage()
+            .persistent()
+            .get(&DataKey::UserLimit(user.clone()))
+        {
+            extend_persistent(&env, &DataKey::UserLimit(user));
             return Ok(limit);
         }
         env.storage()
@@ -253,6 +265,7 @@ impl RateLimiterContract {
             .instance()
             .get(&DataKey::Admin)
             .ok_or(RateLimitError::NotInitialized)?;
+        extend_instance(env);
         admin.require_auth();
         Ok(admin)
     }
@@ -278,7 +291,10 @@ fn current_usage(env: &Env, user: &Address, limit: &Limit) -> Usage {
         .get(&DataKey::Usage(user.clone()));
 
     match stored {
-        Some(usage) if now < usage.window_start.saturating_add(limit.window) => usage,
+        Some(usage) if now < usage.window_start.saturating_add(limit.window) => {
+            extend_persistent(env, &DataKey::Usage(user.clone()));
+            usage
+        }
         _ => Usage {
             window_start: now,
             calls: 0,

@@ -38,6 +38,7 @@
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
 };
+use soroban_validation::ttl::{extend_instance, extend_persistent};
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -192,6 +193,7 @@ impl StateChannelContract {
         }
         env.storage().instance().set(&DataKey::Initialized, &true);
         env.storage().instance().set(&DataKey::NextChannelId, &1u64);
+        extend_instance(&env);
         Ok(())
     }
 
@@ -246,6 +248,7 @@ impl StateChannelContract {
         env.storage()
             .persistent()
             .set(&DataKey::Channel(channel_id), &channel);
+        extend_persistent(&env, &DataKey::Channel(channel_id));
         env.storage()
             .instance()
             .set(&DataKey::NextChannelId, &(channel_id + 1));
@@ -321,6 +324,7 @@ impl StateChannelContract {
         env.storage()
             .persistent()
             .set(&DataKey::Channel(channel_id), &channel);
+        extend_persistent(&env, &DataKey::Channel(channel_id));
 
         env.events().publish(
             (NS, EV_CHALLENGE),
@@ -378,6 +382,7 @@ impl StateChannelContract {
         env.storage()
             .persistent()
             .set(&DataKey::Channel(channel_id), &channel);
+        extend_persistent(&env, &DataKey::Channel(channel_id));
 
         env.events().publish(
             (NS, EV_CLOSED),
@@ -419,6 +424,7 @@ impl StateChannelContract {
         env.storage()
             .persistent()
             .set(&DataKey::Channel(channel_id), &channel);
+        extend_persistent(&env, &DataKey::Channel(channel_id));
 
         env.events().publish(
             (NS, EV_CLOSED),
@@ -468,6 +474,9 @@ impl StateChannelContract {
 
     fn require_initialized(env: &Env) -> Result<(), ChannelError> {
         if env.storage().instance().has(&DataKey::Initialized) {
+            // Every entry point refreshes the instance TTL so the
+            // initialization guard and channel counter never expire.
+            extend_instance(env);
             Ok(())
         } else {
             Err(ChannelError::NotInitialized)
@@ -475,10 +484,12 @@ impl StateChannelContract {
     }
 
     fn load_channel(env: &Env, channel_id: u64) -> Result<Channel, ChannelError> {
-        env.storage()
-            .persistent()
-            .get(&DataKey::Channel(channel_id))
-            .ok_or(ChannelError::ChannelNotFound)
+        let key = DataKey::Channel(channel_id);
+        if let Some(channel) = env.storage().persistent().get(&key) {
+            extend_persistent(env, &key);
+            return Ok(channel);
+        }
+        Err(ChannelError::ChannelNotFound)
     }
 }
 

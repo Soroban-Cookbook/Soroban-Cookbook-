@@ -2,6 +2,7 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Vec};
+use soroban_validation::ttl::extend_instance;
 
 #[contracttype]
 pub struct Pool {
@@ -40,6 +41,8 @@ impl AMMRouter {
         env.storage()
             .instance()
             .set(&soroban_sdk::Symbol::new(&env, "admin"), &admin);
+        // Keep the instance-stored admin key alive during normal usage.
+        extend_instance(&env);
     }
 
     pub fn add_pool(env: Env, pool: Pool) {
@@ -48,6 +51,7 @@ impl AMMRouter {
             .instance()
             .get(&soroban_sdk::Symbol::new(&env, "admin"))
             .expect("not initialized");
+        extend_instance(&env);
         admin.require_auth();
         let key = if pool.token_a < pool.token_b {
             DataKey::Pool(pool.token_a.clone(), pool.token_b.clone())

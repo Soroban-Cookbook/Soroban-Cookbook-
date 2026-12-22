@@ -21,6 +21,67 @@ use soroban_sdk::{contracterror, Address, Env, String, Vec};
 pub mod test_events;
 
 // ---------------------------------------------------------------------------
+// Storage TTL Helpers
+// ---------------------------------------------------------------------------
+
+/// Reusable TTL (time-to-live) extension helpers for Soroban storage entries.
+///
+/// On live networks every instance and persistent ledger entry has a TTL.
+/// Once the TTL elapses the entry is archived and the contract can no longer
+/// read it, which silently breaks contract state and configuration. Extending
+/// the TTL whenever the contract touches its entries keeps active state alive.
+///
+/// # Thresholds
+///
+/// Ledgers tick roughly every 5 seconds, so:
+/// - [`TTL_THRESHOLD`] (17_280 ledgers) ≈ 1 day
+/// - [`TTL_EXTEND_TO`] (120_960 ledgers) ≈ 7 days
+///
+/// The threshold is the point at which an entry's remaining TTL is refreshed
+/// to the extend-to target, so entries are only renewed shortly before they
+/// would otherwise expire.
+pub mod ttl {
+    use soroban_sdk::{Env, IntoVal, Val};
+
+    /// Extend the instance/persistent TTL once remaining lifetime drops below
+    /// this many ledgers (~1 day at ~5 s per ledger).
+    pub const TTL_THRESHOLD: u32 = 17_280;
+
+    /// Refresh the TTL to this many ledgers (~7 days at ~5 s per ledger).
+    pub const TTL_EXTEND_TO: u32 = 120_960;
+
+    /// Extend the TTL of the contract's **instance** storage.
+    ///
+    /// Call this whenever the contract reads or writes instance configuration
+    /// so that admin keys, parameters, and counters do not expire during
+    /// normal usage.
+    pub fn extend_instance(env: &Env) {
+        env.storage()
+            .instance()
+            .extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
+    }
+
+    /// Extend the TTL of one **persistent** storage entry.
+    ///
+    /// Call this after reading or writing a persistent entry (balances,
+    /// positions, pools, …) so per-user data does not expire.
+    ///
+    /// # Panics
+    ///
+    /// The host traps with a storage error when extending an entry that does
+    /// not exist, so only call this for keys that are known to exist — e.g.
+    /// immediately after a `set`, or after a `get` that returned `Some`.
+    pub fn extend_persistent<K>(env: &Env, key: &K)
+    where
+        K: IntoVal<Env, Val>,
+    {
+        env.storage()
+            .persistent()
+            .extend_ttl(key, TTL_THRESHOLD, TTL_EXTEND_TO);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Error Types
 // ---------------------------------------------------------------------------
 
@@ -354,6 +415,16 @@ pub fn require_not_blacklisted(is_blacklisted: bool) -> Result<(), ValidationErr
 mod tests {
     use super::*;
     use soroban_sdk::testutils::Address as _;
+    use soroban_sdk::{contract, contractimpl};
+
+    /// Minimal contract used only to enter a contract context in TTL tests.
+    #[contract]
+    struct TtlTestContract;
+
+    #[contractimpl]
+    impl TtlTestContract {
+        pub fn noop(_env: Env) {}
+    }
 
     #[test]
     fn test_validate_amount() {
@@ -414,6 +485,37 @@ mod tests {
 
         // Addresses are always valid in Soroban
         assert!(validate_address(address).is_ok());
+    }
+
+    #[test]
+    fn test_extend_instance_ttl() {
+        let env = Env::default();
+        let contract_id = env.register(TtlTestContract, ());
+        // Refreshing the instance TTL must work inside a contract context.
+        env.as_contract(&contract_id, || ttl::extend_instance(&env));
+    }
+
+    #[test]
+    fn test_extend_persistent_ttl_existing_entry() {
+        let env = Env::default();
+        let contract_id = env.register(TtlTestContract, ());
+        let key = soroban_sdk::symbol_short!("ttl");
+        env.as_contract(&contract_id, || {
+            env.storage().persistent().set(&key, &42i32);
+            ttl::extend_persistent(&env, &key);
+            assert_eq!(env.storage().persistent().get::<_, i32>(&key), Some(42));
+        });
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_extend_persistent_ttl_missing_entry_panics() {
+        // The host traps when extending a non-existent entry, so the helper
+        // must only be used for keys that exist.
+        let env = Env::default();
+        let contract_id = env.register(TtlTestContract, ());
+        let key = soroban_sdk::symbol_short!("none");
+        env.as_contract(&contract_id, || ttl::extend_persistent(&env, &key));
     }
 
     #[test]
