@@ -183,6 +183,7 @@ members = [
     "examples/defi/06-flash-loan-use-cases",
     "examples/tokens/10-automatic-snapshot-triggers",
     "examples/tokens/11-authorized-token",
+    "gas-benchmarks",
 ]
 
 [workspace.package]
