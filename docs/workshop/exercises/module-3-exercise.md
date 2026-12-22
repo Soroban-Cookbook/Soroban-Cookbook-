@@ -171,7 +171,7 @@ fn mock_auth(env: &Env, contract_id: &Address, address: &Address, fn_name: &str)
 ## Part 3: Build and Test (5 min)
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 cargo test
 ```
 

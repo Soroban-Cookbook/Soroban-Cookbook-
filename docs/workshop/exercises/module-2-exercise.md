@@ -156,7 +156,7 @@ mod test {
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Run all tests
 cargo test

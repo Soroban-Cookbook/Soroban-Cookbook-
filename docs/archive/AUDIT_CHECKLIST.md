@@ -20,9 +20,9 @@
 ### Build Verification
 
 - [x] Native compilation: `cargo build --workspace` ✅
-- [x] WASM32 compilation: `cargo build --target wasm32-unknown-unknown --release` ✅
+- [x] WASM32 compilation: `cargo build --target wasm32v1-none --release` ✅
 - [x] No build errors or warnings (approved exceptions) ✅
-- [x] All targets compile: x86_64, wasm32-unknown-unknown, wasm32v1-none ✅
+- [x] All targets compile: x86_64, wasm32v1-none, wasm32v1-none ✅
 
 ### Dependency Security
 

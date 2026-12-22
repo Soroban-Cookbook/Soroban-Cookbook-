@@ -74,12 +74,12 @@ impl CounterContract {
 
 1. Build the contract:
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 2. Deploy:
    ```bash
-   soroban contract deploy --wasm target/wasm32-unknown-unknown/release/counter_contract.wasm
+   soroban contract deploy --wasm target/wasm32v1-none/release/counter_contract.wasm
    ```
 
 3. Save the contract ID

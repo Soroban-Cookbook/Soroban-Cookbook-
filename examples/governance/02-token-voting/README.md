@@ -25,7 +25,7 @@ A token-weighted governance example that demonstrates how token balances drive v
 ## Build
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release -p token-voting
+cargo build --target wasm32v1-none --release -p token-voting
 ```
 
 ## Test

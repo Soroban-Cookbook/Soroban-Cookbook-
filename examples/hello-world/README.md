@@ -23,7 +23,7 @@ For every other case — especially if you are new to Soroban — use the **cano
 ## Building
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Testing

@@ -21,7 +21,7 @@ contract must hold enough of the buy token to pay out the swap.
 
 ```bash
 cd examples/defi/01-simple-swap
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

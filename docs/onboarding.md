@@ -110,7 +110,7 @@ You are comfortable with the codebase and want to submit a contribution.
    cargo fmt --all --check
    cargo clippy --workspace --all-targets --all-features -- -D warnings
    cargo test --workspace
-   cargo build --workspace --target wasm32-unknown-unknown --release
+   cargo build --workspace --target wasm32v1-none --release
    ```
 5. **Fill out the PR template completely.** PRs without a clear description of what changed and why are likely to be held for revision.
 

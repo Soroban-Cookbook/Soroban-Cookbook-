@@ -471,7 +471,7 @@ Use this checklist before every production deployment.
 - [ ] Overflow edge cases are tested (max `i128` values)
 - [ ] `cargo clippy --workspace --all-targets -- -D warnings` passes cleanly
 - [ ] `cargo test --workspace` passes
-- [ ] WASM release build succeeds: `cargo build --target wasm32-unknown-unknown --release`
+- [ ] WASM release build succeeds: `cargo build --target wasm32v1-none --release`
 
 ### Configuration
 

@@ -36,8 +36,8 @@ See [ADR-004](./004-ci-cd.md) for the deployment trigger and [ADR-002](./002-wor
 
 ## References
 
-- [Book configuration](../../book.toml)
+- [Book configuration](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/book/book.toml)
 - [Book navigation](../SUMMARY.md)
-- [Documentation deployment workflow](../../../.github/workflows/deploy-docs.yml)
+- [Documentation deployment workflow](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/deploy-docs.yml)
 - [ADR-002: Workspace Structure](./002-workspace-structure.md)
 - [ADR-004: CI/CD](./004-ci-cd.md)

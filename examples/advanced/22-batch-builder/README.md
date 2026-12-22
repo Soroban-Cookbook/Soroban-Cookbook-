@@ -49,7 +49,7 @@ Estimates are deterministic heuristics for planning and client-side UX — not e
 ```bash
 cargo test -p batch-builder
 cargo clippy --all-targets -p batch-builder -- -D warnings
-cargo build --target wasm32-unknown-unknown --release -p batch-builder
+cargo build --target wasm32v1-none --release -p batch-builder
 ```
 
 ## Related Examples

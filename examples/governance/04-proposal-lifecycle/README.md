@@ -39,10 +39,10 @@ stateDiagram-v2
 
 ```bash
 # From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Or from the repository root
-cargo build -p proposal-lifecycle --target wasm32-unknown-unknown --release
+cargo build -p proposal-lifecycle --target wasm32v1-none --release
 ```
 
 ## Test

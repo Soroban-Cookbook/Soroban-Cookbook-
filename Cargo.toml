@@ -183,6 +183,7 @@ members = [
     "examples/defi/06-flash-loan-use-cases",
     "examples/tokens/10-automatic-snapshot-triggers",
     "examples/tokens/11-authorized-token",
+    "gas-benchmarks",
 ]
 
 [workspace.package]
@@ -191,6 +192,7 @@ edition = "2021"
 rust-version = "1.96"
 
 [workspace.lints.rust]
+# TODO: remove once all examples are updated to the soroban-sdk 30 API.
 deprecated = "allow"
 
 [workspace.dependencies]

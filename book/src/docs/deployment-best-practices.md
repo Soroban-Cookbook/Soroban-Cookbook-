@@ -89,7 +89,7 @@ stellar network add futurenet \
 
 Anyone should be able to rebuild your WASM from source and get the same hash. Without that, nobody can check that the contract on chain matches the code you published.
 
-1. **Pin the toolchain.** Commit `rust-toolchain.toml` with an exact version, such as `channel = "1.84.0"`, plus the `wasm32v1-none` or `wasm32-unknown-unknown` target.
+1. **Pin the toolchain.** Commit `rust-toolchain.toml` with an exact version, such as `channel = "1.84.0"`, plus the `wasm32v1-none` or `wasm32v1-none` target.
 2. **Commit `Cargo.lock`.**
 3. **Use the release profile the cookbook uses** (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `overflow-checks = true`).
 4. **Build and optimize:**

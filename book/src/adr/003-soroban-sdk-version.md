@@ -95,6 +95,6 @@ When bumping the SDK version:
 
 1. Update `[workspace.dependencies]` in the root `Cargo.toml`
 2. Run `cargo test --workspace` and fix any compilation errors
-3. Run `cargo build --workspace --target wasm32-unknown-unknown --release`
+3. Run `cargo build --workspace --target wasm32v1-none --release`
 4. Update the version history table in this ADR
 5. Open a PR titled `chore: bump soroban-sdk to X.Y.Z`

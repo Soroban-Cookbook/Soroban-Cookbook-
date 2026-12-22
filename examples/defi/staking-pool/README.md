@@ -79,7 +79,7 @@ fixed terms with an early-exit penalty.
 ## How to build
 
 ```bash
-cargo build --package staking-pool-legacy --target wasm32-unknown-unknown --release
+cargo build --package staking-pool-legacy --target wasm32v1-none --release
 ```
 
 ## How to test

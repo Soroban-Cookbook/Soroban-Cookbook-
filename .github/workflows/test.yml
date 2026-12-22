@@ -8,8 +8,7 @@ on:
 
 env:
   RUST_VERSION: "1.96.0"
-  # Examples still call the deprecated Events::publish API behind
-  # #![allow(deprecated)]; allow while migrating off it (see CHANGELOG.md).
+  # TODO: remove -A deprecated once all examples are updated to the soroban-sdk 30 API.
   RUSTFLAGS: "-D warnings -A deprecated"
 
 jobs:

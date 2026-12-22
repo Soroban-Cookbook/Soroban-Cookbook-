@@ -52,5 +52,5 @@ cargo test -p version-registry
 
 Build as WASM:
 ```bash
-cargo build --target wasm32-unknown-unknown --release -p version-registry
+cargo build --target wasm32v1-none --release -p version-registry
 ```

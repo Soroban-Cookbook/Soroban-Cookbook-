@@ -45,13 +45,13 @@ impl HelloContract {
 
 ```bash
 # From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Or from the repository root
-cargo build -p hello-world --target wasm32-unknown-unknown --release
+cargo build -p hello-world --target wasm32v1-none --release
 ```
 
-The compiled `.wasm` file is written to `target/wasm32-unknown-unknown/release/hello_world.wasm`.
+The compiled `.wasm` file is written to `target/wasm32v1-none/release/hello_world.wasm`.
 
 ## Test
 

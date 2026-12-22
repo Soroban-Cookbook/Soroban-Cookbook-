@@ -21,5 +21,5 @@ This governance example demonstrates defensive proposal validation before a prop
 
 ```bash
 cargo test -p proposal-validation
-cargo build --target wasm32-unknown-unknown --release -p proposal-validation
+cargo build --target wasm32v1-none --release -p proposal-validation
 ```

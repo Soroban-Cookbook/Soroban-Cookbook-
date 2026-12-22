@@ -25,7 +25,7 @@ Storing the side list duplicates the key set, increasing storage costs. This pat
 
 ```bash
 cargo test
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Contract Functions

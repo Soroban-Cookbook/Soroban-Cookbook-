@@ -110,11 +110,11 @@ Tests cover:
 
 ```bash
 # Build
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Deploy
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/multi_party_auth.wasm \
+  --wasm target/wasm32v1-none/release/multi_party_auth.wasm \
   --source alice \
   --network testnet
 ```

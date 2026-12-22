@@ -68,3 +68,6 @@ impl FacetMultiplierContract {
         Ok(a * b)
     }
 }
+
+#[cfg(test)]
+mod test;

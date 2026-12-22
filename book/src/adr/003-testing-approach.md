@@ -37,7 +37,7 @@ See [ADR-002](./002-workspace-structure.md) for the package layout and [ADR-004]
 ## References
 
 - [Testing guide](../guides/testing.md)
-- [Test workflow](../../../.github/workflows/test.yml)
-- [CI workspace script](../../../scripts/ci-workspace.sh)
+- [Test workflow](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/test.yml)
+- [CI workspace script](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/scripts/ci-workspace.sh)
 - [ADR-002: Workspace Structure](./002-workspace-structure.md)
 - [ADR-004: CI/CD](./004-ci-cd.md)

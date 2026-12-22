@@ -15,22 +15,22 @@ Common issues encountered when building, testing, and deploying Soroban smart co
 1. Add `#![no_std]` at the top of `src/lib.rs`.
 2. Install the WASM target:
    ```bash
-   rustup target add wasm32-unknown-unknown
+   rustup target add wasm32v1-none
    ```
 3. Build with the correct target:
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 ---
 
-### `error: the 'wasm32-unknown-unknown' target may not be installed`
+### `error: the 'wasm32v1-none' target may not be installed`
 
 **Cause:** The WASM target is missing from the active Rust toolchain.
 
 **Solution:**
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 rustup target list --installed   # verify
 ```
 
@@ -85,7 +85,7 @@ Custom enums used as storage keys or return values also need `#[contracttype]`.
 **Solution:** Add a `.cargo/config.toml` at the workspace root:
 
 ```toml
-[target.wasm32-unknown-unknown]
+[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=+multivalue"]
 ```
 
@@ -183,7 +183,7 @@ pub fn safe_transfer(env: Env, amount: i128) -> Result<(), Error> {
    ```toml
    [toolchain]
    channel = "stable"
-   targets = ["wasm32-unknown-unknown"]
+   targets = ["wasm32v1-none"]
    ```
 2. Run the same checks locally that CI runs:
    ```bash
@@ -209,13 +209,13 @@ soroban-sdk = { version = "21.7.0", features = ["testutils"] }
 
 ## Deployment Issues
 
-### `error: No such file or directory: target/wasm32-unknown-unknown/release/*.wasm`
+### `error: No such file or directory: target/wasm32v1-none/release/*.wasm`
 
 **Cause:** The contract was not built for the WASM target before deploying.
 
 **Solution:**
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 # or use the Stellar CLI shorthand:
 stellar contract build
 ```
@@ -283,7 +283,7 @@ stellar contract invoke \
 
 1. Build in release mode (not debug):
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 2. Enable size optimizations in `Cargo.toml`:
    ```toml

@@ -40,7 +40,7 @@ The video covers building, securing, and testing a Constant Product Automated Ma
 - Deploying and initializing the pool on the Stellar Testnet:
   ```bash
   stellar contract deploy \
-    --wasm target/wasm32-unknown-unknown/release/soroban_amm.wasm \
+    --wasm target/wasm32v1-none/release/soroban_amm.wasm \
     --source account \
     --network testnet
   ```

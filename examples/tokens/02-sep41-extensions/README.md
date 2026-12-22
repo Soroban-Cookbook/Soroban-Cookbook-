@@ -134,7 +134,7 @@ Standard SEP-41 functions. `allowance` returns `0` for expired entries.
 cargo test -p sep41-extensions
 
 # Build WASM release binary
-cargo build --target wasm32-unknown-unknown --release -p sep41-extensions
+cargo build --target wasm32v1-none --release -p sep41-extensions
 
 # Lint
 cargo clippy -p sep41-extensions --all-targets -- -D warnings

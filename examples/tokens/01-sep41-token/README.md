@@ -28,7 +28,7 @@ This example is intended for intermediate Soroban developers who want a complete
 
 ```bash
 cd examples/tokens/01-sep41-token
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

@@ -1,5 +1,4 @@
 #![cfg_attr(target_family = "wasm", no_std)]
-#![allow(clippy::too_many_arguments)]
 #![allow(deprecated)]
 
 use soroban_sdk::{
@@ -56,21 +55,33 @@ const EVENT_TRANSFER: Symbol = symbol_short!("transfer");
 const EVENT_APPROVE: Symbol = symbol_short!("approve");
 const EVENT_MULTI_SIG: Symbol = symbol_short!("multi_sig");
 
+/// Token setup passed to `initialize`. The admin is passed separately because
+/// it also receives the initial supply.
+#[derive(Clone)]
+#[contracttype]
+pub struct TokenConfig {
+    pub name: String,
+    pub symbol: Symbol,
+    pub decimals: u32,
+    pub initial_supply: i128,
+    pub threshold: u32,
+    pub signers: Vec<Address>,
+}
+
 #[contract]
 pub struct CustomToken;
 
 #[contractimpl]
 impl CustomToken {
-    pub fn initialize(
-        env: Env,
-        admin: Address,
-        name: String,
-        symbol: Symbol,
-        decimals: u32,
-        initial_supply: i128,
-        threshold: u32,
-        signers: Vec<Address>,
-    ) -> Result<(), TokenError> {
+    pub fn initialize(env: Env, admin: Address, config: TokenConfig) -> Result<(), TokenError> {
+        let TokenConfig {
+            name,
+            symbol,
+            decimals,
+            initial_supply,
+            threshold,
+            signers,
+        } = config;
         if env.storage().instance().has(&DataKey::Admin) {
             return Err(TokenError::AlreadyInitialized);
         }

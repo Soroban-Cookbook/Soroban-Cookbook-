@@ -56,7 +56,7 @@ Early closure shortcut (admin only, quorum required):
 cargo test -p voting-time-constraints
 
 # WASM release build
-cargo build -p voting-time-constraints --target wasm32-unknown-unknown --release
+cargo build -p voting-time-constraints --target wasm32v1-none --release
 ```
 
 ## Storage

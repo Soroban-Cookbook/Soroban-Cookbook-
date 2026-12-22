@@ -94,7 +94,7 @@ Attendees should arrive with the items below. The setup check in the first 20
 minutes is a safety net, not the plan.
 
 - [ ] Rust installed via `rustup` (the repository pins the version in `rust-toolchain.toml`).
-- [ ] The `wasm32-unknown-unknown` target added.
+- [ ] The `wasm32v1-none` target added.
 - [ ] The Stellar CLI installed.
 - [ ] The repository cloned and `cargo test -p hello-world` passing.
 - [ ] A GitHub account (to open a first pull request after the workshop).

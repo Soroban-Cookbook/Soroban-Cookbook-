@@ -36,6 +36,6 @@ The current workspace membership and release profiles are defined in the root `C
 
 ## References
 
-- [Root Cargo workspace](../../../Cargo.toml)
+- [Root Cargo workspace](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/Cargo.toml)
 - [ADR-003: Testing Approach](./003-testing-approach.md)
 - [ADR-004: CI/CD](./004-ci-cd.md)
