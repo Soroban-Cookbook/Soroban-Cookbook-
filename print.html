@@ -188,7 +188,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 
 # Add WebAssembly target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Install Stellar CLI
 cargo install --locked stellar-cli --version 22.1.0
@@ -324,11 +324,11 @@ cargo --version   # e.g. cargo 1.78.0
 <hr />
 <h2 id="step-2--add-the-webassembly-target"><a class="header" href="#step-2--add-the-webassembly-target">Step 2 — Add the WebAssembly Target</a></h2>
 <p>Soroban contracts compile to WebAssembly (WASM). Add the target:</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 <p>Verify it was added:</p>
 <pre><code class="language-bash">rustup target list --installed | grep wasm32
-# wasm32-unknown-unknown
+# wasm32v1-none
 </code></pre>
 <hr />
 <h2 id="step-3--install-the-soroban-cli"><a class="header" href="#step-3--install-the-soroban-cli">Step 3 — Install the Soroban CLI</a></h2>
@@ -486,17 +486,17 @@ test test::test_hello_returns_greeting ... ok
 test result: ok. 1 passed; 0 failed
 </code></pre>
 <h3 id="66-build-the-contract"><a class="header" href="#66-build-the-contract">6.6 Build the contract</a></h3>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 <p>The compiled contract lands at:</p>
-<pre><code>target/wasm32-unknown-unknown/release/my_first_contract.wasm
+<pre><code>target/wasm32v1-none/release/my_first_contract.wasm
 </code></pre>
 <p>You can also use the Stellar CLI, which wraps the build and applies the workspace profile automatically:</p>
 <pre><code class="language-bash">stellar contract build
 </code></pre>
 <h3 id="67-deploy-to-testnet"><a class="header" href="#67-deploy-to-testnet">6.7 Deploy to testnet</a></h3>
 <pre><code class="language-bash">stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_first_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_first_contract.wasm \
   --source alice \
   --network testnet
 </code></pre>
@@ -559,8 +559,8 @@ test result: ok. 1 passed; 0 failed
 <pre><code class="language-bash">rustup component add llvm-tools-preview
 </code></pre>
 <h3 id="errore0463-cant-find-crate-for-std"><a class="header" href="#errore0463-cant-find-crate-for-std"><code>error[E0463]: can't find crate for 'std'</code></a></h3>
-<p>The <code>wasm32-unknown-unknown</code> target is not installed.</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<p>The <code>wasm32v1-none</code> target is not installed.</p>
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 <h3 id="error-no-such-command-soroban"><a class="header" href="#error-no-such-command-soroban"><code>error: no such command: 'soroban'</code></a></h3>
 <p>The CLI binary is not in your <code>PATH</code>. Either reload your shell or add <code>~/.cargo/bin</code> manually:</p>
@@ -606,12 +606,12 @@ stellar contract invoke --id &lt;ID&gt; --source alice --network testnet \
 </code></pre>
 <h3 id="wasm-validation-error-reference-types-not-supported"><a class="header" href="#wasm-validation-error-reference-types-not-supported"><code>wasm validation error: reference-types not supported</code></a></h3>
 <p>The WASM binary was compiled with reference-types enabled, which the Soroban VM rejects. Add a <code>.cargo/config.toml</code> at the workspace root:</p>
-<pre><code class="language-toml">[target.wasm32-unknown-unknown]
+<pre><code class="language-toml">[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=-reference-types"]
 </code></pre>
 <p>Then rebuild:</p>
 <pre><code class="language-bash">cargo clean
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <h3 id="tests-compile-but-the-contract-client-type-is-not-found"><a class="header" href="#tests-compile-but-the-contract-client-type-is-not-found">Tests compile but the contract client type is not found</a></h3>
 <p>Make sure <code>Cargo.toml</code> includes <code>"rlib"</code> in <code>crate-type</code>:</p>
@@ -675,13 +675,13 @@ rustup 1.26.0 (or later)
 <hr />
 <h2 id="step-3--add-the-webassembly-target"><a class="header" href="#step-3--add-the-webassembly-target">Step 3 — Add the WebAssembly Target</a></h2>
 <p>Soroban contracts compile to WebAssembly (WASM). Add the required target:</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 <p><strong>Verify:</strong></p>
 <pre><code class="language-bash">rustup target list --installed | grep wasm32
 </code></pre>
 <p>Expected output:</p>
-<pre><code>wasm32-unknown-unknown
+<pre><code>wasm32v1-none
 </code></pre>
 <hr />
 <h2 id="step-4--install-the-stellar-cli"><a class="header" href="#step-4--install-the-stellar-cli">Step 4 — Install the Stellar CLI</a></h2>
@@ -790,11 +790,11 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 source "$HOME/.cargo/env"
 </code></pre>
 <hr />
-<h3 id="wasm32-unknown-unknown-target-missing-after-rustup-target-add"><a class="header" href="#wasm32-unknown-unknown-target-missing-after-rustup-target-add"><code>wasm32-unknown-unknown</code> target missing after <code>rustup target add</code></a></h3>
+<h3 id="wasm32v1-none-target-missing-after-rustup-target-add"><a class="header" href="#wasm32v1-none-target-missing-after-rustup-target-add"><code>wasm32v1-none</code> target missing after <code>rustup target add</code></a></h3>
 <p>Your shell may be using a different Rust toolchain. Confirm the active
 toolchain and re-add the target:</p>
 <pre><code class="language-bash">rustup show
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 </code></pre>
 <hr />
 <h3 id="stellar-command-not-found-after-cargo-install"><a class="header" href="#stellar-command-not-found-after-cargo-install"><code>stellar</code> command not found after <code>cargo install</code></a></h3>
@@ -1472,7 +1472,7 @@ insta = "1"
 <p>How to test the Soroban Cookbook web frontend — and dApps built the same way
 — on mobile browsers and mobile wallets.</p>
 <p>This repository doesn't ship a native mobile app; "mobile testing" here means
-verifying that the <a href="guides/../../../webapp">webapp</a> playground and any Soroban dApp built
+verifying that the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/webapp">webapp</a> playground and any Soroban dApp built
 against it work correctly on a phone: the page has to render usably on a
 small screen, and wallet connections have to work through the mobile wallet
 flows described in the <a href="guides/../docs/wallet-ecosystem.html">Wallet Ecosystem Survey</a>
@@ -1571,7 +1571,7 @@ keyboard open, which shrinks the visible viewport further.</li>
 <hr />
 <h2 id="prerequisites-2"><a class="header" href="#prerequisites-2">Prerequisites</a></h2>
 <ul>
-<li>Rust with <code>wasm32-unknown-unknown</code> target (<code>rustup target add wasm32-unknown-unknown</code>)</li>
+<li>Rust with <code>wasm32v1-none</code> target (<code>rustup target add wasm32v1-none</code>)</li>
 <li>Stellar CLI 22.1.0+ (<code>cargo install --locked stellar-cli --version 22.1.0</code>)</li>
 </ul>
 <hr />
@@ -1582,11 +1582,11 @@ keyboard open, which shrinks the visible viewport further.</li>
 <h3 id="step-1--build"><a class="header" href="#step-1--build">Step 1 — Build</a></h3>
 <pre><code class="language-bash">cd examples/basics/01-hello-world
 stellar contract build
-# WASM → target/wasm32-unknown-unknown/release/hello_world.wasm
+# WASM → target/wasm32v1-none/release/hello_world.wasm
 </code></pre>
 <h3 id="step-2--deploy-to-the-local-sandbox"><a class="header" href="#step-2--deploy-to-the-local-sandbox">Step 2 — Deploy to the local sandbox</a></h3>
 <pre><code class="language-bash">CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/hello_world.wasm \
+  --wasm target/wasm32v1-none/release/hello_world.wasm \
   --source-account alice \
   --network-passphrase "Standalone Network ; February 2017" \
   --rpc-url http://localhost:8000/soroban/rpc)
@@ -1764,7 +1764,7 @@ impl Counter {
 <pre><code class="language-bash">stellar contract build
 
 CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/counter.wasm \
+  --wasm target/wasm32v1-none/release/counter.wasm \
   --source-account alice)
 </code></pre>
 <p><strong>Dry-run first call</strong></p>
@@ -1826,12 +1826,12 @@ stellar contract invoke \
 <p>Complete guide for deploying Soroban smart contracts to Testnet and Mainnet.</p>
 <h2 id="prerequisites-3"><a class="header" href="#prerequisites-3">Prerequisites</a></h2>
 <ul>
-<li>Rust installed with <code>wasm32-unknown-unknown</code> target</li>
+<li>Rust installed with <code>wasm32v1-none</code> target</li>
 <li>Soroban CLI installed: <code>cargo install --locked soroban-cli</code></li>
 <li>A funded Stellar account (testnet: friendbot; mainnet: purchase XLM)</li>
 </ul>
 <pre><code class="language-bash"># Add the WASM target if not already present
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Verify Soroban CLI installation
 soroban --version
@@ -1907,10 +1907,10 @@ soroban keys balance alice --network testnet
 soroban contract build
 
 # Or manually with cargo
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <p>The compiled WASM will be at:
-<code>target/wasm32-unknown-unknown/release/&lt;contract_name&gt;.wasm</code></p>
+<code>target/wasm32v1-none/release/&lt;contract_name&gt;.wasm</code></p>
 <hr />
 <h2 id="testnet-deployment-steps"><a class="header" href="#testnet-deployment-steps">Testnet Deployment Steps</a></h2>
 <h3 id="step-1-build"><a class="header" href="#step-1-build">Step 1: Build</a></h3>
@@ -1918,7 +1918,7 @@ cargo build --target wasm32-unknown-unknown --release
 </code></pre>
 <h3 id="step-2-deploy"><a class="header" href="#step-2-deploy">Step 2: Deploy</a></h3>
 <pre><code class="language-bash">CONTRACT_ID=$(soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source alice \
   --network testnet)
 
@@ -1985,7 +1985,7 @@ Monitoring plan in place</li>
 <h3 id="step-2-deploy-1"><a class="header" href="#step-2-deploy-1">Step 2: Deploy</a></h3>
 <pre><code class="language-bash"># CAUTION: This deploys to production
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source mainnet-deployer \
   --network mainnet)
 
@@ -2074,7 +2074,7 @@ soroban contract invoke \
 <h3 id="upgrade-process"><a class="header" href="#upgrade-process">Upgrade Process</a></h3>
 <pre><code class="language-bash"># 1. Install the new WASM and capture its hash
 NEW_HASH=$(soroban contract install \
-  --wasm target/wasm32-unknown-unknown/release/my_contract_v2.wasm \
+  --wasm target/wasm32v1-none/release/my_contract_v2.wasm \
   --source alice \
   --network testnet)
 
@@ -2280,7 +2280,7 @@ stellar network add futurenet \
 <p>Anyone should be able to rebuild your WASM from source and get the same hash. Without that, nobody can check that the contract on chain matches the code you published.</p>
 <ol>
 <li>
-<p><strong>Pin the toolchain.</strong> Commit <code>rust-toolchain.toml</code> with an exact version, such as <code>channel = "1.84.0"</code>, plus the <code>wasm32v1-none</code> or <code>wasm32-unknown-unknown</code> target.</p>
+<p><strong>Pin the toolchain.</strong> Commit <code>rust-toolchain.toml</code> with an exact version, such as <code>channel = "1.84.0"</code>, plus the <code>wasm32v1-none</code> or <code>wasm32v1-none</code> target.</p>
 </li>
 <li>
 <p><strong>Commit <code>Cargo.lock</code>.</strong></p>
@@ -3649,7 +3649,7 @@ cd Soroban-Cookbook
 
 # 2. Install Rust (if needed)
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Soroban CLI
 cargo install stellar-cli
@@ -3658,14 +3658,14 @@ cargo install stellar-cli
 cargo test -p hello-world
 
 # 5. Build for deployment
-cargo build -p hello-world --target wasm32-unknown-unknown --release
+cargo build -p hello-world --target wasm32v1-none --release
 
 # 6. Run all tests to verify setup
 cargo test --workspace
 </code></pre>
 <p><strong>Key points:</strong></p>
 <ul>
-<li>Prerequisites: Rust, <code>wasm32-unknown-unknown</code> target, Soroban CLI</li>
+<li>Prerequisites: Rust, <code>wasm32v1-none</code> target, Soroban CLI</li>
 <li>Start with the basics examples (01 through 14)</li>
 <li>Each example builds on concepts from previous ones</li>
 <li>The mdBook docs explain concepts in depth</li>
@@ -3755,14 +3755,14 @@ soroban-sdk = "26.0.0-rc.1"
 contract in the playground builds against the same SDK version.</p>
 <h2 id="build-system"><a class="header" href="#build-system">Build System</a></h2>
 <pre><code class="language-bash"># Add the Wasm target once
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Build a single example
 cargo build --manifest-path examples/basics/01-hello-world/Cargo.toml \
-            --target wasm32-unknown-unknown --release
+            --target wasm32v1-none --release
 
 # Build every workspace member
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <h2 id="testing-capability"><a class="header" href="#testing-capability">Testing Capability</a></h2>
 <pre><code class="language-bash"># Test a single example
@@ -3799,7 +3799,7 @@ vesting token.</p>
 <pre><code class="language-bash">cargo test --workspace --manifest-path examples/tokens/Cargo.toml
 </code></pre>
 <p>To build every use-case example at once:</p>
-<pre><code class="language-bash">cargo build --workspace --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <h2 id="documentation"><a class="header" href="#documentation">Documentation</a></h2>
 <ul>
@@ -3829,7 +3829,7 @@ repository actually runs.</p>
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add the Wasm target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Clone the cookbook
 git clone https://github.com/Soroban-Cookbook/Soroban-Cookbook-.git
@@ -4246,13 +4246,13 @@ cargo test -p integration-tests
 <p>Building the Wasm artifacts:</p>
 <pre><code class="language-bash">for dir in examples/intermediate/*/; do
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown --release
+                --target wasm32v1-none --release
 done
 </code></pre>
 <p>On Windows (PowerShell):</p>
 <pre><code class="language-powershell">Get-ChildItem examples\intermediate -Directory | ForEach-Object {
     cargo build --manifest-path "$($_.FullName)\Cargo.toml" `
-                --target wasm32-unknown-unknown --release
+                --target wasm32v1-none --release
 }
 </code></pre>
 <hr />
@@ -4313,7 +4313,7 @@ impl HelloContract {
 <ol>
 <li>
 <p>In the terminal, run:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
@@ -4336,7 +4336,7 @@ impl HelloContract {
 <ol>
 <li>
 <p>Run the deployment command:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/hello_world.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/hello_world.wasm
 </code></pre>
 </li>
 <li>
@@ -4488,12 +4488,12 @@ impl CounterContract {
 <ol>
 <li>
 <p>Build the contract:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/counter_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/counter_contract.wasm
 </code></pre>
 </li>
 <li>
@@ -4765,12 +4765,12 @@ impl WalletContract {
 <ol>
 <li>
 <p>Build the contract:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/wallet_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/wallet_contract.wasm
 </code></pre>
 </li>
 </ol>
@@ -5078,12 +5078,12 @@ fn get_balance_key(account: &amp;Address) -&gt; Symbol {
 <ol>
 <li>
 <p>Build the contract:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/bank_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/bank_contract.wasm
 </code></pre>
 </li>
 </ol>
@@ -5458,18 +5458,18 @@ impl DexContract {
 <ol>
 <li>
 <p>Build both contracts:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy token contract:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/token_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/token_contract.wasm
 </code></pre>
 <p>Save the contract ID as <code>TOKEN_ID</code></p>
 </li>
 <li>
 <p>Deploy DEX contract:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/dex_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/dex_contract.wasm
 </code></pre>
 <p>Save the contract ID as <code>DEX_ID</code></p>
 </li>
@@ -6065,7 +6065,7 @@ pub fn get_proposal(env: Env, proposal_id: u32) -&gt; Option&lt;Proposal&gt;
 router.mint_and_register(&amp;admin, &amp;recipient, &amp;750, &amp;key, &amp;"metadata");
 <span class="boring">}</span></code></pre></pre>
 <h3 id="05-diamond-security-security-focused"><a class="header" href="#05-diamond-security-security-focused">05 Diamond Security (Security-Focused)</a></h3>
-<p><a href="../../examples/advanced/19-diamond-security">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/19-diamond-security">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -6120,21 +6120,21 @@ let addr = diamond.facet_address(&amp;selector); // Fallback dispatch
 </span>// Code snippet coming soon
 <span class="boring">}</span></code></pre></pre>
 <h3 id="02-swap-liquidity"><a class="header" href="#02-swap-liquidity">02 Swap Liquidity</a></h3>
-<p><a href="../../examples/defi/10-swap-liquidity">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/10-swap-liquidity">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>// Code snippet coming soon
 <span class="boring">}</span></code></pre></pre>
 <h3 id="03-amm-price-oracle"><a class="header" href="#03-amm-price-oracle">03 Amm Price Oracle</a></h3>
-<p><a href="../../examples/defi/11-amm-price-oracle">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/11-amm-price-oracle">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>// Code snippet coming soon
 <span class="boring">}</span></code></pre></pre>
 <h3 id="03-farming-pool"><a class="header" href="#03-farming-pool">03 Farming Pool</a></h3>
-<p><a href="../../examples/defi/12-farming-pool">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/12-farming-pool">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -6160,7 +6160,7 @@ let addr = diamond.facet_address(&amp;selector); // Fallback dispatch
 </span>client.initialize(&amp;ltv_ratio, &amp;liquidation_threshold, &amp;liquidation_incentive, &amp;partial_liquidation_ratio);
 <span class="boring">}</span></code></pre></pre>
 <h3 id="05-amm-router"><a class="header" href="#05-amm-router">05 Amm Router</a></h3>
-<p><a href="../../examples/defi/13-amm-router">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/13-amm-router">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -6215,7 +6215,7 @@ fn set_pool_active(env: Env, pool_id: u32, active: bool);
 </span>// Code snippet coming soon
 <span class="boring">}</span></code></pre></pre>
 <h3 id="01-nft-metadata"><a class="header" href="#01-nft-metadata">01 Nft Metadata</a></h3>
-<p><a href="../../examples/nfts/02-nft-metadata">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nfts/02-nft-metadata">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -6228,7 +6228,7 @@ fn set_pool_active(env: Env, pool_id: u32, active: bool);
 ) -&gt; Result&lt;(), NftError&gt;
 <span class="boring">}</span></code></pre></pre>
 <h3 id="02-nft-marketplace"><a class="header" href="#02-nft-marketplace">02 Nft Marketplace</a></h3>
-<p><a href="../../examples/nfts/04-nft-marketplace">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nfts/04-nft-marketplace">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -6243,7 +6243,7 @@ fn set_pool_active(env: Env, pool_id: u32, active: bool);
 <span class="boring">}</span></code></pre></pre>
 <h2 id="governance"><a class="header" href="#governance">Governance</a></h2>
 <h3 id="01-voting-time-constraints"><a class="header" href="#01-voting-time-constraints">01 Voting Time Constraints</a></h3>
-<p><a href="../../examples/governance/03-voting-time-constraints">View Source</a></p>
+<p><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/governance/03-voting-time-constraints">View Source</a></p>
 <p><a href="https://soroban.stellar.org/docs">Live Demo</a></p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -6400,12 +6400,12 @@ impl HelloContract {
 </ol>
 <h2 id="build"><a class="header" href="#build">Build</a></h2>
 <pre><code class="language-bash"># From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Or from the repository root
-cargo build -p hello-world --target wasm32-unknown-unknown --release
+cargo build -p hello-world --target wasm32v1-none --release
 </code></pre>
-<p>The compiled <code>.wasm</code> file is written to <code>target/wasm32-unknown-unknown/release/hello_world.wasm</code>.</p>
+<p>The compiled <code>.wasm</code> file is written to <code>target/wasm32v1-none/release/hello_world.wasm</code>.</p>
 <h2 id="test"><a class="header" href="#test">Test</a></h2>
 <pre><code class="language-bash"># From this directory
 cargo test
@@ -6513,7 +6513,7 @@ pub struct HelloContract;
 <p>Indexer-friendly event topic design.</p>
 <h2 id="quick-start-4"><a class="header" href="#quick-start-4">Quick Start</a></h2>
 <pre><code class="language-bash">cd examples/basics/01-hello-world
-cargo test &amp;&amp; cargo build --target wasm32-unknown-unknown --release
+cargo test &amp;&amp; cargo build --target wasm32v1-none --release
 </code></pre>
 <h2 id="interactive-playground"><a class="header" href="#interactive-playground">Interactive Playground</a></h2>
 <p>Want to explore every example with runnable code snippets, edit hints, and
@@ -6555,9 +6555,9 @@ soroban keys generate alice --network testnet
 soroban keys fund alice --network testnet
 
 # Build and deploy your modified contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm ../../../target/wasm32-unknown-unknown/release/hello_world.wasm \
+  --wasm ../../../target/wasm32v1-none/release/hello_world.wasm \
   --source alice \
   --network testnet)
 
@@ -6588,7 +6588,7 @@ and run the examples later on a desktop.</li>
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add the Wasm target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Soroban CLI
 cargo install --locked soroban-cli
@@ -6605,7 +6605,7 @@ cd examples/basics/01-hello-world
 cargo test
 
 # Build the Wasm artifact
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <h3 id="edit-and-experiment-1"><a class="header" href="#edit-and-experiment-1">Edit and Experiment</a></h3>
 <p>Every example is isolated. Open <code>src/lib.rs</code> in your editor, make a change,
@@ -7210,7 +7210,7 @@ env.events().publish(
 for dir in examples/basics/*/; do
     echo "Building $dir..."
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown \
+                --target wasm32v1-none \
                 --release
 done
 </code></pre>
@@ -7218,7 +7218,7 @@ done
 <pre><code class="language-powershell">Get-ChildItem examples\basics -Directory | ForEach-Object {
     Write-Host "Building $($_.Name)..."
     cargo build --manifest-path "$($_.FullName)\Cargo.toml" `
-                --target wasm32-unknown-unknown `
+                --target wasm32v1-none `
                 --release
 }
 </code></pre>
@@ -7236,7 +7236,7 @@ soroban keys generate --network testnet --fund my-account
 soroban contract deploy \
     --network testnet \
     --source my-account \
-    --wasm examples/basics/01-hello-world/target/wasm32-unknown-unknown/release/*.wasm
+    --wasm examples/basics/01-hello-world/target/wasm32v1-none/release/*.wasm
 
 # Invoke the deployed contract (replace CONTRACT_ID with the output above)
 soroban contract invoke \
@@ -7248,7 +7248,7 @@ soroban contract invoke \
 <hr />
 <h2 id="troubleshooting-6"><a class="header" href="#troubleshooting-6">Troubleshooting</a></h2>
 <p><strong><code>error[E0463]: can't find crate for std</code></strong>
-→ Add the Wasm target: <code>rustup target add wasm32-unknown-unknown</code></p>
+→ Add the Wasm target: <code>rustup target add wasm32v1-none</code></p>
 <p><strong><code>error: package not found in workspace</code></strong>
 → Run the command from the workspace root, not from inside the example directory.</p>
 <p><strong><code>HostError: General</code> during tests</strong>
@@ -7350,7 +7350,7 @@ cargo test -p soroban-simple-swap-example \
 <pre><code class="language-bash">for dir in examples/defi/*/ examples/nft/*/ examples/governance/*/ examples/tokens/*/; do
     echo "Building $dir..."
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown \
+                --target wasm32v1-none \
                 --release
 done
 </code></pre>
@@ -7425,7 +7425,7 @@ env.storage().temporary().set(&amp;key, &amp;value);
 </ul>
 <pre><code>cd examples/basics/02-storage-patterns
 cargo test
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <h2 id="-related"><a class="header" href="#-related">📚 Related</a></h2>
 <ul>
@@ -7663,7 +7663,7 @@ deciding to process the event, it belongs in data.</p>
 <li>Custom <code>#[contracttype]</code> payloads</li>
 <li><code>cargo test -p soroban-events-example</code></li>
 </ul>
-<p><strong><a href="examples/../../../examples/basics/14-event-filtering/">11-event-filtering</a></strong> — off-chain query patterns</p>
+<p><strong><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/14-event-filtering/">11-event-filtering</a></strong> — off-chain query patterns</p>
 <hr />
 <h2 id="-testing-1"><a class="header" href="#-testing-1">🧪 Testing</a></h2>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
@@ -8414,13 +8414,13 @@ fn test_factory() {
 <p>Follow these examples in order, from a single implementation pointer to fleet
 management and lower-level WASM and storage upgrade techniques:</p>
 <ol>
-<li><a href="examples/../../../examples/advanced/04-upgradeable-proxy/">Upgradeable Proxy</a> — one proxy with proxy-owned state; no beacon or upgrade-governance workflow.</li>
-<li><a href="examples/../../../examples/advanced/31-proxy-admin/">Proxy Admin Controls</a> — timelock, cancellation, and pause controls; no call forwarding or beacon.</li>
-<li><a href="examples/../../../examples/advanced/02-beacon-proxy/">Beacon Proxy</a> — multiple proxies can share one implementation through a beacon; no fleet factory.</li>
-<li><a href="examples/../../../examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> — deploy and track a fleet sharing one beacon; no independent named-beacon registry.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/04-upgradeable-proxy/">Upgradeable Proxy</a> — one proxy with proxy-owned state; no beacon or upgrade-governance workflow.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/31-proxy-admin/">Proxy Admin Controls</a> — timelock, cancellation, and pause controls; no call forwarding or beacon.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/02-beacon-proxy/">Beacon Proxy</a> — multiple proxies can share one implementation through a beacon; no fleet factory.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> — deploy and track a fleet sharing one beacon; no independent named-beacon registry.</li>
 </ol>
 <blockquote>
-<p><strong>Beacon Proxy vs. Beacon Proxy Factory:</strong> Use the single <a href="examples/../../../examples/advanced/02-beacon-proxy/">Beacon Proxy</a> example when you need one or a few proxies managed manually. Use the <a href="examples/../../../examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> when you need to deploy and track a fleet of proxies that share one beacon. The two examples implement overlapping delegation logic; bug fixes to one should be mirrored in the other.</p>
+<p><strong>Beacon Proxy vs. Beacon Proxy Factory:</strong> Use the single <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/02-beacon-proxy/">Beacon Proxy</a> example when you need one or a few proxies managed manually. Use the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> when you need to deploy and track a fleet of proxies that share one beacon. The two examples implement overlapping delegation logic; bug fixes to one should be mirrored in the other.</p>
 </blockquote>
 <div class="table-wrapper"><table><thead><tr><th>Aspect</th><th>Beacon Proxy (02)</th><th>Beacon Proxy Factory (23)</th></tr></thead><tbody>
 <tr><td>Number of proxies</td><td>One or a few, created manually</td><td>Many, deployed on demand</td></tr>
@@ -8431,8 +8431,8 @@ management and lower-level WASM and storage upgrade techniques:</p>
 </tbody></table>
 </div>
 <ol start="5">
-<li><a href="examples/../../../examples/advanced/37-beacon-management/">Beacon Management</a> — version and roll back multiple named beacons; no proxy deployment or call forwarding.</li>
-<li><a href="examples/../../../examples/advanced/07-upgrade-patterns/">Upgrade Patterns</a> — direct WASM upgrades, schema migration, and initialization guards; not a proxy or beacon system.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/37-beacon-management/">Beacon Management</a> — version and roll back multiple named beacons; no proxy deployment or call forwarding.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/07-upgrade-patterns/">Upgrade Patterns</a> — direct WASM upgrades, schema migration, and initialization guards; not a proxy or beacon system.</li>
 </ol>
 <h2 id="-examples-3"><a class="header" href="#-examples-3">📋 Examples</a></h2>
 <h3 id="01-multi-party-auth-1"><a class="header" href="#01-multi-party-auth-1"><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/01-multi-party-auth">01-multi-party-auth</a></a></h3>
@@ -8515,7 +8515,7 @@ let value = client.get_value_strict(); // errors if stale
 <li>Namespaced storage API to prevent storage collisions</li>
 <li>Upgrade safeguards with duplicate detection</li>
 </ul>
-<h3 id="05-diamond-facets"><a class="header" href="#05-diamond-facets"><a href="examples/../../../examples/advanced/18-diamond-facets/">05-diamond-facets</a></a></h3>
+<h3 id="05-diamond-facets"><a class="header" href="#05-diamond-facets"><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/18-diamond-facets/">05-diamond-facets</a></a></h3>
 <p><strong>Diamond Facets</strong> — Router orchestration patterns demonstrating inter-facet communication.</p>
 <p><strong>Key Concepts:</strong></p>
 <ul>
@@ -8754,7 +8754,7 @@ token_client.tf_mint(&amp;minter, &amp;recipient, &amp;1_000i128);
 cargo build -p diamond-pattern
 
 # WASM (for on-chain deployment)
-cargo build --target wasm32-unknown-unknown --release -p diamond-pattern
+cargo build --target wasm32v1-none --release -p diamond-pattern
 </code></pre>
 <h2 id="related-examples"><a class="header" href="#related-examples">Related Examples</a></h2>
 <ul>
@@ -8817,7 +8817,7 @@ This mathematically guarantees that no two facets can collide, even if they use 
 <hr />
 <h2 id="how-to-build"><a class="header" href="#how-to-build">How to Build</a></h2>
 <pre><code class="language-bash"># Compile the contract
-cargo build -p diamond-security --target wasm32-unknown-unknown --release
+cargo build -p diamond-security --target wasm32v1-none --release
 </code></pre>
 <hr />
 <h2 id="how-to-test"><a class="header" href="#how-to-test">How to Test</a></h2>
@@ -8912,7 +8912,7 @@ cargo test -p diamond-facets
 cargo clippy -p diamond-facets --all-targets -- -D warnings
 
 # WASM release build
-cargo build -p diamond-facets --target wasm32-unknown-unknown --release
+cargo build -p diamond-facets --target wasm32v1-none --release
 </code></pre>
 <h2 id="related-examples-2"><a class="header" href="#related-examples-2">Related Examples</a></h2>
 <ul>
@@ -10050,7 +10050,7 @@ Check every source link and timestamp before publishing.</li>
 <p>Run any governance example locally:</p>
 <pre><code class="language-bash">cd examples/governance/01-simple-voting &amp;&amp; cargo test
 </code></pre>
-<p>Swap in <code>02-token-voting</code>, <code>06-vote-delegation</code>, or <code>09-timelock-governance</code> to explore token-weighted voting, delegation, and timelocks. See the <a href="examples/../playground.html#use-cases">Playground use cases</a> for the full set of DeFi, NFT, governance, and token examples.</p>
+<p>Swap in <code>02-token-voting</code>, <code>06-vote-delegation</code>, or <code>09-timelock-governance</code> to explore token-weighted voting, delegation, and timelocks. See the <a href="examples/../playground.html#use-case-examples">Playground use cases</a> for the full set of DeFi, NFT, governance, and token examples.</p>
 <h2 id="prerequisites-10"><a class="header" href="#prerequisites-10">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a>, <a href="examples/./tokens.html">Tokens</a></li>
@@ -10987,9 +10987,6 @@ A review confirms that storage TTL extension, event fields, and migration behavi
 <ul>
 <li><a href="docs/governance-best-practices.html#dao-treasury-execution">DAO Treasury Execution</a></li>
 <li><a href="docs/governance-best-practices.html#timelock-controller-workflow">Timelock Controller Workflow</a></li>
-<li><a href="docs/governance-best-practices.html#automatic-snapshot-trigger-integration">Automatic Snapshot Trigger Integration</a></li>
-<li><a href="docs/governance-best-practices.html#proposal-validation-pattern">Proposal Validation Pattern</a></li>
-<li><a href="docs/governance-best-practices.html#vote-delegation--liquid-democracy">Vote Delegation &amp; Liquid Democracy</a></li>
 </ul>
 </li>
 <li><a href="docs/governance-best-practices.html#6-governance-checklist">Governance Checklist</a></li>
@@ -11670,7 +11667,7 @@ Code passes formatting check: <code>cargo fmt --all -- --check</code></li>
 <li><input disabled="" type="checkbox"/>
 Code passes Clippy with zero warnings: <code>cargo clippy --tests --lib -- -D warnings</code></li>
 <li><input disabled="" type="checkbox"/>
-WASM size optimization verified: <code>cargo build --target wasm32-unknown-unknown --release</code> and <code>soroban contract optimize</code></li>
+WASM size optimization verified: <code>cargo build --target wasm32v1-none --release</code> and <code>soroban contract optimize</code></li>
 <li><input disabled="" type="checkbox"/>
 Security checklist fully reviewed and all items marked complete.</li>
 </ul>
@@ -13254,7 +13251,7 @@ stellar contract build
 
 # Deploy to testnet
 CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source alice \
   --network testnet)
 
@@ -13505,18 +13502,18 @@ soroban-sdk = "22.0.0"  # Only what you need
 </code></pre>
 <p>✅ <strong>DO:</strong> Run <code>wasm-opt</code> after release builds and compare size output</p>
 <pre><code class="language-bash"># Build optimized release wasm
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 
 # Install wasm-opt (Binaryen)
 sudo apt-get update &amp;&amp; sudo apt-get install -y binaryen
 
 # Example optimization for one contract
-wasm-opt -Oz target/wasm32-unknown-unknown/release/hello_world.wasm \
-    -o target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+wasm-opt -Oz target/wasm32v1-none/release/hello_world.wasm \
+    -o target/wasm32v1-none/release/hello_world.opt.wasm
 
 # Before/after comparison
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.wasm
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.opt.wasm
 </code></pre>
 <p>Use <code>-Oz</code> for smallest output size. Keep both before/after numbers in PR notes when optimizing contracts.</p>
 <h2 id="-testing-best-practices"><a class="header" href="#-testing-best-practices">🧪 Testing Best Practices</a></h2>
@@ -13794,7 +13791,7 @@ Security considerations are documented</li>
 <hr />
 <p>For more detailed examples, see our <a href="docs/../examples/">examples directory</a> and specific guides.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="code-review-checklist"><a class="header" href="#code-review-checklist">Code Review Checklist</a></h1>
-<p>This page mirrors the canonical checklist at <a href="docs/../../../docs/review-checklist.html"><code>docs/review-checklist.md</code></a>.</p>
+<p>This page mirrors the canonical checklist at <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/review-checklist.md"><code>docs/review-checklist.md</code></a>.</p>
 <p>Reviewers should work through each section and mark items <strong>Pass</strong>, <strong>Fail</strong>, or <strong>N/A</strong> in their review comment. A PR should have zero <strong>Fail</strong> marks before it merges.</p>
 <h2 id="sections-at-a-glance"><a class="header" href="#sections-at-a-glance">Sections at a Glance</a></h2>
 <ol>
@@ -13806,7 +13803,7 @@ Security considerations are documented</li>
 <li><strong>Documentation</strong> — SUMMARY.md, README, ADRs, mdbook build</li>
 <li><strong>Breaking Changes</strong> — changelog and consumer updates</li>
 </ol>
-<p>For the full checklist with all items, see <a href="docs/../../../docs/review-checklist.html">docs/review-checklist.md</a>.</p>
+<p>For the full checklist with all items, see <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/review-checklist.md">docs/review-checklist.md</a>.</p>
 <h2 id="related-resources-2"><a class="header" href="#related-resources-2">Related Resources</a></h2>
 <ul>
 <li><a href="docs/./best-practices.html">Best Practices</a></li>
@@ -13944,11 +13941,11 @@ proptest! {
 <h3 id="generate-typescript-clients-from-the-contract-spec"><a class="header" href="#generate-typescript-clients-from-the-contract-spec">Generate TypeScript clients from the contract spec</a></h3>
 <p>Generate a typed client directly from your built contract with <code>soroban-spec-typescript</code> (exposed through the Stellar CLI):</p>
 <pre><code class="language-bash"># Build the contract, then generate bindings from its embedded spec.
-cargo build --target wasm32-unknown-unknown --release -p authorized-token
+cargo build --target wasm32v1-none --release -p authorized-token
 
 # Uses the `soroban-spec-typescript` crate under the hood.
 stellar contract bindings ts \
-  --wasm ./target/wasm32-unknown-unknown/release/authorized_token.wasm \
+  --wasm ./target/wasm32v1-none/release/authorized_token.wasm \
   --output-dir ./webapp/src/contracts/authorized-token \
   --network-passphrase "Test SDF Network ; September 2015"
 </code></pre>
@@ -16938,10 +16935,10 @@ fn measure_cpu_instructions() {
 <h3 id="advanced-analysis"><a class="header" href="#advanced-analysis">Advanced Analysis</a></h3>
 <p>For detailed cost analysis across multiple operations, see:</p>
 <ul>
-<li><a href="docs/../../../tests/integration/storage_benchmarks.rs"><code>tests/integration/storage_benchmarks.rs</code></a> - Storage operation patterns</li>
-<li><a href="docs/../../../tests/integration/token_benchmarks.rs"><code>tests/integration/token_benchmarks.rs</code></a> - Token operation costs</li>
-<li><a href="docs/../../../tests/integration/tests/defi_benchmarks.rs"><code>tests/integration/tests/defi_benchmarks.rs</code></a> - DeFi protocol costs</li>
-<li><a href="docs/../../../examples/tokens/03-optimized-operations/"><code>examples/tokens/03-optimized-operations/benches/</code></a> - Optimization comparisons</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/storage_benchmarks.rs"><code>tests/integration/storage_benchmarks.rs</code></a> - Storage operation patterns</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/token_benchmarks.rs"><code>tests/integration/token_benchmarks.rs</code></a> - Token operation costs</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/tests/defi_benchmarks.rs"><code>tests/integration/tests/defi_benchmarks.rs</code></a> - DeFi protocol costs</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/03-optimized-operations/"><code>examples/tokens/03-optimized-operations/benches/</code></a> - Optimization comparisons</li>
 </ul>
 <h2 id="-benchmark-report-summary"><a class="header" href="#-benchmark-report-summary">📋 Benchmark Report Summary</a></h2>
 <p>We ran the benchmarks described above using the Soroban test environment (SDK 28.0.0) and the <code>integration-tests</code> crate. The following is a consolidated report of key findings:</p>
@@ -17043,7 +17040,7 @@ fn measure_cpu_instructions() {
 <li>Update tables with new measurements and add notes on significant changes</li>
 <li>Document any protocol or SDK version changes that affect costs</li>
 </ol>
-<p><strong>Contributing</strong>: If you notice outdated numbers or have additional benchmarks to contribute, please open an issue or PR. See <a href="docs/../../../CONTRIBUTING.html">CONTRIBUTING.md</a> for guidelines.</p>
+<p><strong>Contributing</strong>: If you notice outdated numbers or have additional benchmarks to contribute, please open an issue or PR. See <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for guidelines.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="soroban--stellar-glossary"><a class="header" href="#soroban--stellar-glossary">Soroban &amp; Stellar Glossary</a></h1>
 <p>A comprehensive glossary of terms used in Soroban smart contract development and the Stellar ecosystem.</p>
 <h2 id="a"><a class="header" href="#a">A</a></h2>
@@ -17266,7 +17263,7 @@ vec.push_back(42);
 <h2 id="w"><a class="header" href="#w">W</a></h2>
 <h3 id="wasm--webassembly"><a class="header" href="#wasm--webassembly">WASM / WebAssembly</a></h3>
 <p>The binary format that Soroban contracts are compiled to. Provides portability and security.</p>
-<p><strong>Target:</strong> <code>wasm32-unknown-unknown</code></p>
+<p><strong>Target:</strong> <code>wasm32v1-none</code></p>
 <p><strong>See also:</strong> <a href="docs/glossary.html#contract">Contract</a></p>
 <h3 id="wasm-opt"><a class="header" href="#wasm-opt">wasm-opt</a></h3>
 <p>A tool for optimizing WASM binaries to reduce size and improve performance.</p>
@@ -17275,7 +17272,7 @@ vec.push_back(42);
 <h2 id="x"><a class="header" href="#x">X</a></h2>
 <h3 id="xlm"><a class="header" href="#xlm">XLM</a></h3>
 <p>Ticker symbol for Lumens, Stellar's native cryptocurrency.</p>
-<p><strong>See also:</strong> <a href="docs/glossary.html#lumens-xlm">Lumens</a></p>
+<p><strong>See also:</strong> <a href="docs/glossary.html#lumens--xlm">Lumens</a></p>
 <h2 id="additional-standards"><a class="header" href="#additional-standards">Additional Standards</a></h2>
 <h3 id="sep-41"><a class="header" href="#sep-41">SEP-41</a></h3>
 <p>Stellar Ecosystem Proposal 41 - The token interface standard for Soroban, similar to ERC-20 on Ethereum.</p>
@@ -18158,19 +18155,19 @@ every topic in the cookbook.</li>
 <ol>
 <li>Add <code>#![no_std]</code> at the top of <code>src/lib.rs</code>.</li>
 <li>Install the WASM target:
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 </li>
 <li>Build with the correct target:
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 </ol>
 <hr />
-<h3 id="error-the-wasm32-unknown-unknown-target-may-not-be-installed"><a class="header" href="#error-the-wasm32-unknown-unknown-target-may-not-be-installed"><code>error: the 'wasm32-unknown-unknown' target may not be installed</code></a></h3>
+<h3 id="error-the-wasm32v1-none-target-may-not-be-installed"><a class="header" href="#error-the-wasm32v1-none-target-may-not-be-installed"><code>error: the 'wasm32v1-none' target may not be installed</code></a></h3>
 <p><strong>Cause:</strong> The WASM target is missing from the active Rust toolchain.</p>
 <p><strong>Solution:</strong></p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 rustup target list --installed   # verify
 </code></pre>
 <hr />
@@ -18211,7 +18208,7 @@ soroban-sdk = { version = "21.7.0", features = ["testutils"] }
 <h3 id="error-linking-with-cc-failed-or-linker-errors-on-wasm-build"><a class="header" href="#error-linking-with-cc-failed-or-linker-errors-on-wasm-build"><code>error: linking with 'cc' failed</code> or linker errors on WASM build</a></h3>
 <p><strong>Cause:</strong> The system linker is being invoked instead of the WASM linker, or <code>lld</code> is missing.</p>
 <p><strong>Solution:</strong> Add a <code>.cargo/config.toml</code> at the workspace root:</p>
-<pre><code class="language-toml">[target.wasm32-unknown-unknown]
+<pre><code class="language-toml">[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=+multivalue"]
 </code></pre>
 <p>Or install <code>lld</code> via your system package manager and ensure it is on <code>PATH</code>.</p>
@@ -18283,7 +18280,7 @@ fn test_overflow() {
 <li>Pin the toolchain in <code>rust-toolchain.toml</code>:
 <pre><code class="language-toml">[toolchain]
 channel = "stable"
-targets = ["wasm32-unknown-unknown"]
+targets = ["wasm32v1-none"]
 </code></pre>
 </li>
 <li>Run the same checks locally that CI runs:
@@ -18303,10 +18300,10 @@ soroban-sdk = { version = "21.7.0", features = ["testutils"] }
 </code></pre>
 <hr />
 <h2 id="deployment-issues"><a class="header" href="#deployment-issues">Deployment Issues</a></h2>
-<h3 id="error-no-such-file-or-directory-targetwasm32-unknown-unknownreleasewasm"><a class="header" href="#error-no-such-file-or-directory-targetwasm32-unknown-unknownreleasewasm"><code>error: No such file or directory: target/wasm32-unknown-unknown/release/*.wasm</code></a></h3>
+<h3 id="error-no-such-file-or-directory-targetwasm32v1-nonereleasewasm"><a class="header" href="#error-no-such-file-or-directory-targetwasm32v1-nonereleasewasm"><code>error: No such file or directory: target/wasm32v1-none/release/*.wasm</code></a></h3>
 <p><strong>Cause:</strong> The contract was not built for the WASM target before deploying.</p>
 <p><strong>Solution:</strong></p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 # or use the Stellar CLI shorthand:
 stellar contract build
 </code></pre>
@@ -18349,7 +18346,7 @@ curl "https://friendbot.stellar.org?addr=$(stellar keys address alice)"
 <p><strong>Solution:</strong></p>
 <ol>
 <li>Build in release mode (not debug):
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>Enable size optimizations in <code>Cargo.toml</code>:
@@ -18474,7 +18471,7 @@ let v: Vec&lt;i128&gt; = vec![&amp;env, 1, 2, 3];
 </li>
 <li>Deploying the compiled <code>.wasm</code> binary:
 <pre><code class="language-bash">stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/mint_burn.wasm \
+  --wasm target/wasm32v1-none/release/mint_burn.wasm \
   --source admin \
   --network testnet
 </code></pre>
@@ -18536,7 +18533,7 @@ let v: Vec&lt;i128&gt; = vec![&amp;env, 1, 2, 3];
 <li>Compiling the AMM contract to WASM.</li>
 <li>Deploying and initializing the pool on the Stellar Testnet:
 <pre><code class="language-bash">stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/soroban_amm.wasm \
+  --wasm target/wasm32v1-none/release/soroban_amm.wasm \
   --source account \
   --network testnet
 </code></pre>
@@ -19443,7 +19440,7 @@ Overflow edge cases are tested (max <code>i128</code> values)</li>
 <li><input disabled="" type="checkbox"/>
 <code>cargo test --workspace</code> passes</li>
 <li><input disabled="" type="checkbox"/>
-WASM release build succeeds: <code>cargo build --target wasm32-unknown-unknown --release</code></li>
+WASM release build succeeds: <code>cargo build --target wasm32v1-none --release</code></li>
 </ul>
 <h3 id="configuration-1"><a class="header" href="#configuration-1">Configuration</a></h3>
 <ul>
@@ -19725,7 +19722,7 @@ are published.</p>
 <li><strong>Performance trends:</strong> <code>benchmarks.yml</code> runs <code>scripts/benchmark.sh</code> and uploads the raw benchmark logs for each run. Results depend on the runner and toolchain, so compare like-for-like commits and environments.</li>
 <li><strong>Security status:</strong> <code>security-audit.yml</code> runs the dependency audit; its badge and run history show the latest and historical outcomes.</li>
 </ul>
-<p>For benchmark methodology and existing baselines, see <a href="docs/./benchmarks.html">Gas Benchmarks</a>. For community health metrics, see the <a href="docs/../../../docs/community-dashboard.html">Community Dashboard</a>.</p>
+<p>For benchmark methodology and existing baselines, see <a href="docs/./benchmarks.html">Gas Benchmarks</a>. For community health metrics, see the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/community-dashboard.md">Community Dashboard</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="contributing-to-soroban-cookbook"><a class="header" href="#contributing-to-soroban-cookbook">Contributing to Soroban Cookbook</a></h1>
 <p>Thank you for your interest in contributing to the Soroban Cookbook! This project aims to be a comprehensive resource for Soroban developers, and your contributions are what make it great.</p>
 <p>Please read our <a href="./CODE_OF_CONDUCT.html">Code of Conduct</a> before participating.</p>
@@ -19749,7 +19746,7 @@ are published.</p>
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Stellar CLI (version 22.1.0+ recommended)
 cargo install --locked stellar-cli --version 22.1.0
@@ -19851,7 +19848,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 
 # 4. Build Wasm (for contracts)
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <hr />
 <h2 id="-definition-of-done"><a class="header" href="#-definition-of-done">🚀 Definition of Done</a></h2>
@@ -20423,7 +20420,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 
 # 添加 WebAssembly 目标
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 安装 Stellar CLI
 cargo install --locked stellar-cli --version 22.1.0
@@ -20691,7 +20688,7 @@ cargo test
 </ul>
 <h2 id="references-1"><a class="header" href="#references-1">References</a></h2>
 <ul>
-<li><a href="adr/../../../Cargo.toml">Root Cargo workspace</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/Cargo.toml">Root Cargo workspace</a></li>
 <li><a href="adr/./003-testing-approach.html">ADR-003: Testing Approach</a></li>
 <li><a href="adr/./004-ci-cd.html">ADR-004: CI/CD</a></li>
 </ul>
@@ -20724,8 +20721,8 @@ cargo test
 <h2 id="references-2"><a class="header" href="#references-2">References</a></h2>
 <ul>
 <li><a href="adr/../guides/testing.html">Testing guide</a></li>
-<li><a href="adr/../../../.github/workflows/test.yml">Test workflow</a></li>
-<li><a href="adr/../../../scripts/ci-workspace.sh">CI workspace script</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/test.yml">Test workflow</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/scripts/ci-workspace.sh">CI workspace script</a></li>
 <li><a href="adr/./002-workspace-structure.html">ADR-002: Workspace Structure</a></li>
 <li><a href="adr/./004-ci-cd.html">ADR-004: CI/CD</a></li>
 </ul>
@@ -20757,8 +20754,8 @@ cargo test
 </ul>
 <h2 id="references-3"><a class="header" href="#references-3">References</a></h2>
 <ul>
-<li><a href="adr/../../../.github/workflows/test.yml">Test and lint workflow</a></li>
-<li><a href="adr/../../../.github/workflows/deploy-docs.yml">Documentation deployment workflow</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/test.yml">Test and lint workflow</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/deploy-docs.yml">Documentation deployment workflow</a></li>
 <li><a href="adr/./003-testing-approach.html">ADR-003: Testing Approach</a></li>
 <li><a href="adr/./005-documentation-publishing.html">ADR-005: Documentation Publishing</a></li>
 </ul>
@@ -20790,9 +20787,9 @@ cargo test
 </ul>
 <h2 id="references-4"><a class="header" href="#references-4">References</a></h2>
 <ul>
-<li><a href="adr/../../book.toml">Book configuration</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/book/book.toml">Book configuration</a></li>
 <li><a href="adr/../SUMMARY.html">Book navigation</a></li>
-<li><a href="adr/../../../.github/workflows/deploy-docs.yml">Documentation deployment workflow</a></li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/deploy-docs.yml">Documentation deployment workflow</a></li>
 <li><a href="adr/./002-workspace-structure.html">ADR-002: Workspace Structure</a></li>
 <li><a href="adr/./004-ci-cd.html">ADR-004: CI/CD</a></li>
 </ul>
@@ -20812,7 +20809,7 @@ cargo test
 <ul>
 <li>Every contributor produces the same build artefacts</li>
 <li>CI is deterministic and not affected by nightly regressions</li>
-<li>The WASM target (<code>wasm32-unknown-unknown</code>) is always present</li>
+<li>The WASM target (<code>wasm32v1-none</code>) is always present</li>
 </ul>
 <p>Several constraints apply:</p>
 <ul>
@@ -20825,7 +20822,7 @@ cargo test
 <p>Pin Rust to <strong>1.96.0 (stable)</strong> using a <code>rust-toolchain.toml</code> at the workspace root:</p>
 <pre><code class="language-toml">[toolchain]
 channel = "1.96.0"
-targets = ["wasm32-unknown-unknown"]
+targets = ["wasm32v1-none"]
 components = ["rust-src"]
 </code></pre>
 <p><strong>Why 1.96.0:</strong></p>
@@ -20838,7 +20835,7 @@ components = ["rust-src"]
 <p><strong>What is pinned:</strong></p>
 <ul>
 <li>Compiler version: <code>1.96.0</code></li>
-<li>Target: <code>wasm32-unknown-unknown</code> (required for Soroban contract compilation)</li>
+<li>Target: <code>wasm32v1-none</code> (required for Soroban contract compilation)</li>
 <li>Component: <code>rust-src</code> (required for <code>-Z build-std</code> in WASM profiles)</li>
 </ul>
 <p><strong>Update policy:</strong></p>
@@ -20876,7 +20873,7 @@ components = ["rust-src"]
 <p>Verify compatibility after each SDK major version upgrade by running:</p>
 <pre><code class="language-bash">rustup update 1.96.0
 cargo test --workspace
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="3-soroban-sdk-version"><a class="header" href="#3-soroban-sdk-version">3. Soroban SDK Version</a></h1>
 <p><strong>Date:</strong> 2026-10-19</p>
@@ -20960,7 +20957,7 @@ soroban-sdk = { workspace = true }
 <ol>
 <li>Update <code>[workspace.dependencies]</code> in the root <code>Cargo.toml</code></li>
 <li>Run <code>cargo test --workspace</code> and fix any compilation errors</li>
-<li>Run <code>cargo build --workspace --target wasm32-unknown-unknown --release</code></li>
+<li>Run <code>cargo build --workspace --target wasm32v1-none --release</code></li>
 <li>Update the version history table in this ADR</li>
 <li>Open a PR titled <code>chore: bump soroban-sdk to X.Y.Z</code></li>
 </ol>
@@ -21045,8 +21042,8 @@ mod tests {
 <li><a href="https://docs.rs/soroban-sdk/latest/soroban_sdk/testutils/index.html">soroban-sdk testutils documentation</a></li>
 <li><a href="https://github.com/xd009642/tarpaulin">cargo-tarpaulin</a></li>
 <li><a href="https://github.com/rust-fuzz/cargo-fuzz">cargo-fuzz</a></li>
-<li>Integration test README: <a href="adr/../../../tests/integration/README.html"><code>tests/integration/README.md</code></a></li>
-<li>Security test README: <a href="adr/../../../tests/security/README.html"><code>tests/security/README.md</code></a></li>
+<li>Integration test README: <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/README.md"><code>tests/integration/README.md</code></a></li>
+<li>Security test README: <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/security/README.md"><code>tests/security/README.md</code></a></li>
 </ul>
 <h2 id="notes-3"><a class="header" href="#notes-3">Notes</a></h2>
 <p>When adding a new example:</p>
@@ -21147,8 +21144,8 @@ mod tests {
 <li><a href="https://rust-lang.github.io/mdBook/">mdBook documentation</a></li>
 <li><a href="https://github.com/rust-lang/mdBook">mdBook GitHub</a></li>
 <li><a href="adr/../docs/documentation-platform-evaluation.html">Documentation Platform Evaluation</a></li>
-<li>Current build workflow: <a href="adr/../../../.github/workflows/deploy-docs.yml"><code>.github/workflows/deploy-docs.yml</code></a></li>
-<li>Current configuration: <a href="adr/../../../book/book.toml"><code>book/book.toml</code></a></li>
+<li>Current build workflow: <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/deploy-docs.yml"><code>.github/workflows/deploy-docs.yml</code></a></li>
+<li>Current configuration: <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/book/book.toml"><code>book/book.toml</code></a></li>
 </ul>
 <h2 id="notes-4"><a class="header" href="#notes-4">Notes</a></h2>
 <p>To add a new page to the documentation:</p>

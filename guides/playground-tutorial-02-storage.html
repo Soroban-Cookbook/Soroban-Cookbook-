@@ -252,12 +252,12 @@ impl CounterContract {
 <ol>
 <li>
 <p>Build the contract:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/counter_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/counter_contract.wasm
 </code></pre>
 </li>
 <li>

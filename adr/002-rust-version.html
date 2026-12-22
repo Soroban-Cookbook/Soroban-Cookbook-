@@ -196,7 +196,7 @@
 <ul>
 <li>Every contributor produces the same build artefacts</li>
 <li>CI is deterministic and not affected by nightly regressions</li>
-<li>The WASM target (<code>wasm32-unknown-unknown</code>) is always present</li>
+<li>The WASM target (<code>wasm32v1-none</code>) is always present</li>
 </ul>
 <p>Several constraints apply:</p>
 <ul>
@@ -209,7 +209,7 @@
 <p>Pin Rust to <strong>1.96.0 (stable)</strong> using a <code>rust-toolchain.toml</code> at the workspace root:</p>
 <pre><code class="language-toml">[toolchain]
 channel = "1.96.0"
-targets = ["wasm32-unknown-unknown"]
+targets = ["wasm32v1-none"]
 components = ["rust-src"]
 </code></pre>
 <p><strong>Why 1.96.0:</strong></p>
@@ -222,7 +222,7 @@ components = ["rust-src"]
 <p><strong>What is pinned:</strong></p>
 <ul>
 <li>Compiler version: <code>1.96.0</code></li>
-<li>Target: <code>wasm32-unknown-unknown</code> (required for Soroban contract compilation)</li>
+<li>Target: <code>wasm32v1-none</code> (required for Soroban contract compilation)</li>
 <li>Component: <code>rust-src</code> (required for <code>-Z build-std</code> in WASM profiles)</li>
 </ul>
 <p><strong>Update policy:</strong></p>
@@ -260,7 +260,7 @@ components = ["rust-src"]
 <p>Verify compatibility after each SDK major version upgrade by running:</p>
 <pre><code class="language-bash">rustup update 1.96.0
 cargo test --workspace
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 
                     </main>

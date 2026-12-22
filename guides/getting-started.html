@@ -208,11 +208,11 @@ cargo --version   # e.g. cargo 1.78.0
 <hr />
 <h2 id="step-2--add-the-webassembly-target"><a class="header" href="#step-2--add-the-webassembly-target">Step 2 — Add the WebAssembly Target</a></h2>
 <p>Soroban contracts compile to WebAssembly (WASM). Add the target:</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 <p>Verify it was added:</p>
 <pre><code class="language-bash">rustup target list --installed | grep wasm32
-# wasm32-unknown-unknown
+# wasm32v1-none
 </code></pre>
 <hr />
 <h2 id="step-3--install-the-soroban-cli"><a class="header" href="#step-3--install-the-soroban-cli">Step 3 — Install the Soroban CLI</a></h2>
@@ -370,17 +370,17 @@ test test::test_hello_returns_greeting ... ok
 test result: ok. 1 passed; 0 failed
 </code></pre>
 <h3 id="66-build-the-contract"><a class="header" href="#66-build-the-contract">6.6 Build the contract</a></h3>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 <p>The compiled contract lands at:</p>
-<pre><code>target/wasm32-unknown-unknown/release/my_first_contract.wasm
+<pre><code>target/wasm32v1-none/release/my_first_contract.wasm
 </code></pre>
 <p>You can also use the Stellar CLI, which wraps the build and applies the workspace profile automatically:</p>
 <pre><code class="language-bash">stellar contract build
 </code></pre>
 <h3 id="67-deploy-to-testnet"><a class="header" href="#67-deploy-to-testnet">6.7 Deploy to testnet</a></h3>
 <pre><code class="language-bash">stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_first_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_first_contract.wasm \
   --source alice \
   --network testnet
 </code></pre>
@@ -443,8 +443,8 @@ test result: ok. 1 passed; 0 failed
 <pre><code class="language-bash">rustup component add llvm-tools-preview
 </code></pre>
 <h3 id="errore0463-cant-find-crate-for-std"><a class="header" href="#errore0463-cant-find-crate-for-std"><code>error[E0463]: can't find crate for 'std'</code></a></h3>
-<p>The <code>wasm32-unknown-unknown</code> target is not installed.</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<p>The <code>wasm32v1-none</code> target is not installed.</p>
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 <h3 id="error-no-such-command-soroban"><a class="header" href="#error-no-such-command-soroban"><code>error: no such command: 'soroban'</code></a></h3>
 <p>The CLI binary is not in your <code>PATH</code>. Either reload your shell or add <code>~/.cargo/bin</code> manually:</p>
@@ -490,12 +490,12 @@ stellar contract invoke --id &lt;ID&gt; --source alice --network testnet \
 </code></pre>
 <h3 id="wasm-validation-error-reference-types-not-supported"><a class="header" href="#wasm-validation-error-reference-types-not-supported"><code>wasm validation error: reference-types not supported</code></a></h3>
 <p>The WASM binary was compiled with reference-types enabled, which the Soroban VM rejects. Add a <code>.cargo/config.toml</code> at the workspace root:</p>
-<pre><code class="language-toml">[target.wasm32-unknown-unknown]
+<pre><code class="language-toml">[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=-reference-types"]
 </code></pre>
 <p>Then rebuild:</p>
 <pre><code class="language-bash">cargo clean
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <h3 id="tests-compile-but-the-contract-client-type-is-not-found"><a class="header" href="#tests-compile-but-the-contract-client-type-is-not-found">Tests compile but the contract client type is not found</a></h3>
 <p>Make sure <code>Cargo.toml</code> includes <code>"rlib"</code> in <code>crate-type</code>:</p>

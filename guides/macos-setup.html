@@ -227,13 +227,13 @@ rustup 1.26.0 (or later)
 <hr />
 <h2 id="step-3--add-the-webassembly-target"><a class="header" href="#step-3--add-the-webassembly-target">Step 3 — Add the WebAssembly Target</a></h2>
 <p>Soroban contracts compile to WebAssembly (WASM). Add the required target:</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 <p><strong>Verify:</strong></p>
 <pre><code class="language-bash">rustup target list --installed | grep wasm32
 </code></pre>
 <p>Expected output:</p>
-<pre><code>wasm32-unknown-unknown
+<pre><code>wasm32v1-none
 </code></pre>
 <hr />
 <h2 id="step-4--install-the-stellar-cli"><a class="header" href="#step-4--install-the-stellar-cli">Step 4 — Install the Stellar CLI</a></h2>
@@ -342,11 +342,11 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 source "$HOME/.cargo/env"
 </code></pre>
 <hr />
-<h3 id="wasm32-unknown-unknown-target-missing-after-rustup-target-add"><a class="header" href="#wasm32-unknown-unknown-target-missing-after-rustup-target-add"><code>wasm32-unknown-unknown</code> target missing after <code>rustup target add</code></a></h3>
+<h3 id="wasm32v1-none-target-missing-after-rustup-target-add"><a class="header" href="#wasm32v1-none-target-missing-after-rustup-target-add"><code>wasm32v1-none</code> target missing after <code>rustup target add</code></a></h3>
 <p>Your shell may be using a different Rust toolchain. Confirm the active
 toolchain and re-add the target:</p>
 <pre><code class="language-bash">rustup show
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 </code></pre>
 <hr />
 <h3 id="stellar-command-not-found-after-cargo-install"><a class="header" href="#stellar-command-not-found-after-cargo-install"><code>stellar</code> command not found after <code>cargo install</code></a></h3>

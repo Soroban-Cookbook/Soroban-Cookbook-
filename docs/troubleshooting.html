@@ -190,19 +190,19 @@
 <ol>
 <li>Add <code>#![no_std]</code> at the top of <code>src/lib.rs</code>.</li>
 <li>Install the WASM target:
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 </code></pre>
 </li>
 <li>Build with the correct target:
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 </ol>
 <hr />
-<h3 id="error-the-wasm32-unknown-unknown-target-may-not-be-installed"><a class="header" href="#error-the-wasm32-unknown-unknown-target-may-not-be-installed"><code>error: the 'wasm32-unknown-unknown' target may not be installed</code></a></h3>
+<h3 id="error-the-wasm32v1-none-target-may-not-be-installed"><a class="header" href="#error-the-wasm32v1-none-target-may-not-be-installed"><code>error: the 'wasm32v1-none' target may not be installed</code></a></h3>
 <p><strong>Cause:</strong> The WASM target is missing from the active Rust toolchain.</p>
 <p><strong>Solution:</strong></p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
+<pre><code class="language-bash">rustup target add wasm32v1-none
 rustup target list --installed   # verify
 </code></pre>
 <hr />
@@ -243,7 +243,7 @@ soroban-sdk = { version = "21.7.0", features = ["testutils"] }
 <h3 id="error-linking-with-cc-failed-or-linker-errors-on-wasm-build"><a class="header" href="#error-linking-with-cc-failed-or-linker-errors-on-wasm-build"><code>error: linking with 'cc' failed</code> or linker errors on WASM build</a></h3>
 <p><strong>Cause:</strong> The system linker is being invoked instead of the WASM linker, or <code>lld</code> is missing.</p>
 <p><strong>Solution:</strong> Add a <code>.cargo/config.toml</code> at the workspace root:</p>
-<pre><code class="language-toml">[target.wasm32-unknown-unknown]
+<pre><code class="language-toml">[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=+multivalue"]
 </code></pre>
 <p>Or install <code>lld</code> via your system package manager and ensure it is on <code>PATH</code>.</p>
@@ -315,7 +315,7 @@ fn test_overflow() {
 <li>Pin the toolchain in <code>rust-toolchain.toml</code>:
 <pre><code class="language-toml">[toolchain]
 channel = "stable"
-targets = ["wasm32-unknown-unknown"]
+targets = ["wasm32v1-none"]
 </code></pre>
 </li>
 <li>Run the same checks locally that CI runs:
@@ -335,10 +335,10 @@ soroban-sdk = { version = "21.7.0", features = ["testutils"] }
 </code></pre>
 <hr />
 <h2 id="deployment-issues"><a class="header" href="#deployment-issues">Deployment Issues</a></h2>
-<h3 id="error-no-such-file-or-directory-targetwasm32-unknown-unknownreleasewasm"><a class="header" href="#error-no-such-file-or-directory-targetwasm32-unknown-unknownreleasewasm"><code>error: No such file or directory: target/wasm32-unknown-unknown/release/*.wasm</code></a></h3>
+<h3 id="error-no-such-file-or-directory-targetwasm32v1-nonereleasewasm"><a class="header" href="#error-no-such-file-or-directory-targetwasm32v1-nonereleasewasm"><code>error: No such file or directory: target/wasm32v1-none/release/*.wasm</code></a></h3>
 <p><strong>Cause:</strong> The contract was not built for the WASM target before deploying.</p>
 <p><strong>Solution:</strong></p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 # or use the Stellar CLI shorthand:
 stellar contract build
 </code></pre>
@@ -381,7 +381,7 @@ curl "https://friendbot.stellar.org?addr=$(stellar keys address alice)"
 <p><strong>Solution:</strong></p>
 <ol>
 <li>Build in release mode (not debug):
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>Enable size optimizations in <code>Cargo.toml</code>:

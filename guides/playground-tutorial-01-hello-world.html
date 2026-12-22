@@ -230,7 +230,7 @@ impl HelloContract {
 <ol>
 <li>
 <p>In the terminal, run:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
@@ -253,7 +253,7 @@ impl HelloContract {
 <ol>
 <li>
 <p>Run the deployment command:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/hello_world.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/hello_world.wasm
 </code></pre>
 </li>
 <li>

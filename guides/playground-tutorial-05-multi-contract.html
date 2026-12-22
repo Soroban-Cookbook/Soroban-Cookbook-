@@ -421,18 +421,18 @@ impl DexContract {
 <ol>
 <li>
 <p>Build both contracts:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy token contract:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/token_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/token_contract.wasm
 </code></pre>
 <p>Save the contract ID as <code>TOKEN_ID</code></p>
 </li>
 <li>
 <p>Deploy DEX contract:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/dex_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/dex_contract.wasm
 </code></pre>
 <p>Save the contract ID as <code>DEX_ID</code></p>
 </li>

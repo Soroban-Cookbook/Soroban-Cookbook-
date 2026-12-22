@@ -190,7 +190,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 
 # 添加 WebAssembly 目标
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 安装 Stellar CLI
 cargo install --locked stellar-cli --version 22.1.0

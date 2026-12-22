@@ -397,18 +397,18 @@ soroban-sdk = "22.0.0"  # Only what you need
 </code></pre>
 <p>✅ <strong>DO:</strong> Run <code>wasm-opt</code> after release builds and compare size output</p>
 <pre><code class="language-bash"># Build optimized release wasm
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 
 # Install wasm-opt (Binaryen)
 sudo apt-get update &amp;&amp; sudo apt-get install -y binaryen
 
 # Example optimization for one contract
-wasm-opt -Oz target/wasm32-unknown-unknown/release/hello_world.wasm \
-    -o target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+wasm-opt -Oz target/wasm32v1-none/release/hello_world.wasm \
+    -o target/wasm32v1-none/release/hello_world.opt.wasm
 
 # Before/after comparison
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.wasm
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.opt.wasm
 </code></pre>
 <p>Use <code>-Oz</code> for smallest output size. Keep both before/after numbers in PR notes when optimizing contracts.</p>
 <h2 id="-testing-best-practices"><a class="header" href="#-testing-best-practices">🧪 Testing Best Practices</a></h2>

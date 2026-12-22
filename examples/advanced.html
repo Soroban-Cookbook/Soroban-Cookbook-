@@ -186,13 +186,13 @@
 <p>Follow these examples in order, from a single implementation pointer to fleet
 management and lower-level WASM and storage upgrade techniques:</p>
 <ol>
-<li><a href="../../../examples/advanced/04-upgradeable-proxy/">Upgradeable Proxy</a> — one proxy with proxy-owned state; no beacon or upgrade-governance workflow.</li>
-<li><a href="../../../examples/advanced/31-proxy-admin/">Proxy Admin Controls</a> — timelock, cancellation, and pause controls; no call forwarding or beacon.</li>
-<li><a href="../../../examples/advanced/02-beacon-proxy/">Beacon Proxy</a> — multiple proxies can share one implementation through a beacon; no fleet factory.</li>
-<li><a href="../../../examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> — deploy and track a fleet sharing one beacon; no independent named-beacon registry.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/04-upgradeable-proxy/">Upgradeable Proxy</a> — one proxy with proxy-owned state; no beacon or upgrade-governance workflow.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/31-proxy-admin/">Proxy Admin Controls</a> — timelock, cancellation, and pause controls; no call forwarding or beacon.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/02-beacon-proxy/">Beacon Proxy</a> — multiple proxies can share one implementation through a beacon; no fleet factory.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> — deploy and track a fleet sharing one beacon; no independent named-beacon registry.</li>
 </ol>
 <blockquote>
-<p><strong>Beacon Proxy vs. Beacon Proxy Factory:</strong> Use the single <a href="../../../examples/advanced/02-beacon-proxy/">Beacon Proxy</a> example when you need one or a few proxies managed manually. Use the <a href="../../../examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> when you need to deploy and track a fleet of proxies that share one beacon. The two examples implement overlapping delegation logic; bug fixes to one should be mirrored in the other.</p>
+<p><strong>Beacon Proxy vs. Beacon Proxy Factory:</strong> Use the single <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/02-beacon-proxy/">Beacon Proxy</a> example when you need one or a few proxies managed manually. Use the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/23-beacon-proxy-factory/">Beacon Proxy Factory</a> when you need to deploy and track a fleet of proxies that share one beacon. The two examples implement overlapping delegation logic; bug fixes to one should be mirrored in the other.</p>
 </blockquote>
 <div class="table-wrapper"><table><thead><tr><th>Aspect</th><th>Beacon Proxy (02)</th><th>Beacon Proxy Factory (23)</th></tr></thead><tbody>
 <tr><td>Number of proxies</td><td>One or a few, created manually</td><td>Many, deployed on demand</td></tr>
@@ -203,8 +203,8 @@ management and lower-level WASM and storage upgrade techniques:</p>
 </tbody></table>
 </div>
 <ol start="5">
-<li><a href="../../../examples/advanced/37-beacon-management/">Beacon Management</a> — version and roll back multiple named beacons; no proxy deployment or call forwarding.</li>
-<li><a href="../../../examples/advanced/07-upgrade-patterns/">Upgrade Patterns</a> — direct WASM upgrades, schema migration, and initialization guards; not a proxy or beacon system.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/37-beacon-management/">Beacon Management</a> — version and roll back multiple named beacons; no proxy deployment or call forwarding.</li>
+<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/07-upgrade-patterns/">Upgrade Patterns</a> — direct WASM upgrades, schema migration, and initialization guards; not a proxy or beacon system.</li>
 </ol>
 <h2 id="-examples"><a class="header" href="#-examples">📋 Examples</a></h2>
 <h3 id="01-multi-party-auth"><a class="header" href="#01-multi-party-auth"><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/01-multi-party-auth">01-multi-party-auth</a></a></h3>
@@ -287,7 +287,7 @@ let value = client.get_value_strict(); // errors if stale
 <li>Namespaced storage API to prevent storage collisions</li>
 <li>Upgrade safeguards with duplicate detection</li>
 </ul>
-<h3 id="05-diamond-facets"><a class="header" href="#05-diamond-facets"><a href="../../../examples/advanced/18-diamond-facets/">05-diamond-facets</a></a></h3>
+<h3 id="05-diamond-facets"><a class="header" href="#05-diamond-facets"><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/18-diamond-facets/">05-diamond-facets</a></a></h3>
 <p><strong>Diamond Facets</strong> — Router orchestration patterns demonstrating inter-facet communication.</p>
 <p><strong>Key Concepts:</strong></p>
 <ul>

@@ -184,12 +184,12 @@
 <p>Complete guide for deploying Soroban smart contracts to Testnet and Mainnet.</p>
 <h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
 <ul>
-<li>Rust installed with <code>wasm32-unknown-unknown</code> target</li>
+<li>Rust installed with <code>wasm32v1-none</code> target</li>
 <li>Soroban CLI installed: <code>cargo install --locked soroban-cli</code></li>
 <li>A funded Stellar account (testnet: friendbot; mainnet: purchase XLM)</li>
 </ul>
 <pre><code class="language-bash"># Add the WASM target if not already present
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Verify Soroban CLI installation
 soroban --version
@@ -265,10 +265,10 @@ soroban keys balance alice --network testnet
 soroban contract build
 
 # Or manually with cargo
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <p>The compiled WASM will be at:
-<code>target/wasm32-unknown-unknown/release/&lt;contract_name&gt;.wasm</code></p>
+<code>target/wasm32v1-none/release/&lt;contract_name&gt;.wasm</code></p>
 <hr />
 <h2 id="testnet-deployment-steps"><a class="header" href="#testnet-deployment-steps">Testnet Deployment Steps</a></h2>
 <h3 id="step-1-build"><a class="header" href="#step-1-build">Step 1: Build</a></h3>
@@ -276,7 +276,7 @@ cargo build --target wasm32-unknown-unknown --release
 </code></pre>
 <h3 id="step-2-deploy"><a class="header" href="#step-2-deploy">Step 2: Deploy</a></h3>
 <pre><code class="language-bash">CONTRACT_ID=$(soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source alice \
   --network testnet)
 
@@ -343,7 +343,7 @@ Monitoring plan in place</li>
 <h3 id="step-2-deploy-1"><a class="header" href="#step-2-deploy-1">Step 2: Deploy</a></h3>
 <pre><code class="language-bash"># CAUTION: This deploys to production
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source mainnet-deployer \
   --network mainnet)
 
@@ -432,7 +432,7 @@ soroban contract invoke \
 <h3 id="upgrade-process"><a class="header" href="#upgrade-process">Upgrade Process</a></h3>
 <pre><code class="language-bash"># 1. Install the new WASM and capture its hash
 NEW_HASH=$(soroban contract install \
-  --wasm target/wasm32-unknown-unknown/release/my_contract_v2.wasm \
+  --wasm target/wasm32v1-none/release/my_contract_v2.wasm \
   --source alice \
   --network testnet)
 

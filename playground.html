@@ -197,14 +197,14 @@ soroban-sdk = "26.0.0-rc.1"
 contract in the playground builds against the same SDK version.</p>
 <h2 id="build-system"><a class="header" href="#build-system">Build System</a></h2>
 <pre><code class="language-bash"># Add the Wasm target once
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Build a single example
 cargo build --manifest-path examples/basics/01-hello-world/Cargo.toml \
-            --target wasm32-unknown-unknown --release
+            --target wasm32v1-none --release
 
 # Build every workspace member
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <h2 id="testing-capability"><a class="header" href="#testing-capability">Testing Capability</a></h2>
 <pre><code class="language-bash"># Test a single example
@@ -241,7 +241,7 @@ vesting token.</p>
 <pre><code class="language-bash">cargo test --workspace --manifest-path examples/tokens/Cargo.toml
 </code></pre>
 <p>To build every use-case example at once:</p>
-<pre><code class="language-bash">cargo build --workspace --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <h2 id="documentation"><a class="header" href="#documentation">Documentation</a></h2>
 <ul>

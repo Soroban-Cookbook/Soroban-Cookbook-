@@ -222,12 +222,12 @@ impl HelloContract {
 </ol>
 <h2 id="build"><a class="header" href="#build">Build</a></h2>
 <pre><code class="language-bash"># From this directory
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Or from the repository root
-cargo build -p hello-world --target wasm32-unknown-unknown --release
+cargo build -p hello-world --target wasm32v1-none --release
 </code></pre>
-<p>The compiled <code>.wasm</code> file is written to <code>target/wasm32-unknown-unknown/release/hello_world.wasm</code>.</p>
+<p>The compiled <code>.wasm</code> file is written to <code>target/wasm32v1-none/release/hello_world.wasm</code>.</p>
 <h2 id="test"><a class="header" href="#test">Test</a></h2>
 <pre><code class="language-bash"># From this directory
 cargo test

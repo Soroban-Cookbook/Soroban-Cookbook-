@@ -274,7 +274,7 @@ cd Soroban-Cookbook
 
 # 2. Install Rust (if needed)
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Soroban CLI
 cargo install stellar-cli
@@ -283,14 +283,14 @@ cargo install stellar-cli
 cargo test -p hello-world
 
 # 5. Build for deployment
-cargo build -p hello-world --target wasm32-unknown-unknown --release
+cargo build -p hello-world --target wasm32v1-none --release
 
 # 6. Run all tests to verify setup
 cargo test --workspace
 </code></pre>
 <p><strong>Key points:</strong></p>
 <ul>
-<li>Prerequisites: Rust, <code>wasm32-unknown-unknown</code> target, Soroban CLI</li>
+<li>Prerequisites: Rust, <code>wasm32v1-none</code> target, Soroban CLI</li>
 <li>Start with the basics examples (01 through 14)</li>
 <li>Each example builds on concepts from previous ones</li>
 <li>The mdBook docs explain concepts in depth</li>

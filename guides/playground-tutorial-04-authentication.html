@@ -381,12 +381,12 @@ fn get_balance_key(account: &amp;Address) -&gt; Symbol {
 <ol>
 <li>
 <p>Build the contract:</p>
-<pre><code class="language-bash">cargo build --target wasm32-unknown-unknown --release
+<pre><code class="language-bash">cargo build --target wasm32v1-none --release
 </code></pre>
 </li>
 <li>
 <p>Deploy:</p>
-<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32-unknown-unknown/release/bank_contract.wasm
+<pre><code class="language-bash">soroban contract deploy --wasm target/wasm32v1-none/release/bank_contract.wasm
 </code></pre>
 </li>
 </ol>

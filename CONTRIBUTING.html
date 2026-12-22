@@ -203,7 +203,7 @@
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Stellar CLI (version 22.1.0+ recommended)
 cargo install --locked stellar-cli --version 22.1.0
@@ -305,7 +305,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 
 # 4. Build Wasm (for contracts)
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 </code></pre>
 <hr />
 <h2 id="-definition-of-done"><a class="header" href="#-definition-of-done">🚀 Definition of Done</a></h2>

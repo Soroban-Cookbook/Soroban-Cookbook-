@@ -206,9 +206,9 @@ soroban keys generate alice --network testnet
 soroban keys fund alice --network testnet
 
 # Build and deploy your modified contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm ../../../target/wasm32-unknown-unknown/release/hello_world.wasm \
+  --wasm ../../../target/wasm32v1-none/release/hello_world.wasm \
   --source alice \
   --network testnet)
 
@@ -239,7 +239,7 @@ and run the examples later on a desktop.</li>
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add the Wasm target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Soroban CLI
 cargo install --locked soroban-cli
@@ -256,7 +256,7 @@ cd examples/basics/01-hello-world
 cargo test
 
 # Build the Wasm artifact
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 </code></pre>
 <h3 id="edit-and-experiment"><a class="header" href="#edit-and-experiment">Edit and Experiment</a></h3>
 <p>Every example is isolated. Open <code>src/lib.rs</code> in your editor, make a change,
@@ -861,7 +861,7 @@ env.events().publish(
 for dir in examples/basics/*/; do
     echo "Building $dir..."
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown \
+                --target wasm32v1-none \
                 --release
 done
 </code></pre>
@@ -869,7 +869,7 @@ done
 <pre><code class="language-powershell">Get-ChildItem examples\basics -Directory | ForEach-Object {
     Write-Host "Building $($_.Name)..."
     cargo build --manifest-path "$($_.FullName)\Cargo.toml" `
-                --target wasm32-unknown-unknown `
+                --target wasm32v1-none `
                 --release
 }
 </code></pre>
@@ -887,7 +887,7 @@ soroban keys generate --network testnet --fund my-account
 soroban contract deploy \
     --network testnet \
     --source my-account \
-    --wasm examples/basics/01-hello-world/target/wasm32-unknown-unknown/release/*.wasm
+    --wasm examples/basics/01-hello-world/target/wasm32v1-none/release/*.wasm
 
 # Invoke the deployed contract (replace CONTRACT_ID with the output above)
 soroban contract invoke \
@@ -899,7 +899,7 @@ soroban contract invoke \
 <hr />
 <h2 id="troubleshooting"><a class="header" href="#troubleshooting">Troubleshooting</a></h2>
 <p><strong><code>error[E0463]: can't find crate for std</code></strong>
-→ Add the Wasm target: <code>rustup target add wasm32-unknown-unknown</code></p>
+→ Add the Wasm target: <code>rustup target add wasm32v1-none</code></p>
 <p><strong><code>error: package not found in workspace</code></strong>
 → Run the command from the workspace root, not from inside the example directory.</p>
 <p><strong><code>HostError: General</code> during tests</strong>
@@ -1001,7 +1001,7 @@ cargo test -p soroban-simple-swap-example \
 <pre><code class="language-bash">for dir in examples/defi/*/ examples/nft/*/ examples/governance/*/ examples/tokens/*/; do
     echo "Building $dir..."
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown \
+                --target wasm32v1-none \
                 --release
 done
 </code></pre>

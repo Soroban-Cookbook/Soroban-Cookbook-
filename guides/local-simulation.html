@@ -185,7 +185,7 @@
 <hr />
 <h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
 <ul>
-<li>Rust with <code>wasm32-unknown-unknown</code> target (<code>rustup target add wasm32-unknown-unknown</code>)</li>
+<li>Rust with <code>wasm32v1-none</code> target (<code>rustup target add wasm32v1-none</code>)</li>
 <li>Stellar CLI 22.1.0+ (<code>cargo install --locked stellar-cli --version 22.1.0</code>)</li>
 </ul>
 <hr />
@@ -196,11 +196,11 @@
 <h3 id="step-1--build"><a class="header" href="#step-1--build">Step 1 — Build</a></h3>
 <pre><code class="language-bash">cd examples/basics/01-hello-world
 stellar contract build
-# WASM → target/wasm32-unknown-unknown/release/hello_world.wasm
+# WASM → target/wasm32v1-none/release/hello_world.wasm
 </code></pre>
 <h3 id="step-2--deploy-to-the-local-sandbox"><a class="header" href="#step-2--deploy-to-the-local-sandbox">Step 2 — Deploy to the local sandbox</a></h3>
 <pre><code class="language-bash">CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/hello_world.wasm \
+  --wasm target/wasm32v1-none/release/hello_world.wasm \
   --source-account alice \
   --network-passphrase "Standalone Network ; February 2017" \
   --rpc-url http://localhost:8000/soroban/rpc)
@@ -378,7 +378,7 @@ impl Counter {
 <pre><code class="language-bash">stellar contract build
 
 CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/counter.wasm \
+  --wasm target/wasm32v1-none/release/counter.wasm \
   --source-account alice)
 </code></pre>
 <p><strong>Dry-run first call</strong></p>

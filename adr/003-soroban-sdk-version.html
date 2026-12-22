@@ -262,7 +262,7 @@ soroban-sdk = { workspace = true }
 <ol>
 <li>Update <code>[workspace.dependencies]</code> in the root <code>Cargo.toml</code></li>
 <li>Run <code>cargo test --workspace</code> and fix any compilation errors</li>
-<li>Run <code>cargo build --workspace --target wasm32-unknown-unknown --release</code></li>
+<li>Run <code>cargo build --workspace --target wasm32v1-none --release</code></li>
 <li>Update the version history table in this ADR</li>
 <li>Open a PR titled <code>chore: bump soroban-sdk to X.Y.Z</code></li>
 </ol>
