@@ -13288,9 +13288,7 @@ map![&amp;env, (k1, v1), (k2, v2)] // Map
 <h2 id="-security-best-practices"><a class="header" href="#-security-best-practices">🔒 Security Best Practices</a></h2>
 <h3 id="1-always-use-authorization-checks"><a class="header" href="#1-always-use-authorization-checks">1. Always Use Authorization Checks</a></h3>
 <p>✅ <strong>DO:</strong> Always verify authorization before state changes</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
+<pre><code class="language-rust ignore">pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
     // Verify the sender has authorized this action
     from.require_auth();
 
@@ -13302,23 +13300,17 @@ map![&amp;env, (k1, v1), (k2, v2)] // Map
 
     write_balance(&amp;env, &amp;from, balance - amount);
     write_balance(&amp;env, &amp;to, read_balance(&amp;env, &amp;to) + amount);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Skip authorization checks</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
+<pre><code class="language-rust ignore">pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
     // DANGER: No authorization check!
     let balance = read_balance(&amp;env, &amp;from);
     write_balance(&amp;env, &amp;from, balance - amount);
     write_balance(&amp;env, &amp;to, read_balance(&amp;env, &amp;to) + amount);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="2-validate-all-inputs"><a class="header" href="#2-validate-all-inputs">2. Validate All Inputs</a></h3>
 <p>✅ <strong>DO:</strong> Validate inputs before processing</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn set_limit(env: Env, admin: Address, limit: u64) {
+<pre><code class="language-rust ignore">pub fn set_limit(env: Env, admin: Address, limit: u64) {
     admin.require_auth();
 
     // Validate input
@@ -13331,22 +13323,16 @@ map![&amp;env, (k1, v1), (k2, v2)] // Map
     }
 
     env.storage().persistent().set(&amp;symbol_short!("limit"), &amp;limit);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Trust inputs blindly</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn set_limit(env: Env, admin: Address, limit: u64) {
+<pre><code class="language-rust ignore">pub fn set_limit(env: Env, admin: Address, limit: u64) {
     admin.require_auth();
     // DANGER: No validation, could set to 0 or excessive value
     env.storage().persistent().set(&amp;symbol_short!("limit"), &amp;limit);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="3-use-safe-arithmetic"><a class="header" href="#3-use-safe-arithmetic">3. Use Safe Arithmetic</a></h3>
 <p>✅ <strong>DO:</strong> Use checked arithmetic to prevent overflows</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn add_balance(env: Env, user: Address, amount: u64) {
+<pre><code class="language-rust ignore">pub fn add_balance(env: Env, user: Address, amount: u64) {
     let current = read_balance(&amp;env, &amp;user);
 
     // Safe addition with overflow check
@@ -13354,22 +13340,16 @@ map![&amp;env, (k1, v1), (k2, v2)] // Map
         .expect("Balance overflow");
 
     write_balance(&amp;env, &amp;user, new_balance);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Use unchecked arithmetic</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn add_balance(env: Env, user: Address, amount: u64) {
+<pre><code class="language-rust ignore">pub fn add_balance(env: Env, user: Address, amount: u64) {
     let current = read_balance(&amp;env, &amp;user);
     // DANGER: Could overflow
     write_balance(&amp;env, &amp;user, current + amount);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="4-protect-admin-functions"><a class="header" href="#4-protect-admin-functions">4. Protect Admin Functions</a></h3>
 <p>✅ <strong>DO:</strong> Restrict sensitive functions to authorized admins</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>const ADMIN_KEY: Symbol = symbol_short!("admin");
+<pre><code class="language-rust ignore">const ADMIN_KEY: Symbol = symbol_short!("admin");
 
 pub fn initialize(env: Env, admin: Address) {
     if env.storage().persistent().has(&amp;ADMIN_KEY) {
@@ -13386,21 +13366,15 @@ pub fn set_config(env: Env, config: Config) {
     admin.require_auth();
 
     env.storage().persistent().set(&amp;symbol_short!("config"), &amp;config);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Leave admin functions unprotected</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn set_config(env: Env, config: Config) {
+<pre><code class="language-rust ignore">pub fn set_config(env: Env, config: Config) {
     // DANGER: Anyone can change config!
     env.storage().persistent().set(&amp;symbol_short!("config"), &amp;config);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="5-handle-errors-properly"><a class="header" href="#5-handle-errors-properly">5. Handle Errors Properly</a></h3>
 <p>✅ <strong>DO:</strong> Use custom error types for clarity</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>#[contracterror]
+<pre><code class="language-rust ignore">#[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum Error {
@@ -13424,25 +13398,19 @@ pub fn withdraw(env: Env, user: Address, amount: u64) -&gt; Result&lt;(), Error&
 
     write_balance(&amp;env, &amp;user, balance - amount);
     Ok(())
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Use generic panics without context</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn withdraw(env: Env, user: Address, amount: u64) {
+<pre><code class="language-rust ignore">pub fn withdraw(env: Env, user: Address, amount: u64) {
     user.require_auth();
     let balance = read_balance(&amp;env, &amp;user);
     // POOR: No clear error message
     assert!(balance &gt;= amount);
     write_balance(&amp;env, &amp;user, balance - amount);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h2 id="-resource-optimization-best-practices"><a class="header" href="#-resource-optimization-best-practices">⚡ Resource Optimization Best Practices</a></h2>
 <h3 id="1-choose-the-right-storage-type"><a class="header" href="#1-choose-the-right-storage-type">1. Choose the Right Storage Type</a></h3>
 <p>✅ <strong>DO:</strong> Use appropriate storage for data lifetime</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>// Persistent: Critical data that must survive
+<pre><code class="language-rust ignore">// Persistent: Critical data that must survive
 pub fn set_admin(env: Env, admin: Address) {
     env.storage().persistent().set(&amp;symbol_short!("admin"), &amp;admin);
 }
@@ -13456,22 +13424,16 @@ pub fn initialize(env: Env, config: Config) {
 pub fn create_lock(env: Env, user: Address) {
     let ledger = env.ledger().sequence();
     env.storage().temporary().set(&amp;user, &amp;ledger);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Use persistent storage for everything</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>// INEFFICIENT: Using expensive persistent storage for temporary data
+<pre><code class="language-rust ignore">// INEFFICIENT: Using expensive persistent storage for temporary data
 pub fn create_lock(env: Env, user: Address) {
     let ledger = env.ledger().sequence();
     env.storage().persistent().set(&amp;user, &amp;ledger); // Too expensive!
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="2-minimize-storage-operations"><a class="header" href="#2-minimize-storage-operations">2. Minimize Storage Operations</a></h3>
 <p>✅ <strong>DO:</strong> Batch reads and writes</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn batch_transfer(env: Env, from: Address, transfers: Vec&lt;(Address, u64)&gt;) {
+<pre><code class="language-rust ignore">pub fn batch_transfer(env: Env, from: Address, transfers: Vec&lt;(Address, u64)&gt;) {
     from.require_auth();
 
     // Read once
@@ -13489,12 +13451,9 @@ pub fn create_lock(env: Env, user: Address) {
         let balance = read_balance(&amp;env, &amp;to);
         write_balance(&amp;env, &amp;to, balance.checked_add(amount).expect("Balance overflow"));
     }
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Make redundant storage calls</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn batch_transfer(env: Env, from: Address, transfers: Vec&lt;(Address, u64)&gt;) {
+<pre><code class="language-rust ignore">pub fn batch_transfer(env: Env, from: Address, transfers: Vec&lt;(Address, u64)&gt;) {
     from.require_auth();
 
     for (to, amount) in transfers.iter() {
@@ -13505,29 +13464,22 @@ pub fn create_lock(env: Env, user: Address) {
         let to_balance = read_balance(&amp;env, &amp;to);
         write_balance(&amp;env, &amp;to, to_balance + amount);
     }
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="3-use-efficient-data-structures"><a class="header" href="#3-use-efficient-data-structures">3. Use Efficient Data Structures</a></h3>
 <p>✅ <strong>DO:</strong> Use appropriate collection types</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>// Use Map for key-value lookups
+<pre><code class="language-rust ignore">// Use Map for key-value lookups
 let mut balances: Map&lt;Address, u64&gt; = Map::new(&amp;env);
 balances.set(user, amount);
 
 // Use Vec for ordered lists
 let mut users: Vec&lt;Address&gt; = Vec::new(&amp;env);
-users.push_back(user);
-<span class="boring">}</span></code></pre></pre>
+users.push_back(user);</code></pre>
 <p>❌ <strong>DON'T:</strong> Use inefficient structures</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>// INEFFICIENT: Storing list as separate keys
+<pre><code class="language-rust ignore">// INEFFICIENT: Storing list as separate keys
 for i in 0..count {
     let key = (symbol_short!("user"), i);
     env.storage().persistent().set(&amp;key, &amp;users[i]);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="4-optimize-wasm-size"><a class="header" href="#4-optimize-wasm-size">4. Optimize WASM Size</a></h3>
 <p>✅ <strong>DO:</strong> Configure release profile for size</p>
 <pre><code class="language-toml">[profile.release]
@@ -13565,9 +13517,7 @@ stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.opt.wasm
 <h2 id="-testing-best-practices"><a class="header" href="#-testing-best-practices">🧪 Testing Best Practices</a></h2>
 <h3 id="1-comprehensive-test-coverage"><a class="header" href="#1-comprehensive-test-coverage">1. Comprehensive Test Coverage</a></h3>
 <p>✅ <strong>DO:</strong> Test happy paths and edge cases</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>#[test]
+<pre><code class="language-rust ignore">#[test]
 fn test_transfer_success() {
     let env = Env::default();
     let contract_id = env.register_contract(None, TokenContract);
@@ -13605,13 +13555,10 @@ fn test_transfer_zero_amount() {
 #[test]
 fn test_transfer_to_self() {
     // Test edge case: transfer to same address
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="2-use-test-utilities"><a class="header" href="#2-use-test-utilities">2. Use Test Utilities</a></h3>
 <p>✅ <strong>DO:</strong> Leverage Soroban test utilities</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>#[test]
+<pre><code class="language-rust ignore">#[test]
 fn test_with_auth() {
     let env = Env::default();
     env.mock_all_auths(); // Mock authorizations for testing
@@ -13637,13 +13584,10 @@ fn test_with_auth() {
             }
         )]
     );
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="3-test-integration-scenarios"><a class="header" href="#3-test-integration-scenarios">3. Test Integration Scenarios</a></h3>
 <p>✅ <strong>DO:</strong> Test cross-contract interactions</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>#[test]
+<pre><code class="language-rust ignore">#[test]
 fn test_token_with_vault() {
     let env = Env::default();
     env.mock_all_auths();
@@ -13666,14 +13610,11 @@ fn test_token_with_vault() {
 
     assert_eq!(token.balance(&amp;user), 500);
     assert_eq!(vault.balance(&amp;user), 500);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h2 id="-code-organization-best-practices"><a class="header" href="#-code-organization-best-practices">📝 Code Organization Best Practices</a></h2>
 <h3 id="1-structure-your-code"><a class="header" href="#1-structure-your-code">1. Structure Your Code</a></h3>
 <p>✅ <strong>DO:</strong> Organize code into logical modules</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>// lib.rs
+<pre><code class="language-rust ignore">// lib.rs
 mod storage;
 mod validation;
 mod events;
@@ -13694,32 +13635,23 @@ impl TokenContract {
         // Implementation
         emit_transfer(&amp;env, from, to, amount);
     }
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="2-use-meaningful-names"><a class="header" href="#2-use-meaningful-names">2. Use Meaningful Names</a></h3>
 <p>✅ <strong>DO:</strong> Use clear, descriptive names</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn calculate_interest_rate(
+<pre><code class="language-rust ignore">pub fn calculate_interest_rate(
     total_borrowed: u64,
     total_supplied: u64,
     base_rate: u64,
 ) -&gt; u64 {
     // Implementation
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <p>❌ <strong>DON'T:</strong> Use cryptic abbreviations</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn calc_ir(tb: u64, ts: u64, br: u64) -&gt; u64 {
+<pre><code class="language-rust ignore">pub fn calc_ir(tb: u64, ts: u64, br: u64) -&gt; u64 {
     // Hard to understand
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="3-document-public-functions"><a class="header" href="#3-document-public-functions">3. Document Public Functions</a></h3>
 <p>✅ <strong>DO:</strong> Add doc comments to public functions</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>/// Transfers tokens from one account to another.
+<pre><code class="language-rust ignore">/// Transfers tokens from one account to another.
 ///
 /// # Arguments
 ///
@@ -13741,13 +13673,10 @@ impl TokenContract {
 /// ```
 pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
     // Implementation
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="4-keep-functions-focused"><a class="header" href="#4-keep-functions-focused">4. Keep Functions Focused</a></h3>
 <p>✅ <strong>DO:</strong> Write small, single-purpose functions</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>fn validate_transfer(from: &amp;Address, amount: i128) {
+<pre><code class="language-rust ignore">fn validate_transfer(from: &amp;Address, amount: i128) {
     from.require_auth();
     validate_amount(amount);
 }
@@ -13764,8 +13693,7 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
     validate_transfer(&amp;from, amount);
     execute_transfer(&amp;env, &amp;from, &amp;to, amount);
     emit_transfer(&amp;env, from, to, amount);
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h2 id="-documentation-best-practices"><a class="header" href="#-documentation-best-practices">📚 Documentation Best Practices</a></h2>
 <h3 id="1-write-clear-readmes"><a class="header" href="#1-write-clear-readmes">1. Write Clear READMEs</a></h3>
 <p>Each example should have a README with:</p>
@@ -13779,9 +13707,7 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
 </ul>
 <h3 id="2-comment-complex-logic"><a class="header" href="#2-comment-complex-logic">2. Comment Complex Logic</a></h3>
 <p>✅ <strong>DO:</strong> Explain non-obvious code</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn calculate_reward(env: &amp;Env, user: &amp;Address) -&gt; u64 {
+<pre><code class="language-rust ignore">pub fn calculate_reward(env: &amp;Env, user: &amp;Address) -&gt; u64 {
     let stake_amount = read_stake(env, user);
     let stake_time = read_stake_time(env, user);
     let current_time = env.ledger().timestamp();
@@ -13794,13 +13720,10 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
     let base_rate = 100; // 1% represented as basis points
 
     (stake_amount as f64 * time_multiplier * base_rate as f64) as u64
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="3-include-usage-examples"><a class="header" href="#3-include-usage-examples">3. Include Usage Examples</a></h3>
 <p>Add examples in tests or documentation:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>/// # Example
+<pre><code class="language-rust ignore">/// # Example
 ///
 /// ```rust
 /// let env = Env::default();
@@ -13812,24 +13735,18 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
 ///
 /// // Make a deposit
 /// client.deposit(&amp;user, &amp;1000);
-/// ```
-<span class="boring">}</span></code></pre></pre>
+/// ```</code></pre>
 <h2 id="-upgrade--migration-best-practices"><a class="header" href="#-upgrade--migration-best-practices">🔄 Upgrade &amp; Migration Best Practices</a></h2>
 <h3 id="1-version-your-storage-keys"><a class="header" href="#1-version-your-storage-keys">1. Version Your Storage Keys</a></h3>
 <p>✅ <strong>DO:</strong> Include version in storage keys for upgradability</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>const VERSION: u32 = 1;
+<pre><code class="language-rust ignore">const VERSION: u32 = 1;
 
 fn get_balance_key(user: &amp;Address) -&gt; (Symbol, u32, Address) {
     (symbol_short!("balance"), VERSION, user.clone())
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h3 id="2-plan-for-initialization"><a class="header" href="#2-plan-for-initialization">2. Plan for Initialization</a></h3>
 <p>✅ <strong>DO:</strong> Use initialization pattern</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn initialize(env: Env, admin: Address, config: Config) {
+<pre><code class="language-rust ignore">pub fn initialize(env: Env, admin: Address, config: Config) {
     if has_admin(&amp;env) {
         panic!("Already initialized");
     }
@@ -13840,8 +13757,7 @@ fn get_balance_key(user: &amp;Address) -&gt; (Symbol, u32, Address) {
 
 fn has_admin(env: &amp;Env) -&gt; bool {
     env.storage().persistent().has(&amp;symbol_short!("admin"))
-}
-<span class="boring">}</span></code></pre></pre>
+}</code></pre>
 <h2 id="summary-checklist"><a class="header" href="#summary-checklist">Summary Checklist</a></h2>
 <p>Before deploying a contract, verify:</p>
 <ul>
