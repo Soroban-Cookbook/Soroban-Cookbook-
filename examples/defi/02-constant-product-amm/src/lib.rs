@@ -40,26 +40,32 @@ const FEE_DENOMINATOR: i128 = 1000;
 // One lock is shared by every reserve-changing entry point (`add_liquidity`,
 // `remove_liquidity`, and `swap`), so a hookable token cannot re-enter the AMM
 // while any of them is between its checks and its external calls.
+//
+// The lock lives in temporary storage rather than instance storage: it is only
+// meaningful for the duration of a single call tree, never needs to survive the
+// transaction, and temporary entries are cheaper to write than instance entries
+// (no ledger-state commitment), so the guard does not add persistent I/O to
+// every swap.
 struct AmmGuard(Env);
 
 impl AmmGuard {
     fn enter(env: &Env) -> Result<Self, AmmError> {
         if env
             .storage()
-            .instance()
+            .temporary()
             .get(&DataKey::Entered)
             .unwrap_or(false)
         {
             return Err(AmmError::Reentrancy);
         }
-        env.storage().instance().set(&DataKey::Entered, &true);
+        env.storage().temporary().set(&DataKey::Entered, &true);
         Ok(Self(env.clone()))
     }
 }
 
 impl Drop for AmmGuard {
     fn drop(&mut self) {
-        self.0.storage().instance().remove(&DataKey::Entered);
+        self.0.storage().temporary().remove(&DataKey::Entered);
     }
 }
 
@@ -665,7 +671,7 @@ mod test {
         let f = setup();
         f.amm.add_liquidity(&f.alice, &1_000, &1_000);
         f.env.as_contract(&f.amm.address, || {
-            f.env.storage().instance().set(&DataKey::Entered, &true);
+            f.env.storage().temporary().set(&DataKey::Entered, &true);
         });
 
         assert_eq!(
@@ -681,10 +687,10 @@ mod test {
         // A rejected call must not release a lock that it does not own.
         f.env.as_contract(&f.amm.address, || {
             assert_eq!(
-                f.env.storage().instance().get(&DataKey::Entered),
+                f.env.storage().temporary().get(&DataKey::Entered),
                 Some(true)
             );
-            f.env.storage().instance().remove(&DataKey::Entered);
+            f.env.storage().temporary().remove(&DataKey::Entered);
         });
         assert_eq!(f.amm.add_liquidity(&f.bob, &1_000, &1_000), 1_000);
         assert_lock_released(&f);
@@ -695,7 +701,7 @@ mod test {
         let f = setup();
         f.amm.add_liquidity(&f.alice, &6_000, &6_000);
         f.env.as_contract(&f.amm.address, || {
-            f.env.storage().instance().set(&DataKey::Entered, &true);
+            f.env.storage().temporary().set(&DataKey::Entered, &true);
         });
 
         assert_eq!(
@@ -709,7 +715,7 @@ mod test {
         assert_eq!(f.token_y.balance(&f.alice), 4_000);
 
         f.env.as_contract(&f.amm.address, || {
-            f.env.storage().instance().remove(&DataKey::Entered);
+            f.env.storage().temporary().remove(&DataKey::Entered);
         });
         assert_eq!(f.amm.remove_liquidity(&f.alice, &1_000), (1_000, 1_000));
         assert_lock_released(&f);
@@ -720,7 +726,7 @@ mod test {
         let f = setup();
         f.amm.add_liquidity(&f.alice, &6_000, &6_000);
         f.env.as_contract(&f.amm.address, || {
-            f.env.storage().instance().set(&DataKey::Entered, &true);
+            f.env.storage().temporary().set(&DataKey::Entered, &true);
         });
 
         // Every reserve-changing entry point refuses to run while the shared
@@ -743,7 +749,7 @@ mod test {
         assert_eq!(f.amm.lp_balance(&f.bob), 0);
 
         f.env.as_contract(&f.amm.address, || {
-            f.env.storage().instance().remove(&DataKey::Entered);
+            f.env.storage().temporary().remove(&DataKey::Entered);
         });
         assert_eq!(f.amm.add_liquidity(&f.bob, &1_000, &1_000), 1_000);
         assert_lock_released(&f);
@@ -827,7 +833,7 @@ mod test {
 
     fn assert_lock_released(f: &Fixture) {
         f.env.as_contract(&f.amm.address, || {
-            assert!(!f.env.storage().instance().has(&DataKey::Entered));
+            assert!(!f.env.storage().temporary().has(&DataKey::Entered));
         });
     }
 
@@ -836,7 +842,7 @@ mod test {
         let f = setup();
         f.amm.add_liquidity(&f.alice, &10_000, &10_000);
         f.env.as_contract(&f.amm.address, || {
-            f.env.storage().instance().set(&DataKey::Entered, &true);
+            f.env.storage().temporary().set(&DataKey::Entered, &true);
         });
 
         assert_eq!(
@@ -848,10 +854,10 @@ mod test {
         assert_eq!(f.token_y.balance(&f.bob), 5_000);
         f.env.as_contract(&f.amm.address, || {
             assert_eq!(
-                f.env.storage().instance().get(&DataKey::Entered),
+                f.env.storage().temporary().get(&DataKey::Entered),
                 Some(true)
             );
-            f.env.storage().instance().remove(&DataKey::Entered);
+            f.env.storage().temporary().remove(&DataKey::Entered);
         });
         assert_eq!(f.amm.swap(&f.bob, &f.token_x.address, &1_000, &900), 906);
         assert_lock_released(&f);
@@ -864,14 +870,14 @@ mod test {
             let result: Result<(), AmmError> = (|| {
                 let _guard = AmmGuard::enter(&f.env)?;
                 assert_eq!(
-                    f.env.storage().instance().get(&DataKey::Entered),
+                    f.env.storage().temporary().get(&DataKey::Entered),
                     Some(true)
                 );
                 assert!(matches!(AmmGuard::enter(&f.env), Err(AmmError::Reentrancy)));
                 Err(AmmError::InvalidAmount)
             })();
             assert_eq!(result, Err(AmmError::InvalidAmount));
-            assert!(!f.env.storage().instance().has(&DataKey::Entered));
+            assert!(!f.env.storage().temporary().has(&DataKey::Entered));
         });
     }
 
