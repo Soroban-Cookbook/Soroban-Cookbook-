@@ -7,6 +7,7 @@ integration suite tracks:
 |-------|-------|-----------|
 | [#904](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/904) | 90%+ coverage for the **advanced** examples | `tests/advanced_coverage_tests.rs` |
 | [#901](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/901) | 90%+ coverage for the **use-case** examples | `tests/use_case_coverage_tests.rs` |
+| [#1445](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1445) | Cross-category composition (**token + DEX + staking**) | `tests/cross_category_tests.rs` |
 
 Both suites register the example contracts natively
 (`env.register_contract(None, Example)`), so they run with a plain Rust
@@ -20,6 +21,9 @@ toolchain and do not need a Wasm build.
 # The two new suites only
 cargo test -p integration-tests --test advanced_coverage_tests
 cargo test -p integration-tests --test use_case_coverage_tests
+
+# Cross-category composition suite (issue #1445)
+cargo test -p integration-tests --test cross_category_tests
 
 # The whole integration suite (this is what CI runs)
 cargo test -p integration-tests
