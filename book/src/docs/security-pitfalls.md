@@ -8,7 +8,7 @@ vulnerable snippet, a fixed snippet, and the prevention rule for each one.
 
 Read this alongside [Security Best Practices](./security-best-practices.md),
 [Common Pitfalls](./common-pitfalls.md), and the
-[Audit Checklist](../../../SECURITY_AUDIT.md).
+[Audit Checklist](../../../docs/archive/SECURITY_AUDIT.md).
 
 ---
 
@@ -517,7 +517,7 @@ treatment lives in [Storage Pitfalls](./storage-pitfalls.md).
 | Errors | Contract-defined `Error` enum; no `unwrap()` in entry points |
 | Time to live | Extend on read and write; test with `--durability` scenarios |
 | Upgrade | Version marker + tested migration path |
-| Review | Two reviewers for auth and math changes; [audit checklist](../../../SECURITY_AUDIT.md) |
+| Review | Two reviewers for auth and math changes; [audit checklist](../../../docs/archive/SECURITY_AUDIT.md) |
 
 ### Testing checklist
 
@@ -554,4 +554,4 @@ treatment lives in [Storage Pitfalls](./storage-pitfalls.md).
 - [Common Pitfalls](./common-pitfalls.md)
 - [Storage Pitfalls](./storage-pitfalls.md)
 - [Testing Pitfalls](./testing-pitfalls.md)
-- [Audit checklist](../../../SECURITY_AUDIT.md)
+- [Audit checklist](../../../docs/archive/SECURITY_AUDIT.md)

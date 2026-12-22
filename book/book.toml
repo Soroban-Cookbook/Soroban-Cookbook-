@@ -14,9 +14,9 @@ edition = "2021"
 [output.html]
 default-theme = "rust"
 preferred-dark-theme = "navy"
-site-url = "/Soroban-Cookbook/"
-git-repository-url = "https://github.com/Soroban-Cookbook/Soroban-Cookbook"
-edit-url-template = "https://github.com/Soroban-Cookbook/Soroban-Cookbook/edit/main/book/{path}"
+site-url = "/Soroban-Cookbook-/"
+git-repository-url = "https://github.com/Soroban-Cookbook/Soroban-Cookbook-"
+edit-url-template = "https://github.com/Soroban-Cookbook/Soroban-Cookbook-/edit/main/book/{path}"
 additional-css = ["src/theme/language-selector.css"]
 additional-js = ["theme/analytics.js", "src/theme/language-selector.js"]
 [output.html.code]

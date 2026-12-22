@@ -105,7 +105,7 @@ When a meeting is scheduled, the following topics are on the agenda:
 ## Next Steps
 
 1. Follow up on the initial outreach if no response within 2 weeks
-2. Prepare a one-page project brief for the first meeting (draw from `README.md`, `SHOWCASE.md`, and `PHASE_8_COMPLETION_REPORT.md`)
+2. Prepare a one-page project brief for the first meeting (draw from `README.md`, `SHOWCASE.md`, and `docs/archive/PHASE_8_COMPLETION_REPORT.md`)
 3. Review the [SDF grants program](https://stellar.org/foundation/grants-and-funding) and prepare an application draft if eligible
 4. Add any agreed outcomes to `ROADMAP.md` as a new initiative under "Ongoing Initiatives"
 
@@ -117,7 +117,7 @@ When a meeting is scheduled, the following topics are on the agenda:
 - [ROADMAP.md](../ROADMAP.md) — project roadmap including ecosystem goals
 - [docs/ecosystem-partnerships.md](./ecosystem-partnerships.md) — existing partner project list
 - [SHOWCASE.md](../SHOWCASE.md) — production projects built with the cookbook
-- [PHASE_8_COMPLETION_REPORT.md](../PHASE_8_COMPLETION_REPORT.md) — Phase 8 community and ecosystem outcomes
+- [PHASE_8_COMPLETION_REPORT.md](archive/PHASE_8_COMPLETION_REPORT.md) — Phase 8 community and ecosystem outcomes
 
 ---
 

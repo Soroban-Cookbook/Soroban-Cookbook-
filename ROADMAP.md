@@ -130,7 +130,7 @@ The Soroban Cookbook is a community-driven resource for building smart contracts
 
 ## 📚 Phase 8: Community & Ecosystem (Q3 2026)
 
-**Status:** ✅ Completed (See [Phase 8 Completion Report](./PHASE_8_COMPLETION_REPORT.md))
+**Status:** ✅ Completed (See [Phase 8 Completion Report](./docs/archive/PHASE_8_COMPLETION_REPORT.md))
 
 ### Milestones
 

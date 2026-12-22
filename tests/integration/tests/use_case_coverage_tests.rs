@@ -73,9 +73,10 @@ fn test_constant_product_amm_add_liquidity_and_swap() {
     amm.initialize(&token_x.address(), &token_y.address());
 
     // The first provider sets the price ratio and receives the LP tokens.
+    // MINIMUM_LIQUIDITY of the 10_000 shares are locked and not given to alice.
     let liquidity = amm.add_liquidity(&alice, &10_000, &10_000);
-    assert_eq!(liquidity, 10_000);
-    assert_eq!(amm.lp_balance(&alice), 10_000);
+    assert_eq!(liquidity, 10_000 - constant_product_amm::MINIMUM_LIQUIDITY);
+    assert_eq!(amm.lp_balance(&alice), liquidity);
     assert_eq!(amm.total_supply(), 10_000);
     assert_eq!(amm.reserves(), (10_000, 10_000));
 
@@ -214,7 +215,9 @@ fn test_governance_snapshot_trigger_tracks_history() {
     let voter = Address::generate(&env);
 
     client.initialize(&admin, &4);
+    env.ledger().with_mut(|l| l.sequence_number = 4);
     client.record_value(&voter, &42);
+    env.ledger().with_mut(|l| l.sequence_number = 8);
     client.record_value(&voter, &84);
 
     assert_eq!(client.snapshot_count(&voter), 2);
@@ -262,14 +265,14 @@ fn test_reward_strategies_distribute_over_time() {
     client.register(&admin, &bob, &3);
 
     // Halfway through the window half of the reward is unlocked.
-    assert_eq!(client.claimable(&alice, &50), 500);
-    assert_eq!(client.claimable(&bob, &50), 1_500);
+    assert_eq!(client.claimable(&alice, &50), 125);
+    assert_eq!(client.claimable(&bob, &50), 375);
 
     // The entitlement is capped at the total reward.
-    assert_eq!(client.claimable(&alice, &1_000), 1_000);
+    assert_eq!(client.claimable(&alice, &1_000), 250);
 
     let claimed = client.claim(&alice, &100);
-    assert_eq!(claimed, 1_000);
+    assert_eq!(claimed, 250);
     assert_eq!(client.claimable(&alice, &100), 0);
 
     // Nothing left to claim.
@@ -459,12 +462,12 @@ fn test_nft_metadata_standards_validate_and_transfer() {
 
     // Approvals gate transfers.
     assert_eq!(
-        client.try_transfer(&alice, &bob, &1),
+        client.try_transfer_from(&bob, &alice, &bob, &1),
         Err(Ok(nft_metadata_standards::NftError::NotApproved))
     );
     client.approve(&alice, &bob, &1);
     assert_eq!(client.get_approved(&1), Some(bob.clone()));
-    client.transfer(&alice, &bob, &1);
+    client.transfer_from(&bob, &alice, &bob, &1);
     assert_eq!(client.owner_of(&1), bob);
     assert_eq!(client.balance_of(&alice), 0);
     assert_eq!(client.balance_of(&bob), 1);
@@ -477,7 +480,6 @@ fn test_nft_metadata_standards_reject_invalid_metadata() {
 
     let id = env.register_contract(None, nft_metadata_standards::NftMetadataContract);
     let client = nft_metadata_standards::NftMetadataContractClient::new(&env, &id);
-    let admin = Address::generate(&env);
     let alice = Address::generate(&env);
 
     client.initialize(
@@ -632,7 +634,11 @@ fn test_dao_treasury_proposal_lifecycle() {
     let voter = Address::generate(&env);
     let recipient = Address::generate(&env);
 
-    client.initialize(&admin, &1, &10, &20);
+    let treasury_token = env
+        .register_stellar_asset_contract_v2(Address::generate(&env))
+        .address();
+    token::StellarAssetClient::new(&env, &treasury_token).mint(&proposer, &1_000);
+    client.initialize(&admin, &treasury_token, &1, &10, &20);
     client.deposit(&proposer, &1_000);
     assert_eq!(client.treasury_balance(), 1_000);
 
@@ -686,7 +692,10 @@ fn test_dao_treasury_requires_quorum() {
     let proposer = Address::generate(&env);
     let voter = Address::generate(&env);
 
-    client.initialize(&admin, &100, &10, &20);
+    let treasury_token = env
+        .register_stellar_asset_contract_v2(Address::generate(&env))
+        .address();
+    client.initialize(&admin, &treasury_token, &100, &10, &20);
     let proposal_id = client.propose_transfer(&proposer, &proposer, &100);
     client.vote(&voter, &proposal_id, &true, &10);
 
@@ -847,13 +856,12 @@ fn test_allowance_pattern_approve_and_spend() {
 
     let id = env.register_contract(None, allowance_pattern::AllowancePattern);
     let client = allowance_pattern::AllowancePatternClient::new(&env, &id);
-    let admin = Address::generate(&env);
     let alice = Address::generate(&env);
     let bob = Address::generate(&env);
     let carol = Address::generate(&env);
 
-    client.initialize(&admin, &1_000_000);
-    assert_eq!(client.balance(&admin), 1_000_000);
+    client.initialize(&alice, &1_000_000);
+    assert_eq!(client.balance(&alice), 1_000_000);
 
     client.approve(&alice, &bob, &100, &100_000);
     assert_eq!(client.allowance(&alice, &bob), 100);
@@ -886,8 +894,8 @@ fn test_allowance_pattern_expires() {
 
     client.initialize(&admin, &1_000);
 
-    // An expiration in the past is rejected.
-    env.ledger().with_mut(|l| l.sequence_number = 100);
+    // Expiration is a timestamp, not a ledger sequence number.
+    env.ledger().with_mut(|l| l.timestamp = 100);
     assert_eq!(
         client.try_approve(&alice, &bob, &10, &50),
         Err(Ok(allowance_pattern::AllowanceError::InvalidExpiration))
@@ -896,8 +904,8 @@ fn test_allowance_pattern_expires() {
     client.approve(&alice, &bob, &10, &200);
     assert_eq!(client.allowance(&alice, &bob), 10);
 
-    // Once the expiration ledger passed the allowance is worthless.
-    env.ledger().with_mut(|l| l.sequence_number = 300);
+    // Once the expiration timestamp passes, the allowance is worthless.
+    env.ledger().with_mut(|l| l.timestamp = 300);
     assert_eq!(client.allowance(&alice, &bob), 0);
     assert_eq!(
         client.try_transfer_from(&bob, &alice, &bob, &10),

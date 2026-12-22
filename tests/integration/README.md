@@ -88,6 +88,26 @@ these tests guard against regressing.
    `transfer` reenters `wrap`; asserts the `DataKey::Entered` guard blocks
    the double-mint attempt.
 
+## Cross-Category Integration Tests (`cross_category_tests.rs`)
+
+Compositions that span example categories in a single environment (Issue #1445),
+so interface mismatches between the token, DeFi, and staking examples surface
+before merge:
+
+1. **Token + DEX + Staking pipeline**
+   (`test_token_dex_staking_cross_category_pipeline`)
+   - Deploys two SEP-41 tokens, a swap/liquidity DEX over that pair, an LP
+     token, and a liquidity-mining pool
+   - Adds liquidity, stakes the minted LP tokens, advances the ledger, and
+     harvests rewards paid in the SEP-41 token
+   - Verifies end-to-end balances across every contract, the emitted
+     transfer/harvest events, LP custody (the pool cannot be exited while the
+     LP tokens are staked), and full unwind with supply conservation
+2. **Token + AMM round trip** (`test_sep41_token_amm_swap_round_trip`)
+   - Repeats the token + DEX leg against the constant-product AMM, including
+     the slippage, invalid-pair, and insufficient-LP error paths, then removes
+     the liquidity and checks the returned reserves
+
 ## Governance Integration Tests (`governance_tests.rs`)
 
 30 tests across 8 categories covering the complete governance stack. All tests use

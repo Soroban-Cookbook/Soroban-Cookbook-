@@ -51,7 +51,7 @@ client.grant_role(&admin, &ROLE_MINTER, &alice);
 
 ### `revoke_role(env, caller, role, account)`
 
-Revoke `role` from `account`. `caller` must hold `ADMIN`.
+Revoke `role` from `account`. `caller` must hold `ADMIN`. Fails with `RbacError::LastAdmin` if the call would remove the last `ADMIN` (see [Last-admin guard](#last-admin-guard)).
 
 ```rust
 client.revoke_role(&admin, &ROLE_MINTER, &alice);
@@ -59,7 +59,7 @@ client.revoke_role(&admin, &ROLE_MINTER, &alice);
 
 ### `renounce_role(env, caller, role)`
 
-Self-service role removal. `caller` removes their own `role` without needing an admin.
+Self-service role removal. `caller` removes their own `role` without needing an admin. The last `ADMIN` cannot renounce (`RbacError::LastAdmin`).
 
 ```rust
 client.renounce_role(&alice, &ROLE_MINTER);
@@ -127,6 +127,15 @@ pub fn admin_or_minter_action(env: Env, caller: Address) {
 }
 ```
 
+### Last-admin guard
+
+Only `ADMIN` can call `grant_role`, so a contract with no admins can never grant a role again. `revoke_role` and `renounce_role` therefore refuse to remove the final `ADMIN` and return `RbacError::LastAdmin`. To rotate admins, grant `ADMIN` to the successor first, then remove the old admin:
+
+```rust
+client.grant_role(&old_admin, &ROLE_ADMIN, &new_admin);
+client.revoke_role(&old_admin, &ROLE_ADMIN, &old_admin); // ok: new_admin still holds ADMIN
+```
+
 ## Events
 
 Every role change emits a structured event so off-chain indexers can reconstruct the full role history.
@@ -141,6 +150,7 @@ Every role change emits a structured event so off-chain indexers can reconstruct
 
 - Only `ADMIN` can grant or revoke roles — there is no self-grant.
 - `renounce_role` lets accounts remove their own roles without admin involvement.
+- The last `ADMIN` can never be revoked or renounced (`RbacError::LastAdmin`), so the contract cannot lock itself.
 - Granting a role that is already held is a no-op (idempotent).
 - Revoking a role that is not held is a no-op (safe).
 - Custom roles work with any `Symbol` — no registration required.
