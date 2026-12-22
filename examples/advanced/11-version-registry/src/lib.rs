@@ -9,6 +9,9 @@ use soroban_sdk::{
     Symbol, Vec,
 };
 
+/// Maximum TTL extension for persistent storage entries (in ledgers).
+const TTL_MAX: u32 = 6_312_000; // Soroban maximum entry TTL
+
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
@@ -112,6 +115,9 @@ impl VersionRegistry {
         env.storage()
             .persistent()
             .set(&DataKey::History(contract_address.clone()), &history);
+        env.storage()
+            .persistent()
+            .extend_ttl(&DataKey::History(contract_address.clone()), TTL_MAX, TTL_MAX);
 
         env.events().publish(
             (
@@ -185,6 +191,46 @@ impl VersionRegistry {
         );
 
         Ok(removed)
+    }
+
+    pub fn refresh_version_ttl(
+        env: Env,
+        contract_address: Address,
+        semver: Symbol,
+    ) -> Result<(), VersionError> {
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .expect("Not initialized");
+        admin.require_auth();
+
+        let key = DataKey::History(contract_address);
+        let history: Vec<VersionEntry> = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(VersionError::NotFound)?;
+
+        let mut found = false;
+        for entry in history.iter() {
+            if entry.version == semver {
+                found = true;
+                break;
+            }
+        }
+        if !found {
+            return Err(VersionError::NotFound);
+        }
+
+        env.storage().persistent().extend_ttl(&key, TTL_MAX, TTL_MAX);
+
+        env.events().publish(
+            (symbol_short!("version"), symbol_short!("refresh")),
+            semver,
+        );
+
+        Ok(())
     }
 
     pub fn get_contract_history(env: Env, contract_address: Address) -> Vec<VersionEntry> {

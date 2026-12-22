@@ -1,5 +1,20 @@
 #![no_std]
 #![allow(clippy::len_without_is_empty)]
+//! # Iterable Mapping (canonical)
+//!
+//! The canonical, minimal iterable map example used by the Soroban Cookbook: a
+//! key-value store that keeps a side `Vec<Symbol>` index so keys can be
+//! enumerated and paginated (`keys(page)`, `values(page)`) in deterministic
+//! insertion order.
+//!
+//! This crate is the learning entry point and intentionally stays small: it
+//! covers only storage, lookup, and paginated iteration.
+//!
+//! **Relationship to `iterable-mappings`**: the sibling crate
+//! `examples/intermediate/iterable-mappings` is an advanced companion that
+//! reuses this same side-list pattern and adds collection utilities (filtering,
+//! mapping, reducing). Start here, then move to `iterable-mappings` when you
+//! need those helpers.
 
 use soroban_sdk::{
     contract, contractimpl, contracttype, vec, Env, IntoVal, Symbol, TryFromVal, Val, Vec,

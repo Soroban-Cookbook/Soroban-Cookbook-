@@ -106,7 +106,17 @@ client.set(&key, &value);
 let page = client.keys(&0, &10);
 ```
 
-> **Advanced companion**: [`iterable-mappings`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/iterable-mappings) reuses this pattern to demonstrate filtering, mapping, and reducing over an iterable map.
+### Iterable Mapping Utilities (advanced companion) [./iterable-mappings/](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/iterable-mappings)
+
+The advanced companion to the canonical example above. It reuses the same side-list key index pattern and adds collection utilities over an iterable map.
+
+## Key Concepts:
+- Filtering (`filter_by_min_value`, `filter_by_page`)
+- Mapping (`map_values_scale`, `map_values_scale_page`)
+- Reducing (`reduce_sum`, `reduce_sum_page`)
+- Functional helpers (`filter_by_predicate`, `transform_values`, `reduce_values`)
+
+> **Scope**: [`iterable-mapping`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/iterable-mapping) is the canonical learning entry point (storage, lookup, paginated iteration only). [`iterable-mappings`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/iterable-mappings) is the advanced companion (the same pattern plus filtering, mapping, and reducing). Start with the canonical crate, then move to the companion when you need those helpers.
 
 ## Prerequisites
 
