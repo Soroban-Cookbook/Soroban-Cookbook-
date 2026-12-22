@@ -43,12 +43,17 @@ and the attacker cannot get it back.
 ## Reentrancy and token assumptions
 
 Every reserve-changing entry point (`add_liquidity`, `remove_liquidity`, and
-`swap`) acquires the same instance-storage mutex (`DataKey::Entered`) before
-authorization or any token call, including `balance`. It holds the mutex through
-every token transfer. An already-held mutex returns `AmmError::Reentrancy`
+`swap`) acquires the same mutex (`DataKey::Entered`, kept in temporary storage)
+before authorization or any token call, including `balance`. It holds the mutex
+through every token transfer. An already-held mutex returns `AmmError::Reentrancy`
 without reading reserves or moving tokens. The scoped `AmmGuard` releases the
 mutex on successful and error returns; if a token call traps, Soroban rolls back
 the invocation, including the mutex and token changes.
+
+The mutex lives in temporary storage rather than instance storage. A lock is only
+meaningful for the duration of a single call tree, so it never needs to survive
+the transaction or be committed to ledger state, and temporary entries are the
+cheapest place to hold such transaction-scoped flags.
 
 `add_liquidity` follows checks-effects-interactions. The amount, ratio, share,
 and overflow checks all run first, then the LP mint is applied, and only then
