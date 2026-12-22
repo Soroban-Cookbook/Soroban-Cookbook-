@@ -146,7 +146,7 @@ Instances the notes rated High. The first caller still becomes the admin, owner,
 | `examples/defi/06-flash-loan-use-cases/src/refinancing.rs` | `init` | 58–63 | owner (`F-031`) |
 | `examples/defi/06-flash-loan-use-cases/src/security.rs` | `init` | 37–43 | `Owner` and `Provider`. `set_provider` (46–49) is owner-authed after that |
 | `examples/defi/07-staking-pool/src/lib.rs` | `initialize` | 153–181 | owner, staking token, reward token, and reward rate. `require_owner` is commented out (26–35) (`F-024`) |
-| `examples/defi/09-vault-strategies/src/lib.rs` | `initialize` | 193–211 | admin (`F-021`) |
+| `examples/defi/09-vault-strategies/src/lib.rs` | `initialize` | 193–211 | admin and deposit token. `deposit` pulls and `withdraw` pushes that token via `token::Client::transfer` (`F-021`, fixed) |
 | `examples/defi/10-swap-liquidity/src/lib.rs` | `initialize` | 97–115 | owner, both pool tokens, and the LP token. `require_owner` is commented out (37–46) (`F-026`) |
 | `examples/defi/02-constant-product-amm/src/lib.rs` | `initialize` | 67–82 | `token_x` and `token_y` (`F-025`) |
 | `examples/defi/11-amm-price-oracle/src/lib.rs` | `AmmPoolContract::initialize` | 142–153 | owner and both tokens. `require_owner` is commented out (50–60). No function reads the owner for authorization (`F-027`) |
@@ -335,6 +335,8 @@ Instances the notes rated High. The first caller still becomes the admin, owner,
 **What is wrong.** Both functions update `UserBalance` and `TotalDeposits` with `checked_add` / `checked_sub` and never transfer a token. The allocation check rejects when `amount * 10_000 > new_total * max_allocation_bps`, with `new_total = total + amount`. Balanced is 8_000 bps and Aggressive is 5_000. From `total == 0`, `amount * 10000 > amount * 8000` is always true.
 
 **Why it matters.** Comments and the README say users deposit tokens and the vault allocates funds. Checked math does not create the tokens. The first deposit into Balanced or Aggressive always panics with “Exceeds strategy allocation cap”. Conservative (10_000 bps) passes. `pause`, `unpause`, and `switch_strategy` do check the stored admin.
+
+**Resolution.** Fixed with issue #1404: `initialize` now takes and stores a `token: Address`, `deposit` transfers tokens from the user to the vault before any storage write, and `withdraw` transfers them back after checking the vault’s real token balance. Tests use the Soroban test token mock (`register_stellar_asset_contract`) and assert token balances move. The allocation-cap opening-deposit guard (`total > 0`) already allows the first deposit into any strategy.
 
 ### F-022 — High — Legacy staking pool records a stake and invents the payout
 
