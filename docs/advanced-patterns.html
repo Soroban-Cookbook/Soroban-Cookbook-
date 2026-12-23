@@ -1,0 +1,547 @@
+<!DOCTYPE HTML>
+<html lang="en" class="rust" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Advanced Patterns Guide - Soroban Cookbook</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="A comprehensive guide to building smart contracts on Stellar with Soroban">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="../highlight.css">
+        <link rel="stylesheet" href="../tomorrow-night.css">
+        <link rel="stylesheet" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../src/theme/language-selector.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "rust";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('rust')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="../index.html">Introduction</a></li><li class="chapter-item expanded affix "><li class="part-title">Getting Started</li><li class="chapter-item expanded "><a href="../getting-started/prerequisites.html"><strong aria-hidden="true">1.</strong> Prerequisites</a></li><li class="chapter-item expanded "><a href="../getting-started/installation.html"><strong aria-hidden="true">2.</strong> Installation</a></li><li class="chapter-item expanded "><a href="../guides/getting-started.html"><strong aria-hidden="true">3.</strong> Setup Environment</a></li><li class="chapter-item expanded "><a href="../guides/macos-setup.html"><strong aria-hidden="true">4.</strong> macOS Setup Guide</a></li><li class="chapter-item expanded affix "><li class="part-title">Core Concepts</li><li class="chapter-item expanded "><a href="../core-concepts/smart-contracts.html"><strong aria-hidden="true">5.</strong> Smart Contracts</a></li><li class="chapter-item expanded "><a href="../core-concepts/transactions.html"><strong aria-hidden="true">6.</strong> Transactions</a></li><li class="chapter-item expanded "><a href="../core-concepts/tokens.html"><strong aria-hidden="true">7.</strong> Tokens</a></li><li class="chapter-item expanded affix "><li class="part-title">Community</li><li class="chapter-item expanded "><a href="../community-calls.html"><strong aria-hidden="true">8.</strong> Community Calls</a></li><li class="chapter-item expanded "><a href="../contributors.html"><strong aria-hidden="true">9.</strong> Contributors</a></li><li class="chapter-item expanded affix "><li class="part-title">Guides</li><li class="chapter-item expanded "><a href="../guides/testing.html"><strong aria-hidden="true">10.</strong> Testing Guide</a></li><li class="chapter-item expanded "><a href="../guides/mobile-testing.html"><strong aria-hidden="true">11.</strong> Mobile Testing Guide</a></li><li class="chapter-item expanded "><a href="../guides/local-simulation.html"><strong aria-hidden="true">12.</strong> Local Simulation</a></li><li class="chapter-item expanded "><a href="../guides/deployment.html"><strong aria-hidden="true">13.</strong> Deployment Guide</a></li><li class="chapter-item expanded "><a href="../docs/deployment-best-practices.html"><strong aria-hidden="true">14.</strong> Deployment Best Practices</a></li><li class="chapter-item expanded "><a href="../guides/ethereum-to-soroban.html"><strong aria-hidden="true">15.</strong> Ethereum to Soroban</a></li><li class="chapter-item expanded "><a href="../guides/solana-to-soroban.html"><strong aria-hidden="true">16.</strong> Solana to Soroban</a></li><li class="chapter-item expanded "><a href="../docs/project-templates.html"><strong aria-hidden="true">17.</strong> Project Templates</a></li><li class="chapter-item expanded "><a href="../guides/video-creation.html"><strong aria-hidden="true">18.</strong> Video Creation Tools</a></li><li class="chapter-item expanded "><a href="../guides/introduction-video.html"><strong aria-hidden="true">19.</strong> Introduction Video</a></li><li class="chapter-item expanded affix "><li class="part-title">Playground</li><li class="chapter-item expanded "><a href="../playground.html"><strong aria-hidden="true">20.</strong> Playground Infrastructure</a></li><li class="chapter-item expanded "><a href="../examples/playground-intermediate.html"><strong aria-hidden="true">21.</strong> Interactive Playground — Intermediate Examples</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-01-hello-world.html"><strong aria-hidden="true">22.</strong> Tutorial 1: Hello World</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-02-storage.html"><strong aria-hidden="true">23.</strong> Tutorial 2: Contract Storage</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-03-error-handling.html"><strong aria-hidden="true">24.</strong> Tutorial 3: Error Handling</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-04-authentication.html"><strong aria-hidden="true">25.</strong> Tutorial 4: Authentication</a></li><li class="chapter-item expanded "><a href="../guides/playground-tutorial-05-multi-contract.html"><strong aria-hidden="true">26.</strong> Tutorial 5: Multi-Contract Interactions</a></li><li class="chapter-item expanded affix "><li class="part-title">Examples</li><li class="chapter-item expanded "><a href="../examples-index.html"><strong aria-hidden="true">27.</strong> All Examples Index</a></li><li class="chapter-item expanded "><a href="../examples/basics/01-hello-world.html"><strong aria-hidden="true">28.</strong> 01 · Hello World (canonical intro)</a></li><li class="chapter-item expanded "><a href="../examples/basics.html"><strong aria-hidden="true">29.</strong> Overview & listing</a></li><li class="chapter-item expanded "><a href="../examples/playground.html"><strong aria-hidden="true">30.</strong> Interactive Playground</a></li><li class="chapter-item expanded "><a href="../examples/storage-patterns.html"><strong aria-hidden="true">31.</strong> Storage Patterns</a></li><li class="chapter-item expanded "><a href="../examples/error-handling.html"><strong aria-hidden="true">32.</strong> Error Handling</a></li><li class="chapter-item expanded "><a href="../examples/events.html"><strong aria-hidden="true">33.</strong> Events</a></li><li class="chapter-item expanded "><a href="../examples/intermediate.html"><strong aria-hidden="true">34.</strong> Multi-sig patterns</a></li><li class="chapter-item expanded "><a href="../examples/intermediate/multi-contract-testing.html"><strong aria-hidden="true">35.</strong> Multi-Contract Testing</a></li><li class="chapter-item expanded "><a href="../examples/ajo-factory.html"><strong aria-hidden="true">36.</strong> Ajo Factory</a></li><li class="chapter-item expanded "><a href="../examples/pause-unpause.html"><strong aria-hidden="true">37.</strong> Pause / Unpause</a></li><li class="chapter-item expanded "><a href="../examples/advanced.html"><strong aria-hidden="true">38.</strong> Multi-party auth</a></li><li class="chapter-item expanded "><a href="../examples/oracle-pattern.html"><strong aria-hidden="true">39.</strong> Oracle Pattern</a></li><li class="chapter-item expanded "><a href="../examples/off-chain-signatures.html"><strong aria-hidden="true">40.</strong> Off-chain Signatures</a></li><li class="chapter-item expanded "><a href="../examples/advanced/38-diamond-pattern.html"><strong aria-hidden="true">41.</strong> Diamond Pattern (canonical)</a></li><li class="chapter-item expanded "><a href="../examples/advanced/19-diamond-security.html"><strong aria-hidden="true">42.</strong> Diamond Security (security-focused)</a></li><li class="chapter-item expanded "><a href="../examples/advanced/05-diamond-security/index.html"><strong aria-hidden="true">43.</strong> Diamond Security (security controls)</a></li><li class="chapter-item expanded "><a href="../examples/advanced/18-diamond-facets.html"><strong aria-hidden="true">44.</strong> Diamond Facets (router orchestration)</a></li><li class="chapter-item expanded affix "><li class="part-title">Use Cases</li><li class="chapter-item expanded "><a href="../examples/defi.html"><strong aria-hidden="true">45.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../examples/defi/01-simple-swap.html"><strong aria-hidden="true">46.</strong> 01 Â· Simple Swap</a></li><li class="chapter-item expanded "><a href="../examples/defi/02-constant-product-amm.html"><strong aria-hidden="true">47.</strong> 02 Â· Constant-Product AMM</a></li><li class="chapter-item expanded "><a href="../examples/defi/03-lending-pool.html"><strong aria-hidden="true">48.</strong> 03 Â· Lending Pool</a></li><li class="chapter-item expanded "><a href="../examples/defi/04-collateralized-lending.html"><strong aria-hidden="true">49.</strong> 04 Â· Collateralized Lending</a></li><li class="chapter-item expanded "><a href="../examples/defi/05-flash-loans.html"><strong aria-hidden="true">50.</strong> 05 Â· Flash Loans</a></li><li class="chapter-item expanded "><a href="../examples/defi/06-flash-loan-use-cases.html"><strong aria-hidden="true">51.</strong> 06 Â· Flash Loan Use Cases</a></li><li class="chapter-item expanded "><a href="../examples/defi/07-staking-pool.html"><strong aria-hidden="true">52.</strong> 07 Â· Staking Pool</a></li><li class="chapter-item expanded "><a href="../examples/defi/08-liquidity-mining.html"><strong aria-hidden="true">53.</strong> 08 Â· Liquidity Mining</a></li><li class="chapter-item expanded "><a href="../examples/defi/09-vault-strategies.html"><strong aria-hidden="true">54.</strong> 09 Â· Vault Strategies</a></li><li class="chapter-item expanded "><a href="../examples/defi/10-swap-liquidity.html"><strong aria-hidden="true">55.</strong> 10 Â· Swap Liquidity</a></li><li class="chapter-item expanded "><a href="../examples/defi/11-amm-price-oracle.html"><strong aria-hidden="true">56.</strong> 11 Â· AMM Price Oracle</a></li><li class="chapter-item expanded "><a href="../examples/defi/12-farming-pool.html"><strong aria-hidden="true">57.</strong> 12 Â· Farming Pool</a></li><li class="chapter-item expanded "><a href="../examples/defi/13-amm-router.html"><strong aria-hidden="true">58.</strong> 13 Â· AMM Router</a></li><li class="chapter-item expanded "><a href="../examples/nfts.html"><strong aria-hidden="true">59.</strong> Overview & Patterns</a></li><li class="chapter-item expanded "><a href="../examples/nfts/01-basic-nft.html"><strong aria-hidden="true">60.</strong> 01 Â· Basic NFT</a></li><li class="chapter-item expanded "><a href="../examples/nfts/02-nft-metadata.html"><strong aria-hidden="true">61.</strong> 02 Â· NFT Metadata</a></li><li class="chapter-item expanded "><a href="../examples/nfts/03-nft-metadata-standards.html"><strong aria-hidden="true">62.</strong> 03 Â· NFT Metadata Standards</a></li><li class="chapter-item expanded "><a href="../examples/nfts/04-nft-marketplace.html"><strong aria-hidden="true">63.</strong> 04 Â· NFT Marketplace</a></li><li class="chapter-item expanded "><a href="../docs/nft-patterns.html"><strong aria-hidden="true">64.</strong> NFT Patterns Reference</a></li><li class="chapter-item expanded "><a href="../docs/nft-best-practices.html"><strong aria-hidden="true">65.</strong> NFT Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/nft-development-video.html"><strong aria-hidden="true">66.</strong> NFT Development Video Walkthrough</a></li><li class="chapter-item expanded "><a href="../examples/governance.html"><strong aria-hidden="true">67.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../docs/governance-patterns.html"><strong aria-hidden="true">68.</strong> Governance Patterns Guide</a></li><li class="chapter-item expanded "><a href="../docs/governance-security-checklist.html"><strong aria-hidden="true">69.</strong> Governance Security Checklist</a></li><li class="chapter-item expanded "><a href="../docs/governance-best-practices.html"><strong aria-hidden="true">70.</strong> Governance Best Practices</a></li><li class="chapter-item expanded "><a href="../examples/governance/01-simple-voting.html"><strong aria-hidden="true">71.</strong> 01 · Simple Voting</a></li><li class="chapter-item expanded "><a href="../examples/governance/02-token-voting.html"><strong aria-hidden="true">72.</strong> 02 · Token Voting</a></li><li class="chapter-item expanded "><a href="../examples/governance/03-voting-time-constraints.html"><strong aria-hidden="true">73.</strong> 03 · Voting Time Constraints</a></li><li class="chapter-item expanded "><a href="../examples/governance/04-proposal-lifecycle.html"><strong aria-hidden="true">74.</strong> 04 · Proposal Lifecycle</a></li><li class="chapter-item expanded "><a href="../examples/governance/05-proposal-validation.html"><strong aria-hidden="true">75.</strong> 05 · Proposal Validation</a></li><li class="chapter-item expanded "><a href="../examples/governance/06-vote-delegation.html"><strong aria-hidden="true">76.</strong> 06 · Vote Delegation</a></li><li class="chapter-item expanded "><a href="../examples/governance/07-delegation.html"><strong aria-hidden="true">77.</strong> 07 · Enhanced Delegation</a></li><li class="chapter-item expanded "><a href="../examples/governance/08-delegation-marketplace.html"><strong aria-hidden="true">78.</strong> 08 · Delegation Marketplace</a></li><li class="chapter-item expanded "><a href="../examples/governance/09-timelock-governance.html"><strong aria-hidden="true">79.</strong> 09 · Timelock Governance</a></li><li class="chapter-item expanded "><a href="../examples/governance/10-dao-treasury.html"><strong aria-hidden="true">80.</strong> 10 · DAO Treasury</a></li><li class="chapter-item expanded "><a href="../examples/governance/11-automatic-snapshot-triggers.html"><strong aria-hidden="true">81.</strong> 11 · Automatic Snapshot Triggers</a></li><li class="chapter-item expanded "><a href="../examples/tokens.html"><strong aria-hidden="true">82.</strong> Overview</a></li><li class="chapter-item expanded "><a href="../docs/token-security-checklist.html"><strong aria-hidden="true">83.</strong> Token Security Checklist</a></li><li class="chapter-item expanded "><a href="../examples/tokens/01-sep41-token.html"><strong aria-hidden="true">84.</strong> 01 Â· SEP-41 Token</a></li><li class="chapter-item expanded "><a href="../examples/tokens/02-sep41-extensions.html"><strong aria-hidden="true">85.</strong> 02 Â· SEP-41 Extensions</a></li><li class="chapter-item expanded "><a href="../examples/tokens/03-optimized-operations.html"><strong aria-hidden="true">86.</strong> 03 Â· Optimized Operations</a></li><li class="chapter-item expanded "><a href="../examples/tokens/04-mint-burn.html"><strong aria-hidden="true">87.</strong> 04 Â· Mint / Burn</a></li><li class="chapter-item expanded "><a href="../examples/tokens/05-allowance-pattern.html"><strong aria-hidden="true">88.</strong> 05 Â· Allowance Pattern</a></li><li class="chapter-item expanded "><a href="../examples/tokens/06-token-wrapper.html"><strong aria-hidden="true">89.</strong> 06 Â· Token Wrapper</a></li><li class="chapter-item expanded "><a href="../examples/tokens/07-token-metadata.html"><strong aria-hidden="true">90.</strong> 07 Â· Token Metadata</a></li><li class="chapter-item expanded "><a href="../examples/tokens/08-multi-token-balance-manager.html"><strong aria-hidden="true">91.</strong> 08 Â· Multi-Token Balance Manager</a></li><li class="chapter-item expanded "><a href="../examples/tokens/09-optimized-token-ops.html"><strong aria-hidden="true">92.</strong> 09 Â· Optimized Token Ops</a></li><li class="chapter-item expanded "><a href="../examples/tokens/11-authorized-token.html"><strong aria-hidden="true">93.</strong> 11 · Authorized Token</a></li><li class="chapter-item expanded affix "><li class="part-title">Analytics</li><li class="chapter-item expanded "><a href="../docs/documentation-analytics.html"><strong aria-hidden="true">94.</strong> Documentation Analytics</a></li><li class="chapter-item expanded affix "><li class="part-title">Troubleshooting</li><li class="chapter-item expanded "><a href="../troubleshooting/faq.html"><strong aria-hidden="true">95.</strong> FAQ</a></li><li class="chapter-item expanded "><a href="../docs/troubleshooting.html"><strong aria-hidden="true">96.</strong> Troubleshooting Guide</a></li><li class="chapter-item expanded affix "><li class="part-title">API Reference</li><li class="chapter-item expanded "><a href="../api-reference/rpc-methods.html"><strong aria-hidden="true">97.</strong> RPC Methods</a></li><li class="chapter-item expanded "><a href="../api-reference/soroban-sdk.html"><strong aria-hidden="true">98.</strong> Soroban SDK Reference</a></li><li class="chapter-item expanded "><a href="../docs/code-examples.html"><strong aria-hidden="true">99.</strong> Code Examples</a></li><li class="chapter-item expanded "><a href="../docs/quick-reference.html"><strong aria-hidden="true">100.</strong> Quick Reference</a></li><li class="chapter-item expanded "><a href="../docs/best-practices.html"><strong aria-hidden="true">101.</strong> Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/review-checklist.html"><strong aria-hidden="true">102.</strong> Code Review Checklist</a></li><li class="chapter-item expanded "><a href="../docs/testing-best-practices.html"><strong aria-hidden="true">103.</strong> Testing Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/testing-pitfalls.html"><strong aria-hidden="true">104.</strong> Testing Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/documentation-platform-evaluation.html"><strong aria-hidden="true">105.</strong> Documentation Platform Evaluation</a></li><li class="chapter-item expanded "><a href="../docs/defi-best-practices.html"><strong aria-hidden="true">106.</strong> DeFi Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/defi-security-checklist.html"><strong aria-hidden="true">107.</strong> DeFi Security Checklist</a></li><li class="chapter-item expanded "><a href="../docs/security-pitfalls.html"><strong aria-hidden="true">108.</strong> Security Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/storage-pitfalls.html"><strong aria-hidden="true">109.</strong> Storage Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/ecosystem-partnerships.html"><strong aria-hidden="true">110.</strong> Ecosystem Partnerships</a></li><li class="chapter-item expanded "><a href="../docs/featured-projects.html"><strong aria-hidden="true">111.</strong> Featured Projects</a></li><li class="chapter-item expanded "><a href="../docs/common-pitfalls.html"><strong aria-hidden="true">112.</strong> Common Pitfalls</a></li><li class="chapter-item expanded "><a href="../docs/style-guide.html"><strong aria-hidden="true">113.</strong> Style Guide</a></li><li class="chapter-item expanded "><a href="../docs/benchmarks.html"><strong aria-hidden="true">114.</strong> Performance Benchmarks</a></li><li class="chapter-item expanded "><a href="../docs/glossary.html"><strong aria-hidden="true">115.</strong> Glossary</a></li><li class="chapter-item expanded "><a href="../docs/translation-infrastructure.html"><strong aria-hidden="true">116.</strong> Translation Infrastructure</a></li><li class="chapter-item expanded "><a href="../docs/translation-workflow.html"><strong aria-hidden="true">117.</strong> Translation Workflow</a></li><li class="chapter-item expanded "><a href="../docs/common-patterns.html"><strong aria-hidden="true">118.</strong> Common Patterns</a></li><li class="chapter-item expanded "><a href="../docs/cross-contract-patterns.html"><strong aria-hidden="true">119.</strong> Factory, Proxy, and Registry Patterns</a></li><li class="chapter-item expanded "><a href="../docs/token-development-video.html"><strong aria-hidden="true">120.</strong> Token Development Walkthrough</a></li><li class="chapter-item expanded "><a href="../docs/defi-development-video.html"><strong aria-hidden="true">121.</strong> DeFi Development Walkthrough</a></li><li class="chapter-item expanded "><a href="../docs/wallet-ecosystem.html"><strong aria-hidden="true">122.</strong> Wallet Ecosystem Survey</a></li><li class="chapter-item expanded "><a href="../docs/wallet-integration.html"><strong aria-hidden="true">123.</strong> Wallet Integration Guide</a></li><li class="chapter-item expanded "><a href="../docs/security-best-practices.html"><strong aria-hidden="true">124.</strong> Security Best Practices</a></li><li class="chapter-item expanded "><a href="../docs/search.html"><strong aria-hidden="true">125.</strong> Site Search</a></li><li class="chapter-item expanded "><a href="../docs/architecture-guide.html"><strong aria-hidden="true">126.</strong> Architecture Guide</a></li><li class="chapter-item expanded "><a href="../docs/advanced-patterns.html" class="active"><strong aria-hidden="true">127.</strong> Advanced Patterns Guide</a></li><li class="chapter-item expanded "><a href="../docs/audit_report.html"><strong aria-hidden="true">128.</strong> Audit Report</a></li><li class="chapter-item expanded affix "><li class="part-title">Languages</li><li class="chapter-item expanded "><a href="../language-support.html"><strong aria-hidden="true">129.</strong> Language Support</a></li><li class="chapter-item expanded affix "><li class="part-title">Community</li><li class="chapter-item expanded "><a href="../community-guidelines.html"><strong aria-hidden="true">130.</strong> Community Guidelines</a></li><li class="chapter-item expanded "><a href="../docs/quality-dashboard.html"><strong aria-hidden="true">131.</strong> Quality Dashboard</a></li><li class="chapter-item expanded "><a href="../CONTRIBUTING.html"><strong aria-hidden="true">132.</strong> How to Contribute</a></li><li class="chapter-item expanded "><a href="../CODE_OF_CONDUCT.html"><strong aria-hidden="true">133.</strong> Code of Conduct</a></li><li class="chapter-item expanded "><a href="../governance/index.html"><strong aria-hidden="true">134.</strong> Governance</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../governance/monthly-call-agenda-template.html"><strong aria-hidden="true">134.1.</strong> Agenda Template</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-format-guidelines.html"><strong aria-hidden="true">134.2.</strong> Format Guidelines</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-moderation-guide.html"><strong aria-hidden="true">134.3.</strong> Moderation Guide</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-qa-process.html"><strong aria-hidden="true">134.4.</strong> Q&A Process</a></li><li class="chapter-item expanded "><a href="../governance/monthly-call-followup-process.html"><strong aria-hidden="true">134.5.</strong> Follow-up Process</a></li><li class="chapter-item expanded "><a href="../governance/notes/index.html"><strong aria-hidden="true">134.6.</strong> Community Call Archive</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../governance/notes/TEMPLATE.html"><strong aria-hidden="true">134.6.1.</strong> Call Notes Template</a></li></ol></li></ol></li><li class="chapter-item expanded "><li class="part-title">ä¸­æ–‡æ–‡æ¡£</li><li class="chapter-item expanded "><a href="../zh/index.html"><strong aria-hidden="true">135.</strong> ç®€ä»‹</a></li><li class="chapter-item expanded "><a href="../zh/SUMMARY.html"><strong aria-hidden="true">136.</strong> ç›®å½•</a></li><li class="chapter-item expanded affix "><li class="part-title">Architecture Decisions</li><li class="chapter-item expanded "><a href="../adr/index.html"><strong aria-hidden="true">137.</strong> ADR Index</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="../adr/001-record-architecture-decisions.html"><strong aria-hidden="true">137.1.</strong> ADR-001: Record Architecture Decisions</a></li><li class="chapter-item expanded "><a href="../adr/002-workspace-structure.html"><strong aria-hidden="true">137.2.</strong> ADR-002: Workspace Structure</a></li><li class="chapter-item expanded "><a href="../adr/003-testing-approach.html"><strong aria-hidden="true">137.3.</strong> ADR-003: Testing Approach</a></li><li class="chapter-item expanded "><a href="../adr/004-ci-cd.html"><strong aria-hidden="true">137.4.</strong> ADR-004: CI/CD</a></li><li class="chapter-item expanded "><a href="../adr/005-documentation-publishing.html"><strong aria-hidden="true">137.5.</strong> ADR-005: Documentation Publishing</a></li><li class="chapter-item expanded "><a href="../adr/002-rust-version.html"><strong aria-hidden="true">137.6.</strong> ADR-002: Rust Version</a></li><li class="chapter-item expanded "><a href="../adr/003-soroban-sdk-version.html"><strong aria-hidden="true">137.7.</strong> ADR-003: Soroban SDK Version</a></li><li class="chapter-item expanded "><a href="../adr/004-testing-framework.html"><strong aria-hidden="true">137.8.</strong> ADR-004: Testing Framework</a></li><li class="chapter-item expanded "><a href="../adr/005-documentation-platform.html"><strong aria-hidden="true">137.9.</strong> ADR-005: Documentation Platform</a></li><li class="chapter-item expanded "><a href="../adr/002-select-storage-tier.html"><strong aria-hidden="true">137.10.</strong> ADR-002: Select Storage Tier by Lifetime</a></li><li class="chapter-item expanded "><a href="../adr/003-stable-storage-keys-and-ttl.html"><strong aria-hidden="true">137.11.</strong> ADR-003: Stable Storage Keys and TTL</a></li><li class="chapter-item expanded "><a href="../adr/004-authenticate-before-state-changes.html"><strong aria-hidden="true">137.12.</strong> ADR-004: Authenticate Before State Changes</a></li><li class="chapter-item expanded "><a href="../adr/005-use-least-privilege-access-control.html"><strong aria-hidden="true">137.13.</strong> ADR-005: Least-Privilege Access Control</a></li><li class="chapter-item expanded "><a href="../adr/006-guard-contract-upgrades.html"><strong aria-hidden="true">137.14.</strong> ADR-006: Guard Contract Code Upgrades</a></li><li class="chapter-item expanded "><a href="../adr/007-version-state-migrations.html"><strong aria-hidden="true">137.15.</strong> ADR-007: Versioned State Migrations</a></li><li class="chapter-item expanded "><a href="../adr/008-mdbook-documentation-platform.html"><strong aria-hidden="true">137.16.</strong> ADR-008: Use mdBook for Documentation</a></li><li class="chapter-item expanded "><a href="../adr/009-workspace-structure-and-ci-exclusion.html"><strong aria-hidden="true">137.17.</strong> ADR-009: Workspace Structure and CI Exclusion</a></li><li class="chapter-item expanded "><a href="../adr/010-sdk-version-migration-strategy.html"><strong aria-hidden="true">137.18.</strong> ADR-010: SDK Version Migration Strategy</a></li><li class="chapter-item expanded "><a href="../adr/011-code-coverage-toolchain.html"><strong aria-hidden="true">137.19.</strong> ADR-011: Code Coverage Toolchain</a></li><li class="chapter-item expanded "><a href="../adr/012-example-naming-convention.html"><strong aria-hidden="true">137.20.</strong> ADR-012: Example Naming Convention</a></li><li class="chapter-item expanded "><a href="../adr/template.html"><strong aria-hidden="true">137.21.</strong> ADR Template</a></li></ol></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Soroban Cookbook</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+                        <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/edit/main/book/src/docs/advanced-patterns.md" title="Suggest an edit" aria-label="Suggest an edit">
+                            <i id="git-edit-button" class="fa fa-edit"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="advanced-patterns-guide"><a class="header" href="#advanced-patterns-guide">Advanced Patterns Guide</a></h1>
+<p>A comprehensive guide to the advanced Soroban contract patterns in this cookbook, covering architecture decisions, trade-offs, and when to use each pattern.</p>
+<hr />
+<h2 id="table-of-contents"><a class="header" href="#table-of-contents">Table of Contents</a></h2>
+<ol>
+<li><a href="#1-multi-party-authorization">Multi-Party Authorization</a></li>
+<li><a href="#2-timelock-execution">Timelock Execution</a></li>
+<li><a href="#3-oracle-patterns">Oracle Patterns</a></li>
+<li><a href="#4-cross-chain-bridge">Cross-Chain Bridge</a></li>
+<li><a href="#5-bridge-security">Bridge Security</a></li>
+<li><a href="#6-upgradeable-proxies">Upgradeable Proxies</a></li>
+<li><a href="#7-diamond-pattern">Diamond Pattern</a></li>
+<li><a href="#8-beacon-proxy">Beacon Proxy</a></li>
+<li><a href="#9-role-based-access-control">Role-Based Access Control</a></li>
+<li><a href="#10-hierarchical-access-control">Hierarchical Access Control</a></li>
+<li><a href="#11-batch-operations">Batch Operations</a></li>
+<li><a href="#12-merkle-proofs">Merkle Proofs</a></li>
+<li><a href="#13-reentrancy-guard">Reentrancy Guard</a></li>
+<li><a href="#14-decision-guide">Decision Guide</a></li>
+</ol>
+<hr />
+<h2 id="1-multi-party-authorization"><a class="header" href="#1-multi-party-authorization">1. Multi-Party Authorization</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/01-multi-party-auth/</code></p>
+<h3 id="what-it-does"><a class="header" href="#what-it-does">What it does</a></h3>
+<p>Requires multiple parties to authorize an action before it executes. Supports M-of-N threshold signatures, compact authorization vectors, and sequential approvals.</p>
+<h3 id="architecture-decisions"><a class="header" href="#architecture-decisions">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Authorization vectors</strong> encode signer lists into sorted, deduplicated <code>Bytes</code> blobs instead of <code>Vec&lt;Address&gt;</code>, reducing storage costs.</li>
+<li><strong>Canonical sorting</strong> ensures determinism: any input order produces the same blob, enabling use as a storage key.</li>
+<li><strong>Audit trail events</strong> emit structured payloads for off-chain indexers.</li>
+</ul>
+<h3 id="trade-offs"><a class="header" href="#trade-offs">Trade-offs</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Approach</th><th>Storage Cost</th><th>Flexibility</th><th>Gas Cost</th></tr></thead><tbody>
+<tr><td>N-of-N (direct)</td><td>None</td><td>Low</td><td>O(N) auth</td></tr>
+<tr><td>M-of-N (proposal)</td><td>Proposal state</td><td>High</td><td>O(M+N) storage</td></tr>
+<tr><td>Auth vectors</td><td>Compact Bytes</td><td>Medium</td><td>O(N log N) encode</td></tr>
+</tbody></table>
+</div>
+<h3 id="when-to-use"><a class="header" href="#when-to-use">When to use</a></h3>
+<ul>
+<li><strong>N-of-N</strong>: Atomic joint agreements, pair-based approvals, high-value transfers requiring unanimity.</li>
+<li><strong>M-of-N</strong>: DAO governance, corporate treasury, security-critical upgrades.</li>
+<li><strong>Auth vectors</strong>: Storing signer lists on-chain, cross-contract signer passing.</li>
+</ul>
+<hr />
+<h2 id="2-timelock-execution"><a class="header" href="#2-timelock-execution">2. Timelock Execution</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/02-timelock/</code></p>
+<h3 id="what-it-does-1"><a class="header" href="#what-it-does-1">What it does</a></h3>
+<p>Delays action execution by a configurable time window. Users queue operations with a minimum delay, then execute after the delay elapses. Supports cancellation and delay bounds.</p>
+<h3 id="architecture-decisions-1"><a class="header" href="#architecture-decisions-1">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Delay bounds</strong> prevent admin from setting delay to zero (bypass) or unreasonably long (lock funds).</li>
+<li><strong>Pausable</strong> execution allows emergency stop without altering queued operations.</li>
+<li><strong>Flat storage model</strong> uses a <code>DataKey</code> enum instead of hashed keys for clarity.</li>
+</ul>
+<h3 id="trade-offs-1"><a class="header" href="#trade-offs-1">Trade-offs</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Feature</th><th>Benefit</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Delay bounds</td><td>Safety guarantee</td><td>Storage for two values</td></tr>
+<tr><td>Pause</td><td>Emergency control</td><td>Centralization risk</td></tr>
+<tr><td>Queue state tracking</td><td>Visibility</td><td>Per-operation storage</td></tr>
+</tbody></table>
+</div>
+<h3 id="when-to-use-1"><a class="header" href="#when-to-use-1">When to use</a></h3>
+<ul>
+<li>Contract upgrades with user opt-out window</li>
+<li>Treasury withdrawals requiring notice period</li>
+<li>Any operation where users need time to react</li>
+</ul>
+<hr />
+<h2 id="3-oracle-patterns"><a class="header" href="#3-oracle-patterns">3. Oracle Patterns</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/03-oracle-pattern/</code>, <code>examples/advanced/26-data-aggregation-oracle/</code></p>
+<h3 id="basic-oracle"><a class="header" href="#basic-oracle">Basic Oracle</a></h3>
+<p>Single-source oracle with authorized submission and freshness validation. A designated submitter pushes data, and consumers check a timestamp to reject stale values.</p>
+<h3 id="data-aggregation-oracle"><a class="header" href="#data-aggregation-oracle">Data Aggregation Oracle</a></h3>
+<p>Multi-source oracle that aggregates data from multiple submitters using median, mean, or mode. Includes outlier detection and manipulation resistance.</p>
+<h3 id="architecture-decisions-2"><a class="header" href="#architecture-decisions-2">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Freshness threshold</strong> configures how old a value may be before rejection.</li>
+<li><strong>Submitter whitelist</strong> restricts who can write data.</li>
+<li><strong>Outlier filtering</strong> drops values more than N standard deviations from the mean.</li>
+</ul>
+<h3 id="when-to-use-2"><a class="header" href="#when-to-use-2">When to use</a></h3>
+<ul>
+<li><strong>Basic oracle</strong>: Single trusted price feed, simple data availability.</li>
+<li><strong>Aggregation oracle</strong>: DeFi protocols needing manipulation-resistant prices, multi-source feeds.</li>
+</ul>
+<hr />
+<h2 id="4-cross-chain-bridge"><a class="header" href="#4-cross-chain-bridge">4. Cross-Chain Bridge</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/24-cross-chain-bridge/</code></p>
+<h3 id="what-it-does-2"><a class="header" href="#what-it-does-2">What it does</a></h3>
+<p>Lock-and-mint bridge pattern where assets are locked on the source chain and minted as wrapped representations on Soroban. Supports validator threshold verification.</p>
+<h3 id="architecture-decisions-3"><a class="header" href="#architecture-decisions-3">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Validator set</strong> stored on-chain with M-of-N threshold for release.</li>
+<li><strong>Nonce-based replay protection</strong> prevents double-processing.</li>
+<li><strong>Pausable</strong> for emergency scenarios.</li>
+</ul>
+<h3 id="when-to-use-3"><a class="header" href="#when-to-use-3">When to use</a></h3>
+<ul>
+<li>Cross-chain asset transfers between Stellar and other ecosystems.</li>
+<li>Wrapped asset creation with decentralized validation.</li>
+</ul>
+<hr />
+<h2 id="5-bridge-security"><a class="header" href="#5-bridge-security">5. Bridge Security</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/17-bridge-security/</code></p>
+<h3 id="what-it-does-3"><a class="header" href="#what-it-does-3">What it does</a></h3>
+<p>Implements security guards for bridge operations: rate limiting, pause mechanisms, challenge windows, and fraud proofs.</p>
+<h3 id="architecture-decisions-4"><a class="header" href="#architecture-decisions-4">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Rate limiting</strong> tracks per-epoch volume and rejects spikes.</li>
+<li><strong>Challenge window</strong> allows validators to contest a release before finalization.</li>
+<li><strong>Fraud proofs</strong> enable slashing of malicious validators.</li>
+</ul>
+<h3 id="when-to-use-4"><a class="header" href="#when-to-use-4">When to use</a></h3>
+<p>Any bridge or cross-chain application requiring:</p>
+<ul>
+<li>Volume caps per time window</li>
+<li>Decentralized dispute resolution</li>
+<li>Economic security via slashing</li>
+</ul>
+<hr />
+<h2 id="6-upgradeable-proxies"><a class="header" href="#6-upgradeable-proxies">6. Upgradeable Proxies</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/04-upgradeable-proxy/</code></p>
+<h3 id="what-it-does-4"><a class="header" href="#what-it-does-4">What it does</a></h3>
+<p>Proxy pattern that delegates calls to an implementation contract. Admin can swap the implementation address to upgrade contract logic without changing the contract ID.</p>
+<h3 id="architecture-decisions-5"><a class="header" href="#architecture-decisions-5">Architecture Decisions</a></h3>
+<ul>
+<li><strong>EIP-1967-style storage slot</strong> for implementation address to avoid collision with implementation storage.</li>
+<li><strong>Admin-controlled</strong> upgrade with timelock integration option.</li>
+</ul>
+<h3 id="when-to-use-5"><a class="header" href="#when-to-use-5">When to use</a></h3>
+<ul>
+<li>Contracts needing post-deployment logic updates.</li>
+<li>Projects following an iterative development cycle.</li>
+<li>Protocol-owned contracts requiring governance upgrades.</li>
+</ul>
+<hr />
+<h2 id="7-diamond-pattern"><a class="header" href="#7-diamond-pattern">7. Diamond Pattern</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/38-diamond-pattern/</code> (canonical), <code>examples/advanced/18-diamond-facets/</code> (router orchestration), <code>examples/advanced/19-diamond-security/</code> (security-focused)</p>
+<h3 id="what-it-does-5"><a class="header" href="#what-it-does-5">What it does</a></h3>
+<p>Splits contract logic across multiple facet contracts, each responsible for a subset of functions. A diamond proxy routes calls to the appropriate facet, enabling granular upgrades and modular architecture.</p>
+<p><strong>Examples:</strong></p>
+<ul>
+<li><strong><a href="../examples/advanced/38-diamond-pattern.html">38-diamond-pattern</a></strong> â€” Canonical EIP-2535 adaptation with full diamond-cut operations (Add/Replace/Remove) and diamond-loupe introspection</li>
+<li><strong><a href="../examples/advanced/05-diamond-security/">05-diamond-security</a></strong> â€” Security-hardened variant demonstrating access control per facet, interface verification, and storage collision prevention</li>
+<li><strong><a href="../examples/advanced/18-diamond-facets.html">18-diamond-facets</a></strong> â€” Router orchestration patterns showing atomic cross-facet operations</li>
+</ul>
+<h3 id="architecture-decisions-6"><a class="header" href="#architecture-decisions-6">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Facet-selector mapping</strong> stored in the diamond for O(1) dispatch.</li>
+<li><strong>Immutable functions</strong> (e.g., <code>receive</code>) can be inlined to save gas.</li>
+<li><strong>Upgrade path</strong> allows adding/replacing facets without touching others.</li>
+</ul>
+<h3 id="trade-offs-2"><a class="header" href="#trade-offs-2">Trade-offs</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Approach</th><th>Pros</th><th>Cons</th></tr></thead><tbody>
+<tr><td>Monolithic</td><td>Simple, one contract</td><td>No upgrade granularity</td></tr>
+<tr><td>Proxy + 1 impl</td><td>Standard upgrade</td><td>Single upgrade scope</td></tr>
+<tr><td>Diamond</td><td>Granular upgrades</td><td>Dispatch overhead, complexity</td></tr>
+</tbody></table>
+</div>
+<h3 id="when-to-use-6"><a class="header" href="#when-to-use-6">When to use</a></h3>
+<ul>
+<li>Large contracts exceeding WASM size limits.</li>
+<li>Systems requiring per-function upgrade authority.</li>
+<li>Complex protocols with separable modules.</li>
+</ul>
+<hr />
+<h2 id="8-beacon-proxy"><a class="header" href="#8-beacon-proxy">8. Beacon Proxy</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/02-beacon-proxy/</code>, <code>examples/advanced/37-beacon-management/</code></p>
+<h3 id="what-it-does-6"><a class="header" href="#what-it-does-6">What it does</a></h3>
+<p>Beacon pattern where multiple proxy contracts point to a single beacon contract that stores the implementation address. Updating the beacon upgrades all proxies atomically.</p>
+<h3 id="architecture-decisions-7"><a class="header" href="#architecture-decisions-7">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Beacon registry</strong> maps implementation versions to deployment timestamps.</li>
+<li><strong>Rollback support</strong> allows reverting to a previous version.</li>
+<li><strong>Versioned upgrades</strong> track all implementation changes.</li>
+</ul>
+<h3 id="when-to-use-7"><a class="header" href="#when-to-use-7">When to use</a></h3>
+<ul>
+<li>Many proxy instances needing simultaneous upgrade.</li>
+<li>Standardized contract factories (e.g., token factories).</li>
+<li>Systems requiring upgrade audit trail.</li>
+</ul>
+<hr />
+<h2 id="9-role-based-access-control"><a class="header" href="#9-role-based-access-control">9. Role-Based Access Control</a></h2>
+<p><strong>Canonical Location:</strong> <code>examples/advanced/32-rbac-modifiers/</code><br />
+<strong>Also see:</strong> <code>examples/intermediate/02-role-based-access-control/</code> (numeric hierarchy), <code>examples/advanced/05-hierarchical-access-control/</code> (permission inheritance), <code>examples/advanced/33-registry-access-controls/</code> (registry-specific)</p>
+<h3 id="what-it-does-7"><a class="header" href="#what-it-does-7">What it does</a></h3>
+<p>Assigns roles to addresses and restricts function access by role. Supports flexible symbol-based roles, composable guards (<code>only_role</code>, <code>any_role</code>), and role renunciation. The canonical pattern uses symbol-based roles for maximum flexibility.</p>
+<h3 id="architecture-decisions-8"><a class="header" href="#architecture-decisions-8">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Symbol-based roles</strong> (not numeric hierarchy) allow custom role names without redeployment.</li>
+<li><strong>Composable role guards</strong> (<code>only_role</code>, <code>any_role</code>) protect functions with clear, reusable checks.</li>
+<li><strong>Default admin role</strong> can manage all other roles.</li>
+<li><strong>Role renouncement</strong> allows addresses to self-remove.</li>
+<li><strong>Event-driven audit trail</strong> emits events for every role change.</li>
+</ul>
+<h3 id="when-to-use-8"><a class="header" href="#when-to-use-8">When to use</a></h3>
+<ul>
+<li>Multi-user systems with distinct permission levels.</li>
+<li>Admin + operator + user separation.</li>
+<li>Delegated authority patterns.</li>
+<li>Token contracts with minter/pauser/burner roles.</li>
+</ul>
+<h3 id="alternative-patterns"><a class="header" href="#alternative-patterns">Alternative patterns</a></h3>
+<ul>
+<li>Use <strong>02-role-based-access-control</strong> for strict numeric hierarchies (Owner &gt; Admin &gt; Moderator &gt; User).</li>
+<li>Use <strong>05-hierarchical-access-control</strong> for dynamic permission inheritance and role hierarchies.</li>
+<li>Use <strong>33-registry-access-controls</strong> for registry-specific whitelist/fee patterns.</li>
+</ul>
+<hr />
+<h2 id="10-hierarchical-access-control"><a class="header" href="#10-hierarchical-access-control">10. Hierarchical Access Control</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/16-hierarchical-access-control/</code></p>
+<h3 id="what-it-does-8"><a class="header" href="#what-it-does-8">What it does</a></h3>
+<p>Extends RBAC with hierarchical organization units. Permissions propagate down the hierarchy: department heads inherit team-level access.</p>
+<h3 id="architecture-decisions-9"><a class="header" href="#architecture-decisions-9">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Tree-based storage</strong> maps each node to its parent and children.</li>
+<li><strong>Inheritance resolution</strong> walks the tree upward to check transitive permissions.</li>
+<li><strong>Separation of duties</strong> enforced at each hierarchy level.</li>
+</ul>
+<h3 id="when-to-use-9"><a class="header" href="#when-to-use-9">When to use</a></h3>
+<ul>
+<li>Organizational structures (companies, DAOs with departments).</li>
+<li>Multi-tenant systems.</li>
+<li>Fine-grained permission escalation paths.</li>
+</ul>
+<hr />
+<h2 id="11-batch-operations"><a class="header" href="#11-batch-operations">11. Batch Operations</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/39-batch-operations/</code></p>
+<h3 id="what-it-does-9"><a class="header" href="#what-it-does-9">What it does</a></h3>
+<p>Executes multiple contract calls in a single transaction with configurable atomicity. Supports all-succeed-or-fail and partial-execution modes.</p>
+<h3 id="architecture-decisions-10"><a class="header" href="#architecture-decisions-10">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Atomic mode</strong>: any failure reverts all prior operations.</li>
+<li><strong>Partial mode</strong>: failures are recorded but successful operations persist.</li>
+<li><strong>Operation queue</strong> stored as <code>Vec&lt;Call&gt;</code> for predictable iteration.</li>
+</ul>
+<h3 id="when-to-use-10"><a class="header" href="#when-to-use-10">When to use</a></h3>
+<ul>
+<li>Bulk token transfers.</li>
+<li>Multi-step setup transactions.</li>
+<li>Gas optimization through call consolidation.</li>
+</ul>
+<hr />
+<h2 id="12-merkle-proofs"><a class="header" href="#12-merkle-proofs">12. Merkle Proofs</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/21-merkle-proofs/</code></p>
+<h3 id="what-it-does-10"><a class="header" href="#what-it-does-10">What it does</a></h3>
+<p>Validates data membership in a Merkle tree using on-chain proof verification. Enables off-chain data storage with on-chain verification.</p>
+<h3 id="architecture-decisions-11"><a class="header" href="#architecture-decisions-11">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Keccak-256 hashing</strong> for compatibility with off-chain proof generation.</li>
+<li><strong>Sorted leaf nodes</strong> to prevent second-preimage attacks.</li>
+<li><strong>Configurable tree depth</strong> to bound gas costs.</li>
+</ul>
+<h3 id="when-to-use-11"><a class="header" href="#when-to-use-11">When to use</a></h3>
+<ul>
+<li>Airdrop eligibility verification.</li>
+<li>Off-chain storage of large datasets.</li>
+<li>Cross-chain state verification.</li>
+</ul>
+<hr />
+<h2 id="13-reentrancy-guard"><a class="header" href="#13-reentrancy-guard">13. Reentrancy Guard</a></h2>
+<p><strong>Location:</strong> <code>examples/advanced/15-reentrancy-guard/</code></p>
+<h3 id="what-it-does-11"><a class="header" href="#what-it-does-11">What it does</a></h3>
+<p>Prevents reentrant calls by tracking execution state. Uses a mutex flag that blocks nested invocations.</p>
+<h3 id="architecture-decisions-12"><a class="header" href="#architecture-decisions-12">Architecture Decisions</a></h3>
+<ul>
+<li><strong>Storage-based flag</strong> persists across the call lifecycle.</li>
+<li><strong>Modifier pattern</strong> wraps functions with <code>lock/unlock</code>.</li>
+<li><strong>No reentrancy</strong> for external-facing state-changing functions.</li>
+</ul>
+<h3 id="when-to-use-12"><a class="header" href="#when-to-use-12">When to use</a></h3>
+<ul>
+<li>Contracts accepting external calls during execution.</li>
+<li>Cross-contract transfer or callback patterns.</li>
+<li>Any contract holding user funds.</li>
+</ul>
+<hr />
+<h2 id="14-decision-guide"><a class="header" href="#14-decision-guide">14. Decision Guide</a></h2>
+<h3 id="how-to-choose-a-pattern"><a class="header" href="#how-to-choose-a-pattern">How to choose a pattern</a></h3>
+<pre><code>Need multiple signatures?
+â”œâ”€â”€ All signers must approve â†’ N-of-N Multi-Sig
+â”œâ”€â”€ Threshold of signers needed â†’ M-of-N with Proposals
+â””â”€â”€ Store signer list compactly â†’ Auth Vectors
+
+Need delayed execution?
+â”œâ”€â”€ Add time delay to actions â†’ Timelock
+â”œâ”€â”€ Emergency stop capability â†’ Add Pause pattern
+
+Need external data?
+â”œâ”€â”€ Single trusted source â†’ Basic Oracle
+â”œâ”€â”€ Multiple sources â†’ Aggregation Oracle
+
+Need contract upgrades?
+â”œâ”€â”€ Single implementation swap â†’ Upgradeable Proxy
+â”œâ”€â”€ Many instances upgrade together â†’ Beacon Proxy
+â”œâ”€â”€ Per-function upgrade granularity â†’ Diamond
+â””â”€â”€ Track all versions â†’ Beacon Management
+
+Need access control?
+â”œâ”€â”€ Simple roles â†’ RBAC
+â”œâ”€â”€ Organizational hierarchy â†’ Hierarchical Access Control
+
+Need safety?
+â”œâ”€â”€ Prevent reentrancy â†’ Reentrancy Guard
+â”œâ”€â”€ Cross-chain security â†’ Bridge Security
+â”œâ”€â”€ Batch safety â†’ Batch Operations
+â”œâ”€â”€ Off-chain verification â†’ Merkle Proofs
+â””â”€â”€ Cross-chain transfers â†’ Cross-Chain Bridge
+</code></pre>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../docs/architecture-guide.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../docs/audit_report.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../docs/architecture-guide.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../docs/audit_report.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/analytics.js"></script>
+        <script src="../src/theme/language-selector.js"></script>
+
+
+    </div>
+    </body>
+</html>
