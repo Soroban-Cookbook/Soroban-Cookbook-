@@ -55,14 +55,24 @@ impl MultiPartyAuth {
             return Err(AuthError::InvalidThreshold);
         }
 
+        let mut unique_signers = Vec::new(&env);
         for signer in signers.iter() {
-            signer.require_auth();
+            if !unique_signers.contains(signer) {
+                signer.require_auth();
+                unique_signers.push_back(signer);
+            }
+        }
+
+        if threshold > unique_signers.len() {
+            return Err(AuthError::InvalidThreshold);
         }
 
         env.storage()
             .instance()
             .set(&DataKey::Threshold, &threshold);
-        env.storage().instance().set(&DataKey::Signers, &signers);
+        env.storage()
+            .instance()
+            .set(&DataKey::Signers, &unique_signers);
         env.storage().instance().set(&DataKey::ProposalCount, &0u32);
 
         Ok(())

@@ -168,9 +168,9 @@ A single contract address routes to many facet contracts based on function selec
 - **Cons:** High complexity; careful storage layout management required.
 
 **Examples:** 
-- **Canonical:** [`examples/advanced/38-diamond-pattern`](../examples/advanced/38-diamond-pattern/) â€” Full EIP-2535 adaptation with diamond-cut and loupe
-- **Security-focused:** [`examples/advanced/05-diamond-security`](../examples/advanced/05-diamond-security/) â€” Hardened with access controls and interface verification
-- **Router orchestration:** [`examples/advanced/05-diamond-facets`](../examples/advanced/05-diamond-facets/) â€” Atomic cross-facet operations
+- **Canonical:** [`examples/advanced/38-diamond-pattern`](../examples/advanced/38-diamond-pattern.md) â€” Full EIP-2535 adaptation with diamond-cut and loupe
+- **Security-focused:** [`examples/advanced/05-diamond-security`](../examples/advanced/05-diamond-security/README.md) â€” Hardened with access controls and interface verification
+- **Router orchestration:** [`examples/advanced/18-diamond-facets`](../examples/advanced/18-diamond-facets.md) â€” Atomic cross-facet operations
 
 ### No-Upgrade (Immutable)
 
