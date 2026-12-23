@@ -1,1 +1,1 @@
-{#include ../../../../examples/intermediate/event-aggregation/README.md}
+{{#include ../../../../examples/intermediate/event-aggregation/README.md}}

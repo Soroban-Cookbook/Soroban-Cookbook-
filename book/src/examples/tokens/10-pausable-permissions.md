@@ -1,1 +1,1 @@
-{#include ../../../../examples/tokens/10-pausable-permissions/README.md}
+{{#include ../../../../examples/tokens/10-pausable-permissions/README.md}}

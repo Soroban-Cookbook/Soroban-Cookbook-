@@ -1,1 +1,1 @@
-{#include ../../../../examples/intermediate/event-subscriptions/README.md}
+{{#include ../../../../examples/intermediate/event-subscriptions/README.md}}

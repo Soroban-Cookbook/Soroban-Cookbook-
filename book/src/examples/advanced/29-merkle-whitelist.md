@@ -1,1 +1,1 @@
-{#include ../../../../examples/advanced/29-merkle-whitelist/README.md}
+{{#include ../../../../examples/advanced/29-merkle-whitelist/README.md}}

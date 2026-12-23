@@ -1,1 +1,1 @@
-{#include ../../../../examples/advanced/30-permit-pattern/README.md}
+{{#include ../../../../examples/advanced/30-permit-pattern/README.md}}

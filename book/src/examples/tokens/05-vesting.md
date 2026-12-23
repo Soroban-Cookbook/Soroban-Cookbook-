@@ -1,1 +1,1 @@
-{#include ../../../../examples/tokens/05-vesting/README.md}
+{{#include ../../../../examples/tokens/05-vesting/README.md}}

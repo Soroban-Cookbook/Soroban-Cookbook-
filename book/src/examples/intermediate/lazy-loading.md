@@ -1,1 +1,1 @@
-{#include ../../../../examples/intermediate/lazy-loading/README.md}
+{{#include ../../../../examples/intermediate/lazy-loading/README.md}}

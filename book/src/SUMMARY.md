@@ -67,7 +67,7 @@
 - [Event Subscriptions](./examples/intermediate/event-subscriptions.md)
 - [Lazy Loading](./examples/intermediate/lazy-loading.md)
 
-## Advanced (16 examples)
+## Advanced (19 examples)
 - [Multi-party auth](./examples/advanced.md)
 - [Oracle Pattern](./examples/oracle-pattern.md)
 - [Off-chain Signatures](./examples/off-chain-signatures.md)
