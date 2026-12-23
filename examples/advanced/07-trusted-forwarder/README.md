@@ -34,3 +34,11 @@ An example target contract that only accepts forwarded calls from a trusted forw
 - Recipients must verify the forwarder's identity (via `require_auth()`) before trusting the `sender` parameter
 - `SimpleRecipient::initialize` requires authorization from the forwarder address. Do not remove this check: an unauthenticated first call can front-run deployment and permanently install an attacker-controlled forwarder.
 - In production, consider using a dedicated wallet or account abstraction for key management
+
+## Running the tests
+
+```bash
+cargo test -p trusted-forwarder
+```
+
+The tests cover initialization, valid meta-transaction forwarding and relayer fees, rejection of invalid signatures, expired deadlines, bad or replayed nonces and insufficient balances, signer registration, admin-only fee changes, and recipient guard checks.

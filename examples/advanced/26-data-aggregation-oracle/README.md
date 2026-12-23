@@ -56,3 +56,11 @@ This is the **second step** in the [oracle patterns learning path](../README.md#
 **Basic producer → Aggregation → Integration → Price-specific → Safe consumption → AMM-coupled**
 
 See the [advanced examples README](../README.md) for the full oracle patterns learning path.
+
+## Running the tests
+
+```bash
+cargo test -p data-aggregation-oracle
+```
+
+The tests cover initialization, authorized source addition and removal, duplicate-source rejection, data submission, pause/resume behavior, and aggregation including outlier handling and empty-source errors.

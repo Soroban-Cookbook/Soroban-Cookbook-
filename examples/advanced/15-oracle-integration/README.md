@@ -34,3 +34,11 @@ This is the **third step** in the [oracle patterns learning path](../README.md#o
 **Basic producer → Aggregation → Integration → Price-specific → Safe consumption → AMM-coupled**
 
 See the [advanced examples README](../README.md) for the full oracle patterns learning path.
+
+## Running the tests
+
+```bash
+cargo test -p oracle-integration
+```
+
+The tests cover initialization, request creation, fulfillment authorization and validation, expiration and timestamp boundaries, double-fulfillment rejection, and uninitialized or not-found errors.

@@ -63,3 +63,11 @@ This is the **fifth step** in the [oracle patterns learning path](../README.md#o
 **Basic producer → Aggregation → Integration → Price-specific → Safe consumption → AMM-coupled**
 
 See the [advanced examples README](../README.md) for the full oracle patterns learning path.
+
+## Running the tests
+
+```bash
+cargo test -p aggregating-oracle-consumer -p guarded-oracle-consumer -p settlement-oracle-consumer -p oracle-consumer-common
+```
+
+The tests cover the shared validation helpers plus all three consumer variants: validated caching with bounds and freshness checks, quorum median aggregation and feed management, and settlement with deviation checks and circuit-breaker controls.

@@ -64,3 +64,11 @@ let transfer = client.burn_tokens(
 ```rust
 client.release_tokens(&transfer, &signatures);
 ```
+
+## Running the tests
+
+```bash
+cargo test -p cross-chain-bridge
+```
+
+The tests cover initialization, validator and threshold management, locking, burning, minting and releasing tokens with validator signatures, insufficient-signature failures, duplicate or zero-amount rejection, and event emission.
