@@ -44,14 +44,14 @@ cargo --version   # e.g. cargo 1.78.0
 Soroban contracts compile to WebAssembly (WASM). Add the target:
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 Verify it was added:
 
 ```bash
 rustup target list --installed | grep wasm32
-# wasm32-unknown-unknown
+# wasm32v1-none
 ```
 
 ---
@@ -260,13 +260,13 @@ test result: ok. 1 passed; 0 failed
 ### 6.6 Build the contract
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 The compiled contract lands at:
 
 ```
-target/wasm32-unknown-unknown/release/my_first_contract.wasm
+target/wasm32v1-none/release/my_first_contract.wasm
 ```
 
 You can also use the Stellar CLI, which wraps the build and applies the workspace profile automatically:
@@ -279,7 +279,7 @@ stellar contract build
 
 ```bash
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_first_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_first_contract.wasm \
   --source alice \
   --network testnet
 ```
@@ -331,11 +331,11 @@ Here is a quick map of the pieces:
 ## Next Steps
 
 1. **Explore the examples** — start with the basics:
-   - [01-hello-world](../../examples/basics/01-hello-world/) — the contract you just wrote, fully annotated
-   - [02-storage-patterns](../../examples/basics/02-storage-patterns/) — persistent, instance, and temporary storage
-   - [03-authentication](../../examples/basics/03-authentication/) — `require_auth()`, admin checks, RBAC
-   - [04-events](../../examples/basics/04-events/) — structured event emission
-   - [05-error-handling](../../examples/basics/05-error-handling/) — `Result` vs `panic!`
+   - [01-hello-world](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/01-hello-world) — the contract you just wrote, fully annotated
+   - [02-storage-patterns](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/02-storage-patterns) — persistent, instance, and temporary storage
+   - [03-authentication](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/03-authentication) — `require_auth()`, admin checks, RBAC
+   - [04-events](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/04-events) — structured event emission
+   - [05-error-handling](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/05-error-handling) — `Result` vs `panic!`
 
 2. **Learn to test well** — read the [Testing Guide](./testing.md)
 
@@ -357,10 +357,10 @@ rustup component add llvm-tools-preview
 
 ### `error[E0463]: can't find crate for 'std'`
 
-The `wasm32-unknown-unknown` target is not installed.
+The `wasm32v1-none` target is not installed.
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 ### `error: no such command: 'soroban'`
@@ -432,7 +432,7 @@ stellar contract invoke --id <ID> --source alice --network testnet \
 The WASM binary was compiled with reference-types enabled, which the Soroban VM rejects. Add a `.cargo/config.toml` at the workspace root:
 
 ```toml
-[target.wasm32-unknown-unknown]
+[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=-reference-types"]
 ```
 
@@ -440,7 +440,7 @@ Then rebuild:
 
 ```bash
 cargo clean
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ### Tests compile but the contract client type is not found

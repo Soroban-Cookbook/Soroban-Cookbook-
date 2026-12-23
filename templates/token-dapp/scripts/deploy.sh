@@ -5,9 +5,9 @@ set -e
 
 echo "🔨 Building Token Smart Contract..."
 cd "$(dirname "$0")/../contracts/token"
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
-WASM_PATH="../../target/wasm32-unknown-unknown/release/token_contract.wasm"
+WASM_PATH="../../target/wasm32v1-none/release/token_contract.wasm"
 
 echo "🚀 Deploying to Stellar Testnet..."
 CONTRACT_ID=$(stellar contract deploy \

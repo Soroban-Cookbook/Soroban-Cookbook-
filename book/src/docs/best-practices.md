@@ -8,13 +8,17 @@ A comprehensive guide to writing secure, efficient, and maintainable Soroban sma
 
 ✅ **DO:** Always verify authorization before state changes
 
-```rust
+```rust,ignore
 pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
     // Verify the sender has authorized this action
     from.require_auth();
 
     // Proceed with transfer logic
     let balance = read_balance(&env, &from);
+    if balance < amount {
+        panic!("Insufficient balance");
+    }
+
     write_balance(&env, &from, balance - amount);
     write_balance(&env, &to, read_balance(&env, &to) + amount);
 }
@@ -22,7 +26,7 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
 
 ❌ **DON'T:** Skip authorization checks
 
-```rust
+```rust,ignore
 pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
     // DANGER: No authorization check!
     let balance = read_balance(&env, &from);
@@ -35,7 +39,7 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: u64) {
 
 ✅ **DO:** Validate inputs before processing
 
-```rust
+```rust,ignore
 pub fn set_limit(env: Env, admin: Address, limit: u64) {
     admin.require_auth();
 
@@ -54,7 +58,7 @@ pub fn set_limit(env: Env, admin: Address, limit: u64) {
 
 ❌ **DON'T:** Trust inputs blindly
 
-```rust
+```rust,ignore
 pub fn set_limit(env: Env, admin: Address, limit: u64) {
     admin.require_auth();
     // DANGER: No validation, could set to 0 or excessive value
@@ -66,7 +70,7 @@ pub fn set_limit(env: Env, admin: Address, limit: u64) {
 
 ✅ **DO:** Use checked arithmetic to prevent overflows
 
-```rust
+```rust,ignore
 pub fn add_balance(env: Env, user: Address, amount: u64) {
     let current = read_balance(&env, &user);
 
@@ -80,7 +84,7 @@ pub fn add_balance(env: Env, user: Address, amount: u64) {
 
 ❌ **DON'T:** Use unchecked arithmetic
 
-```rust
+```rust,ignore
 pub fn add_balance(env: Env, user: Address, amount: u64) {
     let current = read_balance(&env, &user);
     // DANGER: Could overflow
@@ -92,7 +96,7 @@ pub fn add_balance(env: Env, user: Address, amount: u64) {
 
 ✅ **DO:** Restrict sensitive functions to authorized admins
 
-```rust
+```rust,ignore
 const ADMIN_KEY: Symbol = symbol_short!("admin");
 
 pub fn initialize(env: Env, admin: Address) {
@@ -115,7 +119,7 @@ pub fn set_config(env: Env, config: Config) {
 
 ❌ **DON'T:** Leave admin functions unprotected
 
-```rust
+```rust,ignore
 pub fn set_config(env: Env, config: Config) {
     // DANGER: Anyone can change config!
     env.storage().persistent().set(&symbol_short!("config"), &config);
@@ -126,7 +130,7 @@ pub fn set_config(env: Env, config: Config) {
 
 ✅ **DO:** Use custom error types for clarity
 
-```rust
+```rust,ignore
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
@@ -156,7 +160,7 @@ pub fn withdraw(env: Env, user: Address, amount: u64) -> Result<(), Error> {
 
 ❌ **DON'T:** Use generic panics without context
 
-```rust
+```rust,ignore
 pub fn withdraw(env: Env, user: Address, amount: u64) {
     user.require_auth();
     let balance = read_balance(&env, &user);
@@ -172,7 +176,7 @@ pub fn withdraw(env: Env, user: Address, amount: u64) {
 
 ✅ **DO:** Use appropriate storage for data lifetime
 
-```rust
+```rust,ignore
 // Persistent: Critical data that must survive
 pub fn set_admin(env: Env, admin: Address) {
     env.storage().persistent().set(&symbol_short!("admin"), &admin);
@@ -192,7 +196,7 @@ pub fn create_lock(env: Env, user: Address) {
 
 ❌ **DON'T:** Use persistent storage for everything
 
-```rust
+```rust,ignore
 // INEFFICIENT: Using expensive persistent storage for temporary data
 pub fn create_lock(env: Env, user: Address) {
     let ledger = env.ledger().sequence();
@@ -204,7 +208,7 @@ pub fn create_lock(env: Env, user: Address) {
 
 ✅ **DO:** Batch reads and writes
 
-```rust
+```rust,ignore
 pub fn batch_transfer(env: Env, from: Address, transfers: Vec<(Address, u64)>) {
     from.require_auth();
 
@@ -221,14 +225,14 @@ pub fn batch_transfer(env: Env, from: Address, transfers: Vec<(Address, u64)>) {
     // Update recipients
     for (to, amount) in transfers.iter() {
         let balance = read_balance(&env, &to);
-        write_balance(&env, &to, balance + amount);
+        write_balance(&env, &to, balance.checked_add(amount).expect("Balance overflow"));
     }
 }
 ```
 
 ❌ **DON'T:** Make redundant storage calls
 
-```rust
+```rust,ignore
 pub fn batch_transfer(env: Env, from: Address, transfers: Vec<(Address, u64)>) {
     from.require_auth();
 
@@ -247,7 +251,7 @@ pub fn batch_transfer(env: Env, from: Address, transfers: Vec<(Address, u64)>) {
 
 ✅ **DO:** Use appropriate collection types
 
-```rust
+```rust,ignore
 // Use Map for key-value lookups
 let mut balances: Map<Address, u64> = Map::new(&env);
 balances.set(user, amount);
@@ -259,7 +263,7 @@ users.push_back(user);
 
 ❌ **DON'T:** Use inefficient structures
 
-```rust
+```rust,ignore
 // INEFFICIENT: Storing list as separate keys
 for i in 0..count {
     let key = (symbol_short!("user"), i);
@@ -287,7 +291,7 @@ lto = true
 
 ```toml
 [dependencies]
-soroban-sdk = "21.7.0"  # Only what you need
+soroban-sdk = "22.0.0"  # Only what you need
 
 # Avoid heavy crates if possible
 ```
@@ -296,18 +300,18 @@ soroban-sdk = "21.7.0"  # Only what you need
 
 ```bash
 # Build optimized release wasm
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 
 # Install wasm-opt (Binaryen)
 sudo apt-get update && sudo apt-get install -y binaryen
 
 # Example optimization for one contract
-wasm-opt -Oz target/wasm32-unknown-unknown/release/hello_world.wasm \
-    -o target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+wasm-opt -Oz target/wasm32v1-none/release/hello_world.wasm \
+    -o target/wasm32v1-none/release/hello_world.opt.wasm
 
 # Before/after comparison
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.wasm
-stat -c "%n %s bytes" target/wasm32-unknown-unknown/release/hello_world.opt.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.wasm
+stat -c "%n %s bytes" target/wasm32v1-none/release/hello_world.opt.wasm
 ```
 
 Use `-Oz` for smallest output size. Keep both before/after numbers in PR notes when optimizing contracts.
@@ -318,7 +322,7 @@ Use `-Oz` for smallest output size. Keep both before/after numbers in PR notes w
 
 ✅ **DO:** Test happy paths and edge cases
 
-```rust
+```rust,ignore
 #[test]
 fn test_transfer_success() {
     let env = Env::default();
@@ -364,7 +368,7 @@ fn test_transfer_to_self() {
 
 ✅ **DO:** Leverage Soroban test utilities
 
-```rust
+```rust,ignore
 #[test]
 fn test_with_auth() {
     let env = Env::default();
@@ -398,7 +402,7 @@ fn test_with_auth() {
 
 ✅ **DO:** Test cross-contract interactions
 
-```rust
+```rust,ignore
 #[test]
 fn test_token_with_vault() {
     let env = Env::default();
@@ -431,7 +435,7 @@ fn test_token_with_vault() {
 
 ✅ **DO:** Organize code into logical modules
 
-```rust
+```rust,ignore
 // lib.rs
 mod storage;
 mod validation;
@@ -460,7 +464,7 @@ impl TokenContract {
 
 ✅ **DO:** Use clear, descriptive names
 
-```rust
+```rust,ignore
 pub fn calculate_interest_rate(
     total_borrowed: u64,
     total_supplied: u64,
@@ -472,7 +476,7 @@ pub fn calculate_interest_rate(
 
 ❌ **DON'T:** Use cryptic abbreviations
 
-```rust
+```rust,ignore
 pub fn calc_ir(tb: u64, ts: u64, br: u64) -> u64 {
     // Hard to understand
 }
@@ -482,7 +486,7 @@ pub fn calc_ir(tb: u64, ts: u64, br: u64) -> u64 {
 
 ✅ **DO:** Add doc comments to public functions
 
-````rust
+````rust,ignore
 /// Transfers tokens from one account to another.
 ///
 /// # Arguments
@@ -512,7 +516,7 @@ pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
 
 ✅ **DO:** Write small, single-purpose functions
 
-```rust
+```rust,ignore
 fn validate_transfer(from: &Address, amount: i128) {
     from.require_auth();
     validate_amount(amount);
@@ -550,7 +554,7 @@ Each example should have a README with:
 
 ✅ **DO:** Explain non-obvious code
 
-```rust
+```rust,ignore
 pub fn calculate_reward(env: &Env, user: &Address) -> u64 {
     let stake_amount = read_stake(env, user);
     let stake_time = read_stake_time(env, user);
@@ -571,7 +575,7 @@ pub fn calculate_reward(env: &Env, user: &Address) -> u64 {
 
 Add examples in tests or documentation:
 
-````rust
+````rust,ignore
 /// # Example
 ///
 /// ```rust
@@ -593,7 +597,7 @@ Add examples in tests or documentation:
 
 ✅ **DO:** Include version in storage keys for upgradability
 
-```rust
+```rust,ignore
 const VERSION: u32 = 1;
 
 fn get_balance_key(user: &Address) -> (Symbol, u32, Address) {
@@ -605,7 +609,7 @@ fn get_balance_key(user: &Address) -> (Symbol, u32, Address) {
 
 ✅ **DO:** Use initialization pattern
 
-```rust
+```rust,ignore
 pub fn initialize(env: Env, admin: Address, config: Config) {
     if has_admin(&env) {
         panic!("Already initialized");

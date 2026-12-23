@@ -8,12 +8,15 @@
 #![cfg(not(target_arch = "wasm32"))]
 #![cfg(test)]
 
-use collateralized_lending::{LendingContract, LendingContractClient};
-use constant_product_amm::{AmmError, ConstantProductAmm, ConstantProductAmmClient};
+use collateralized_lending::{LendingConfig, LendingContract, LendingContractClient};
+use constant_product_amm::{
+    AmmError, ConstantProductAmm, ConstantProductAmmClient, MINIMUM_LIQUIDITY,
+};
 use lending_pool::{LendingPool, LendingPoolClient};
 use proptest::prelude::*;
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, testutils::Address as _, Address, Env,
+    contract, contracterror, contractimpl, contracttype, testutils::Address as _, token, Address,
+    Env,
 };
 
 // ---------------------------------------------------------------------------
@@ -167,6 +170,20 @@ fn setup_amm(initial_liquidity_x: i128, initial_liquidity_y: i128) -> AmmFixture
     }
 }
 
+const LENDING_FUNDS: i128 = 1_000_000;
+
+/// Registers a Stellar asset and mints `LENDING_FUNDS` to each of `holders`.
+fn funded_asset(env: &Env, holders: &[&Address]) -> Address {
+    let asset = env
+        .register_stellar_asset_contract_v2(Address::generate(env))
+        .address();
+    let admin = token::StellarAssetClient::new(env, &asset);
+    for holder in holders {
+        admin.mint(holder, &LENDING_FUNDS);
+    }
+    asset
+}
+
 fn setup_lending_pool() -> (LendingPoolClient<'static>, Address, Address) {
     let env = Env::default();
     env.mock_all_auths();
@@ -174,7 +191,8 @@ fn setup_lending_pool() -> (LendingPoolClient<'static>, Address, Address) {
     let user_b = Address::generate(&env);
     let pool_id = env.register_contract(None, LendingPool);
     let pool = LendingPoolClient::new(&env, &pool_id);
-    pool.initialize(&5, &10, &80);
+    let asset = funded_asset(&env, &[&user_a, &user_b]);
+    pool.initialize(&asset, &5, &10, &80);
     (pool, user_a, user_b)
 }
 
@@ -186,7 +204,19 @@ fn setup_lending_contract() -> (LendingContractClient<'static>, Address, Address
     let admin = Address::generate(&env);
     let contract_id = env.register_contract(None, LendingContract);
     let client = LendingContractClient::new(&env, &contract_id);
-    client.initialize(&80, &75, &10, &50);
+    let collateral = funded_asset(&env, &[&borrower]);
+    let loan = funded_asset(&env, &[&contract_id, &liquidator]);
+    client.initialize(
+        &admin,
+        &LendingConfig {
+            collateral_token: collateral.clone(),
+            loan_token: loan.clone(),
+            ltv_ratio: 80,
+            liquidation_threshold: 75,
+            liquidation_incentive: 10,
+            partial_liquidation_ratio: 50,
+        },
+    );
     (client, borrower, liquidator, admin)
 }
 
@@ -298,7 +328,7 @@ proptest! {
 
     #[test]
     fn fuzz_amm_initial_liquidity_mint_is_sqrt(
-        amount in 100i128..50_000i128,
+        amount in (MINIMUM_LIQUIDITY + 1)..50_000i128,
     ) {
         let env = Env::default();
         env.mock_all_auths();
@@ -314,7 +344,8 @@ proptest! {
         amm.try_initialize(&token_x_id, &token_y_id).unwrap().unwrap();
         let minted = amm.try_add_liquidity(&provider, &amount, &amount).unwrap().unwrap();
         let expected = integer_sqrt(amount * amount);
-        prop_assert_eq!(minted, expected);
+        // The provider gets sqrt(x * y) minus the locked minimum.
+        prop_assert_eq!(minted, expected - MINIMUM_LIQUIDITY);
         prop_assert_eq!(amm.total_supply(), expected);
     }
 
@@ -350,7 +381,7 @@ proptest! {
         f.amm.try_add_liquidity(&f.provider, &extra, &extra).unwrap().unwrap();
         let supply = f.amm.total_supply();
         let provider_lp = f.amm.lp_balance(&f.provider);
-        prop_assert_eq!(supply, provider_lp);
+        prop_assert_eq!(supply, provider_lp + MINIMUM_LIQUIDITY);
     }
 
     #[test]
@@ -491,7 +522,8 @@ proptest! {
         let user = Address::generate(&env);
         let pool_id = env.register_contract(None, LendingPool);
         let pool = LendingPoolClient::new(&env, &pool_id);
-        pool.initialize(&5, &10, &80);
+        let asset = funded_asset(&env, &[&user]);
+        pool.initialize(&asset, &5, &10, &80);
         pool.deposit(&user, &10_000);
         pool.borrow(&user, &(10_000 * low_pct / 100));
         let rate_low = pool.get_borrow_rate();

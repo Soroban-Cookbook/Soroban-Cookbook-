@@ -4,10 +4,11 @@ Helper scripts for building, testing, and deploying Stellar smart contracts.
 
 ## Overview
 
-This directory contains three essential utility scripts that streamline the Stellar smart contract development workflow:
+This directory contains utility scripts that streamline the Stellar smart contract development workflow:
 
 - **build.sh** - Compile contracts to optimized WASM binaries
 - **test.sh** - Run tests with comprehensive validation options
+- **mutation-test.sh** - Run cargo-mutants mutation testing on security-critical examples
 - **deploy.sh** - Deploy contracts to Stellar networks (testnet/mainnet)
 
 These scripts provide consistent, automated workflows for common development tasks and are used in CI/CD pipelines.
@@ -92,6 +93,46 @@ Run tests for smart contracts with comprehensive options and coverage reporting.
 - **Flexible Targeting**: Test individual contracts, directories, or entire workspace
 - **Performance Optimized**: Uses workspace-level testing when possible
 
+### 🧬 mutation-test.sh
+
+Run mutation testing with `cargo-mutants` on the security-critical example crates (DeFi, tokens, governance). Mutants are tested against the package's own tests plus the shared `integration-tests` and `security-tests` suites.
+
+**Usage:**
+
+```bash
+# Test the default package set (constant-product-amm, lending-pool,
+# staking-pool, simple-voting, sep41-token)
+./scripts/mutation-test.sh
+
+# Test specific packages
+./scripts/mutation-test.sh constant-product-amm lending-pool
+
+# Enforce a minimum mutation score (e.g. 70%)
+MIN_MUTATION_SCORE=0.7 ./scripts/mutation-test.sh
+```
+
+**Environment variables:**
+
+- `MIN_MUTATION_SCORE` - Fail if the overall score is below this value (unset = report only)
+- `MUTANTS_JOBS` - Parallelism for cargo-mutants (default: `nproc`)
+- `MUTANTS_TIMEOUT` - Per-mutant test timeout in seconds (default: 300)
+- `MUTANTS_OUTPUT` - Output root for `outcomes.json` files (default: `./mutants.out`)
+
+Requires `cargo-mutants` (`cargo install cargo-mutants`) and `python3`. CI runs this weekly and on PRs touching the security-critical examples; see `.github/workflows/mutation-testing.yml` and the "Mutation Testing" section in `CONTRIBUTING.md`.
+
+### 📊 coverage-dashboard.py
+
+Turn a `cargo tarpaulin` Cobertura report into the [Coverage Dashboard](../docs/coverage-dashboard.md). Run by [`coverage.yml`](../.github/workflows/coverage.yml) every Monday; Python 3 standard library only.
+
+**Usage:**
+
+```bash
+cargo tarpaulin --run-types Tests --run-types Examples --fail-under 0
+python3 scripts/coverage-dashboard.py coverage/cobertura.xml
+```
+
+It rewrites `docs/coverage-dashboard.md` and `docs/coverage-data/` (per-example numbers and run history), and refuses to overwrite them if the report has no measured lines.
+
 ### 🚀 deploy.sh
 
 Deploy smart contracts to testnet or mainnet.
@@ -128,7 +169,8 @@ Deploy smart contracts to testnet or mainnet.
 All scripts require:
 
 - Rust and Cargo installed
-- `wasm32-unknown-unknown` target added
+- Python 3 installed
+- `wasm32v1-none` target added
 - Stellar CLI installed
 
 **Install requirements:**
@@ -138,10 +180,10 @@ All scripts require:
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Install Stellar CLI
-cargo install --locked stellar-cli --version 22.1.0
+cargo install --locked stellar-cli --version 30.1.0
 ```
 
 ## 📋 Common Use Cases
@@ -315,7 +357,7 @@ stellar keys address alice
 **Solution:**
 ```bash
 # Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Verify target is installed
 rustup target list | grep wasm32
@@ -452,8 +494,8 @@ cargo clean
    ./scripts/build.sh examples/my-contract
    
    # Further optimize with wasm-opt (Binaryen)
-   wasm-opt -Oz target/wasm32-unknown-unknown/release/my_contract.wasm \
-     -o target/wasm32-unknown-unknown/release/my_contract.opt.wasm
+   wasm-opt -Oz target/wasm32v1-none/release/my_contract.wasm \
+     -o target/wasm32v1-none/release/my_contract.opt.wasm
    ```
 
 ## 🔧 Advanced Usage

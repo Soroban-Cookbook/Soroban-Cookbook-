@@ -26,7 +26,7 @@ The scope of this audit covers all DeFi example contracts inside the repository:
 * **06-flash-loan-use-cases** — Practical implementations (arbitrage, refinancing, security patterns).
 * **07-staking-pool** (`StakingPoolContract`) — Staking reward distribution.
 * **08-liquidity-mining** (`LiquidityMining`) — Multi-pool liquidity reward pool.
-* **09-vault-strategies** (`VaultContract`) — Multi-strategy yield-bearing vault.
+* **09-vault-strategies** (`VaultContract`) — Multi-strategy yield-bearing vault that custodies real deposit tokens (`deposit` pulls, `withdraw` pushes, via `token::Client::transfer`).
 * **10-swap-liquidity** (`SwapLiquidityContract`) — AMM liquidity manager with LP token minting.
 * **11-amm-price-oracle** (`AmmPoolContract` / `AmmOracleContract`) — On-chain price oracle and TWAP calculator.
 * **12-farming-pool** (`FarmingPoolContract`) — Multi-pool yield farm.

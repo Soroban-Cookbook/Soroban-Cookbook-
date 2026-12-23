@@ -163,7 +163,7 @@ cd examples/nfts/03-nft-metadata-standards
 cargo test
 
 # Build the WASM contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Key Concepts

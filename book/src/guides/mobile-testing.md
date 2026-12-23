@@ -4,7 +4,7 @@ How to test the Soroban Cookbook web frontend — and dApps built the same way
 — on mobile browsers and mobile wallets.
 
 This repository doesn't ship a native mobile app; "mobile testing" here means
-verifying that the [webapp](../../../webapp) playground and any Soroban dApp built
+verifying that the [webapp](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/webapp) playground and any Soroban dApp built
 against it work correctly on a phone: the page has to render usably on a
 small screen, and wallet connections have to work through the mobile wallet
 flows described in the [Wallet Ecosystem Survey](../docs/wallet-ecosystem.md)

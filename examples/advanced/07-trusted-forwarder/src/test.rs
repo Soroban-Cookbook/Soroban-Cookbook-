@@ -349,6 +349,20 @@ fn test_recipient_rejects_direct_call() {
 }
 
 #[test]
+fn test_recipient_initialize_requires_forwarder_auth() {
+    let env = Env::default();
+    let forwarder_id = env.register(TrustedForwarder, ());
+    let recipient_id = env.register(SimpleRecipient, ());
+    let recipient = SimpleRecipientClient::new(&env, &recipient_id);
+
+    env.set_auths(&[]);
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        recipient.initialize(&forwarder_id);
+    }));
+    assert!(result.is_err());
+}
+
+#[test]
 fn test_multiple_forwarders_independent_nonces() {
     let env = Env::default();
     env.mock_all_auths();

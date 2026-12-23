@@ -104,7 +104,7 @@ fn test_your_scenario() {
 
 ## Deployment Checklist
 
-- [ ] Build contract: `cargo build --target wasm32-unknown-unknown --release`
+- [ ] Build contract: `cargo build --target wasm32v1-none --release`
 - [ ] Run tests: `cargo test`
 - [ ] Deploy to testnet first
 - [ ] Initialize with correct threshold and signers

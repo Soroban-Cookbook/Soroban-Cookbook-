@@ -32,4 +32,5 @@ An example target contract that only accepts forwarded calls from a trusted forw
 - Nonces must be strictly monotonic per sender
 - The forwarder should be permissioned and monitored
 - Recipients must verify the forwarder's identity (via `require_auth()`) before trusting the `sender` parameter
+- `SimpleRecipient::initialize` requires authorization from the forwarder address. Do not remove this check: an unauthenticated first call can front-run deployment and permanently install an attacker-controlled forwarder.
 - In production, consider using a dedicated wallet or account abstraction for key management

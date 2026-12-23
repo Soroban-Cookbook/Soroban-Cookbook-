@@ -1,0 +1,13 @@
+[package]
+name = "gas-benchmarks"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+# NOTE: no [workspace] table here — this crate is a member of the root workspace.
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+storage_patterns = { path = "../examples/basics/02-storage-patterns", package = "storage-patterns" }
+hello_world = { path = "../examples/basics/01-hello-world", package = "hello-world" }
+sep41_token = { path = "../examples/tokens/01-sep41-token", package = "sep41-token" }

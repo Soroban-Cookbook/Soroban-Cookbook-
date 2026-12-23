@@ -85,6 +85,11 @@ impl SimpleSwapContract {
         rate_num: i128,
         rate_den: i128,
     ) {
+        assert!(
+            !env.storage().instance().has(&DataKey::Owner),
+            "contract already initialized"
+        );
+        owner.require_auth();
         assert!(rate_num > 0 && rate_den > 0, "rate must be positive");
         assert!(token_a != token_b, "tokens must differ");
 
@@ -189,12 +194,9 @@ impl SimpleSwapContract {
 
         let contract_addr = this.contract_address(&env);
 
-        token::Client::new(&env, &sell_token).transfer_from(
-            &contract_addr,
-            &trader,
-            &contract_addr,
-            &sell_amount,
-        );
+        // Pull the sell token straight from the trader. `trader.require_auth()`
+        // above covers this transfer, so no `approve` / allowance is needed.
+        token::Client::new(&env, &sell_token).transfer(&trader, &contract_addr, &sell_amount);
         token::Client::new(&env, &buy_token).transfer(&contract_addr, &recipient, &buy_amount);
 
         env.events().publish(
@@ -220,3 +222,6 @@ impl SimpleSwapContract {
         this.rate(&env)
     }
 }
+
+#[cfg(test)]
+mod test;

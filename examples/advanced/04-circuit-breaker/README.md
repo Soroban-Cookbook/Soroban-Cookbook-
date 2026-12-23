@@ -33,7 +33,7 @@ Each failure increments a tracked counter. Once the counter meets the configured
 
 ### Recovery Mechanism
 
-After a configured recovery window elapses, the contract automatically reopens and clears the failure count.
+After a configured recovery window elapses, the contract automatically reopens and clears the failure count. The window is measured in ledger sequence numbers (`recovery_window` ledgers after the ledger that tripped the pause), not in wall-clock seconds: it compares `env.ledger().sequence()` against the stored ledger of the last failure. Ledger timestamps are not used for the recovery decision.
 
 ## Best Practices
 

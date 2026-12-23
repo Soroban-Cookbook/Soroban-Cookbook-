@@ -33,7 +33,7 @@ client.prune(&admin, &holder, &20000);
 
 ```bash
 cd examples/tokens/10-automatic-snapshot-triggers
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

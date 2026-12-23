@@ -4,13 +4,13 @@ Complete guide for deploying Soroban smart contracts to Testnet and Mainnet.
 
 ## Prerequisites
 
-- Rust installed with `wasm32-unknown-unknown` target
+- Rust installed with `wasm32v1-none` target
 - Soroban CLI installed: `cargo install --locked soroban-cli`
 - A funded Stellar account (testnet: friendbot; mainnet: purchase XLM)
 
 ```bash
 # Add the WASM target if not already present
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Verify Soroban CLI installation
 soroban --version
@@ -110,11 +110,11 @@ You can also fund via the web: `https://friendbot.stellar.org?addr=<YOUR_PUBLIC_
 soroban contract build
 
 # Or manually with cargo
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 The compiled WASM will be at:
-`target/wasm32-unknown-unknown/release/<contract_name>.wasm`
+`target/wasm32v1-none/release/<contract_name>.wasm`
 
 ---
 
@@ -130,7 +130,7 @@ soroban contract build
 
 ```bash
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source alice \
   --network testnet)
 
@@ -207,7 +207,7 @@ soroban contract build
 ```bash
 # CAUTION: This deploys to production
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_contract.wasm \
   --source mainnet-deployer \
   --network mainnet)
 
@@ -325,7 +325,7 @@ pub fn upgrade(env: Env, new_wasm_hash: BytesN<32>) {
 ```bash
 # 1. Install the new WASM and capture its hash
 NEW_HASH=$(soroban contract install \
-  --wasm target/wasm32-unknown-unknown/release/my_contract_v2.wasm \
+  --wasm target/wasm32v1-none/release/my_contract_v2.wasm \
   --source alice \
   --network testnet)
 
@@ -438,6 +438,7 @@ there is no dependency on a specific vendor.
 
 ## Additional Resources
 
+- [Deployment Best Practices](../docs/deployment-best-practices.md): pre-deployment checklist, network selection, monitoring, and upgrade strategies
 - [Soroban CLI Reference](https://developers.stellar.org/docs/tools/developer-tools/cli)
 - [Network Configuration](https://developers.stellar.org/docs/networks)
 - [Fee Documentation](https://developers.stellar.org/docs/smart-contracts/fees)

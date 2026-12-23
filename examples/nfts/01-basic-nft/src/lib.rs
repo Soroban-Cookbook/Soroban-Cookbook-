@@ -337,3 +337,6 @@ impl BasicNftContract {
             .set(&DataKey::Balance(owner), &last_index);
     }
 }
+
+#[cfg(test)]
+mod test;

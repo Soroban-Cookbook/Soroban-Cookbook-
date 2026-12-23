@@ -2,8 +2,8 @@
 #![allow(deprecated)]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, String, Symbol,
-    Vec,
+    contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, String,
+    Symbol, Vec,
 };
 
 #[contracttype]
@@ -55,30 +55,44 @@ const EVENT_TRANSFER: Symbol = symbol_short!("transfer");
 const EVENT_APPROVE: Symbol = symbol_short!("approve");
 const EVENT_MULTI_SIG: Symbol = symbol_short!("multi_sig");
 
+/// Token setup passed to `initialize`. The admin is passed separately because
+/// it also receives the initial supply.
+#[derive(Clone)]
+#[contracttype]
+pub struct TokenConfig {
+    pub name: String,
+    pub symbol: Symbol,
+    pub decimals: u32,
+    pub initial_supply: i128,
+    pub threshold: u32,
+    pub signers: Vec<Address>,
+}
+
 #[contract]
 pub struct CustomToken;
 
 #[contractimpl]
 impl CustomToken {
-    pub fn initialize(
-        env: Env,
-        admin: Address,
-        name: String,
-        symbol: Symbol,
-        decimals: u32,
-        initial_supply: i128,
-        threshold: u32,
-        signers: Vec<Address>,
-    ) -> Result<(), TokenError> {
+    pub fn initialize(env: Env, admin: Address, config: TokenConfig) -> Result<(), TokenError> {
+        let TokenConfig {
+            name,
+            symbol,
+            decimals,
+            initial_supply,
+            threshold,
+            signers,
+        } = config;
         if env.storage().instance().has(&DataKey::Admin) {
             return Err(TokenError::AlreadyInitialized);
         }
         if initial_supply < 0 {
             return Err(TokenError::InvalidAmount);
         }
-        if threshold == 0 || threshold > signers.len() as u32 {
+        if threshold == 0 || threshold > signers.len() {
             return Err(TokenError::InvalidThreshold);
         }
+
+        admin.require_auth();
 
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Name, &name);
@@ -112,14 +126,14 @@ impl CustomToken {
             return Err(TokenError::InsufficientBalance);
         }
 
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(from.clone()), &(from_balance - amount));
+
         let to_balance = read_balance(&env, &to);
         let new_to_balance = to_balance
             .checked_add(amount)
             .ok_or(TokenError::ArithmeticOverflow)?;
-
-        env.storage()
-            .persistent()
-            .set(&DataKey::Balance(from.clone()), &(from_balance - amount));
         env.storage()
             .persistent()
             .set(&DataKey::Balance(to.clone()), &new_to_balance);
@@ -141,10 +155,9 @@ impl CustomToken {
             return Err(TokenError::InvalidAmount);
         }
 
-        env.storage().persistent().set(
-            &DataKey::Allowance(owner.clone(), spender.clone()),
-            &amount,
-        );
+        env.storage()
+            .persistent()
+            .set(&DataKey::Allowance(owner.clone(), spender.clone()), &amount);
 
         publish_approval(&env, owner, spender, amount);
         Ok(())
@@ -172,11 +185,6 @@ impl CustomToken {
             return Err(TokenError::InsufficientBalance);
         }
 
-        let to_balance = read_balance(&env, &to);
-        let new_to_balance = to_balance
-            .checked_add(amount)
-            .ok_or(TokenError::ArithmeticOverflow)?;
-
         env.storage().persistent().set(
             &DataKey::Allowance(owner.clone(), spender.clone()),
             &(allowance - amount),
@@ -184,6 +192,11 @@ impl CustomToken {
         env.storage()
             .persistent()
             .set(&DataKey::Balance(owner.clone()), &(owner_balance - amount));
+
+        let to_balance = read_balance(&env, &to);
+        let new_to_balance = to_balance
+            .checked_add(amount)
+            .ok_or(TokenError::ArithmeticOverflow)?;
         env.storage()
             .persistent()
             .set(&DataKey::Balance(to.clone()), &new_to_balance);
@@ -301,7 +314,7 @@ impl CustomToken {
         if admin != read_admin(&env)? {
             return Err(TokenError::Unauthorized);
         }
-        if threshold == 0 || threshold > signers.len() as u32 {
+        if threshold == 0 || threshold > signers.len() {
             return Err(TokenError::InvalidThreshold);
         }
 
@@ -341,11 +354,16 @@ impl CustomToken {
 
         let (threshold, authorized): (u32, Vec<Address>) = Self::get_signers(env.clone())?;
 
-        if signers.len() as u32 != threshold {
+        if signers.len() != threshold {
             return Err(TokenError::InsufficientApprovals);
         }
 
+        let mut seen: Vec<Address> = Vec::new(&env);
         for signer in signers.iter() {
+            if seen.contains(&signer) {
+                return Err(TokenError::InsufficientApprovals);
+            }
+            seen.push_back(signer.clone());
             if !authorized.contains(&signer) {
                 return Err(TokenError::NotSigner);
             }
@@ -358,14 +376,14 @@ impl CustomToken {
             return Err(TokenError::InsufficientBalance);
         }
 
+        env.storage()
+            .persistent()
+            .set(&DataKey::Balance(from.clone()), &(from_balance - amount));
+
         let to_balance = read_balance(&env, &to);
         let new_to_balance = to_balance
             .checked_add(amount)
             .ok_or(TokenError::ArithmeticOverflow)?;
-
-        env.storage()
-            .persistent()
-            .set(&DataKey::Balance(from.clone()), &(from_balance - amount));
         env.storage()
             .persistent()
             .set(&DataKey::Balance(to.clone()), &new_to_balance);
@@ -413,7 +431,12 @@ fn ensure_initialized(env: &Env) -> Result<(), TokenError> {
 }
 
 fn ensure_not_paused(env: &Env) -> Result<(), TokenError> {
-    if env.storage().instance().get(&DataKey::Paused).unwrap_or(false) {
+    if env
+        .storage()
+        .instance()
+        .get(&DataKey::Paused)
+        .unwrap_or(false)
+    {
         Err(TokenError::Paused)
     } else {
         Ok(())

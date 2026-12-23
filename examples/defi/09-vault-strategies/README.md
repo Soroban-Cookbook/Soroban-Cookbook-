@@ -6,6 +6,17 @@ A yield-bearing vault that supports multiple pluggable strategies with built-in 
 
 Users deposit tokens into the vault. The vault allocates those funds to an active **yield strategy**. The admin can switch strategies at any time, subject to risk-management guards that protect depositors.
 
+The vault custodies real tokens: `initialize` takes the address of a SAC-compliant token, `deposit` pulls tokens from the user with `token::Client::transfer`, and `withdraw` pushes them back. The internal `UserBalance` / `TotalDeposits` ledger tracks claims on the custodied tokens.
+
+```rust
+// token is the address of a SAC-compliant token contract
+client.initialize(&admin, &token, &StrategyType::Conservative);
+
+token_admin.mint(&user, &1_000);
+client.deposit(&user, &1_000);
+// token.balance(&user) == 0, token.balance(&client.address) == 1_000
+```
+
 ```
 User ──deposit/withdraw──► VaultContract
                                 │
@@ -105,6 +116,7 @@ client.switch_strategy(&admin, &StrategyType::Aggressive);
 
 ## Key Concepts
 
+- **Real token custody** — `deposit` pulls and `withdraw` pushes tokens via `token::Client::transfer`
 - **Strategy interface** — `StrategyParams` struct + `strategy_params()` factory
 - **Strategy switching** — admin-gated with TVL circuit-breaker
 - **Allocation caps** — per-strategy deposit limits in basis points
@@ -112,6 +124,8 @@ client.switch_strategy(&admin, &StrategyType::Aggressive);
 - **Yield estimation** — `estimate_yield(amount, periods)` for off-chain planning
 
 ## Running the Tests
+
+The tests use the Soroban test token mock (`env.register_stellar_asset_contract`) and mint tokens to depositors, so every deposit and withdrawal is exercised against real token balances.
 
 ```bash
 cargo test -p vault-strategies
@@ -126,6 +140,7 @@ cargo test -p vault-strategies
 
 ## Security Considerations
 
+- Deposits and withdrawals perform real token transfers through the token contract set at `initialize`; internal balances are claims on those custodied tokens, and withdrawals fail if the vault's token balance cannot cover them.
 - This example uses a **simulated yield model**. A production vault would call
   an external protocol (lending pool, AMM) via cross-contract calls.
 - The allocation cap check uses integer arithmetic — overflow is guarded with

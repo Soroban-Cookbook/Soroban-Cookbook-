@@ -134,7 +134,7 @@ Standard SEP-41 functions. `allowance` returns `0` for expired entries.
 cargo test -p sep41-extensions
 
 # Build WASM release binary
-cargo build --target wasm32-unknown-unknown --release -p sep41-extensions
+cargo build --target wasm32v1-none --release -p sep41-extensions
 
 # Lint
 cargo clippy -p sep41-extensions --all-targets -- -D warnings
@@ -160,6 +160,6 @@ cargo clippy -p sep41-extensions --all-targets -- -D warnings
 
 - `examples/tokens/01-sep41-token` — minimal SEP-41 token with basic approve
   and transfer
-- `examples/advanced/05-batch-transfer` — standalone batch transfer contract
+- `examples/advanced/20-batch-transfer` — standalone batch transfer contract
   with detailed gas optimisation commentary
 - `examples/tokens/allowance-pattern` — allowance lifecycle with expiration

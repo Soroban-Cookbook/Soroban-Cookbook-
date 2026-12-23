@@ -31,7 +31,7 @@ cd my-stellar-project
 ### 2. Prerequisites
 Ensure you have the following installed:
 - [Rust & Cargo](https://rustup.rs/) (`rustc 1.74+` or `stable`)
-- Target `wasm32-unknown-unknown` (`rustup target add wasm32-unknown-unknown`)
+- Target `wasm32v1-none` (`rustup target add wasm32v1-none`)
 - [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli) (`cargo install --locked stellar-cli`)
 - [Node.js](https://nodejs.org/) (v18+) & `npm` / `bun`
 - [Freighter Wallet](https://www.freighter.app/) browser extension configured for Testnet
@@ -86,4 +86,4 @@ Every template follows official Soroban and Stellar security standards:
 Have you built a novel full-stack pattern? We welcome community template submissions!
 1. Follow the template directory structure (`contracts/`, `frontend/`, `scripts/`, `README.md`).
 2. Ensure smart contracts have >90% test coverage and zero Clippy warnings.
-3. Open a Pull Request or apply for a grant via our [Grants Program](../docs/grants/README.md).
+3. Open a Pull Request.

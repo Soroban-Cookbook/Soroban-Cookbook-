@@ -380,7 +380,7 @@ vec.push_back(42);
 
 The binary format that Soroban contracts are compiled to. Provides portability and security.
 
-**Target:** `wasm32-unknown-unknown`
+**Target:** `wasm32v1-none`
 
 **See also:** [Contract](#contract)
 
@@ -398,7 +398,7 @@ wasm-opt -Oz input.wasm -o output.wasm
 
 Ticker symbol for Lumens, Stellar's native cryptocurrency.
 
-**See also:** [Lumens](#lumens-xlm)
+**See also:** [Lumens](#lumens--xlm)
 
 ## Additional Standards
 

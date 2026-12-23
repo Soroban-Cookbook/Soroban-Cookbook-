@@ -28,7 +28,7 @@ Please read our [Code of Conduct](./CODE_OF_CONDUCT.md) before participating.
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add WASM target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Stellar CLI (version 22.1.0+ recommended)
 cargo install --locked stellar-cli --version 22.1.0
@@ -61,7 +61,7 @@ To maintain a consistent and high-quality codebase, please follow these guidelin
 ## 🏗️ Project Structure
 
 - `examples/`: Categorized smart contract examples.
-- `docs/`: General documentation and ADRs.
+- `docs/`: General documentation and ADRs (see the [Architecture Decision Records](./adr/README.md) for why the project is structured the way it is).
 - `guides/`: Step-by-step tutorials and guides.
 - `book/`: Source for the mdBook documentation.
 - `tests/`: Integration tests for the workspace.
@@ -152,7 +152,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 
 # 4. Build Wasm (for contracts)
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 ```
 
 ---
