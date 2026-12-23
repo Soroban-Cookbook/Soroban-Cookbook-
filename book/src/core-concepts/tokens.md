@@ -115,4 +115,4 @@ fn set_balance(env: &Env, addr: &Address, amount: i128) {
 | [05 · Allowance Pattern](../examples/tokens/05-allowance-pattern.md) | Spending approvals |
 | [07 · Token Metadata](../examples/tokens/07-token-metadata.md) | name, symbol, decimals, URI |
 
-For patterns and architectural guidance, see the [Token Patterns Guide](../../docs/nft-patterns.md) and the [Token Security Checklist](../../docs/token-security-checklist.md).
+For patterns and architectural guidance, see the [Token Patterns Guide](../docs/nft-patterns.md) and the [Token Security Checklist](../docs/token-security-checklist.md).
