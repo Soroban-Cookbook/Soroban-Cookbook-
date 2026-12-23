@@ -1,110 +1,53 @@
 # Transactions
 
-Every interaction with a Soroban contract — whether invoking a function or deploying a new contract — is submitted as a **Stellar transaction**.
+A Stellar transaction is an envelope that carries operations, a source account, a fee, a sequence number, and signatures. For a Soroban invocation, one operation is typically `InvokeHostFunction`. It identifies the invoked contract and function, contains encoded arguments, and may include an authorization tree.
 
----
+The **source account** pays the transaction fee and supplies the account sequence number. Signing for that account proves transaction-source authorization; it is separate from authorization that a contract function requests from an `Address` with `require_auth`. One transaction can contain multiple operations, though all operations in a transaction are considered together for ledger effects.
 
-## What a Transaction Contains
+## Simulation and the Footprint
 
-A Stellar transaction is an envelope that bundles:
+Before a network submission, clients usually call `simulateTransaction`. Simulation executes the invocation against a ledger snapshot and reports likely resource requirements and Soroban authorization entries. The transaction can then be populated with those results and signed before submission.
 
-| Field | Description |
-|-------|-------------|
-| **Source account** | The account paying the fee and providing the sequence number. |
-| **Fee** | Maximum fee in stroops (1 XLM = 10 000 000 stroops). |
-| **Sequence number** | Monotonically increasing per source account; prevents replay. |
-| **Operations** | One or more operations. For contract calls, this is an `InvokeHostFunction` operation. |
-| **Signatures** | Ed25519 signatures authorizing the source account and any `require_auth` calls. |
-| **Soroban data** | Resource limits (CPU instructions, memory, ledger I/O) and footprint declarations. |
+The **footprint** describes ledger entries that the transaction may read or write. It is not a list of every possible value in contract storage, and contract source alone does not determine it. The network validates the declared footprint, limits, and resource data before execution. Simulation helps the client select a footprint and resource budget, but it is only an estimate until execution occurs on the network.
 
----
+The normal submission flow is:
 
-## InvokeHostFunction
+1. Build and simulate the transaction.
+2. Add returned authorization entries and resource data.
+3. Sign the transaction and required authorization.
+4. Submit it through RPC.
+5. Query the transaction result until the RPC status is final.
 
-Soroban contract calls use the `InvokeHostFunction` operation. It carries:
+The repository's [RPC Methods](../api-reference/rpc-methods.md) and [Local Simulation](../guides/local-simulation.md) pages show the corresponding API and command workflows.
 
-- The **contract ID** to invoke.
-- The **function name** (a `Symbol`).
-- The **arguments** (a list of `ScVal`).
-- An **authorization tree** — entries covering each `require_auth` call inside the transaction.
+## Resources and Fees
 
-The network validates the resource footprint before execution. Declaring a larger footprint than required costs more fees; declaring a smaller footprint than the contract actually uses causes the transaction to fail.
+Soroban meters transaction work using CPU instructions and memory, and separately measures ledger reads and writes. A transaction also has limits for read and write byte counts and emitted event or return data. These constraints depend on protocol and network configuration, so this page intentionally does not quote fixed limits.
 
----
+The resource fee is calculated from the metered footprint and execution budget; the source account also provides the inclusion fee. Simulation reports estimates that should be reviewed, especially for transactions with variable loops or storage access. A larger or invalid declaration can increase cost or cause the transaction to fail; do not assume unused resource budget is returned.
 
-## Resource Limits
+State such as contract instance or persistent storage can expire. Extending a ledger entry's TTL is an on-ledger maintenance operation or a contract/storage operation, not ordinary transaction execution. Review the entry's durability and the ledger sequence before extending it.
 
-Protocol 21 introduced fine-grained resource metering:
+## Authorization
 
-| Resource | Limit per transaction |
-|----------|-----------------------|
-| CPU instructions | ~100M (varies by network) |
-| Memory bytes | ~40 MB |
-| Read ledger entries | 40 |
-| Write ledger entries | 25 |
-| Read bytes | 200 KB |
-| Write bytes | 66 KB |
-| Events | 8 KB total |
-| Return value | 8 KB |
+Transaction-source signing authorizes the envelope, while `Address::require_auth()` records a contract-side requirement for the named account or contract. For a Stellar account, the transaction must contain a valid authorization entry or signature tree covering the function context. The entry describes the principal and invocation being authorized, and it expires at a ledger boundary.
 
-Contracts that approach these limits should batch work across multiple transactions or use cross-contract calls to split load.
+For complex calls, authorization can form a tree and cover nested contract invocations. Contract code should call `require_auth()` for the party whose assets or permissions are used. The host evaluates authorization as part of transaction execution. In unit tests, SDK `testutils` such as `mock_all_auths()` can bypass real signing for deterministic tests, but it does not replace production authorization.
 
----
+## Failures and Debugging
 
-## Transaction Submission Flow
+Start by distinguishing the stage:
 
-```
-Client                   RPC Node               Stellar Network
-  │                          │                        │
-  │── simulateTransaction ──>│                        │
-  │<── resource estimates ───│                        │
-  │                          │                        │
-  │── sendTransaction ──────>│── submit to network ──>│
-  │                          │                        │── execute contract
-  │                          │                        │── update ledger
-  │<── tx hash ─────────────│<── result ─────────────│
-  │                          │                        │
-  │── getTransaction ───────>│                        │
-  │<── success/failure ─────│                        │
-```
+- **Simulation failure:** the invocation cannot execute under the proposed inputs or resources. Read the diagnostic and check arguments, auth requirements, and state assumptions.
+- **Submission failure:** RPC rejected or did not accept the envelope. Check the source account, sequence number, signatures, fee, and transaction structure.
+- **Execution failure:** simulation and submission may succeed while on-ledger execution returns a contract or host error. Preserve the transaction hash and inspect the exact result data; representations vary by protocol and tool.
+- **Resource failure:** the footprint or budget was too small, or a ledger or event limit was exceeded. Re-simulate, verify data access, reduce unnecessary work, or split the operation.
+- **Authorization failure:** a required principal is missing or does not cover the correct function and arguments.
 
-The recommended flow is:
+Avoid searching only for a guessed error-code mapping. Reproduce with local or test execution, compare the actual diagnostic to the SDK and CLI version, and use the official RPC result and transaction result formats.
 
-1. **Simulate** — call `simulateTransaction` to get resource estimates and the authorization entries required.
-2. **Sign** — sign the populated transaction (and any `require_auth` entries).
-3. **Submit** — call `sendTransaction`.
-4. **Poll** — call `getTransaction` until the status is `SUCCESS` or `FAILED`.
+## Next Steps
 
----
-
-## Fees
-
-Transaction fees have two components:
-
-- **Inclusion fee** — a fixed fee bid to get the transaction included in a ledger. The network uses a fee market; set at least the minimum (100 stroops) but higher bids win under congestion.
-- **Resource fee** — computed from the declared resource footprint. Simulation returns the exact resource fee.
-
-Total fee = inclusion fee + resource fee.
-
-Unused resource budget is **not** refunded; use simulation to right-size the footprint.
-
----
-
-## Authorization Entries
-
-When a contract calls `address.require_auth()`, the transaction must include an authorization entry for that address. Each entry specifies:
-
-- The authorizing address.
-- The contract and function being authorized.
-- The arguments (to prevent replay of the same auth for a different call).
-- An optional expiration ledger sequence.
-
-The Stellar CLI and SDKs build these entries automatically. When writing tests, `env.mock_all_auths()` satisfies all `require_auth` calls without real signatures.
-
----
-
-## Further Reading
-
-- [Smart Contracts](./smart-contracts.md) — how contracts are structured
-- [RPC Methods](../api-reference/rpc-methods.md) — `simulateTransaction`, `sendTransaction`, and more
-- [Soroban developer docs](https://developers.stellar.org/docs/smart-contracts)
+- Review [Smart Contracts](./smart-contracts.md) for contract code and state.
+- Consult the [Soroban SDK reference](../api-reference/soroban-sdk.md) for auth and test utilities.
+- Read the official [Stellar transaction guide](https://developers.stellar.org/docs/learn/fundamentals/transactions) and [RPC documentation](https://developers.stellar.org/docs/data/rpc).

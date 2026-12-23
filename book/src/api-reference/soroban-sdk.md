@@ -1,190 +1,66 @@
 # Soroban SDK
 
-The `soroban-sdk` Rust crate provides the macros, types, and host bindings needed to write Soroban smart contracts. This page is a quick-reference for the most commonly used items. For the full generated API docs, see [docs.rs/soroban-sdk](https://docs.rs/soroban-sdk).
+The Rust `soroban-sdk` crate provides macros, host access, data types, and testing utilities for contracts. This cookbook workspace pins [`soroban-sdk` 30.0.0](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/) in the root `Cargo.toml`.
 
----
+Use SDK documentation that matches this major version. This page is a map to the most common areas; the versioned docs.rs link is authoritative for signatures and feature availability.
 
-## Attributes
+## Main Modules and APIs
 
-| Attribute | Used On | Purpose |
-|-----------|---------|---------|
-| `#[contract]` | struct | Marks the contract entry point. |
-| `#[contractimpl]` | impl block | Exposes methods as callable contract functions. |
-| `#[contracttype]` | struct / enum | Derives `IntoVal`/`TryFromVal` so the type can be stored or passed as an argument. |
-| `#[contracterror]` | enum | Derives error-code serialization for `Result<_, E>` returns. |
-| `#[contracterror]` | (alias) | Same as `#[contracterror]`. |
+| API | Kind | Practical use |
+|-----|------|---------------|
+| [`Env`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Env.html) | Host type | Access storage, events, ledger data, cryptography, authorization, and current-contract information. |
+| [`storage`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/storage/index.html) | Module accessed through `Env::storage()` | Manage instance, persistent, and temporary ledger entries. |
+| [`auth`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/auth/index.html) | Module | Build custom-account authorization and inspect authorization contexts. |
+| [`crypto`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/crypto/index.html) | Module | Perform cryptographic host operations such as hashes and signature verification. |
+| [`token`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/token/index.html) | Module | Interact with fungible token contracts and token interfaces. |
+| [`testutils`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/testutils/index.html) | Module, available with the `testutils` feature | Create in-process test environments, mock auth, inspect events, and control ledger state. |
 
----
+`Address::require_auth()` belongs to the address type rather than the `auth` module. The `auth` module is primarily for custom-account contract implementations.
 
-## `Env`
+## Common Types
 
-`Env` is the host environment handle, passed as the first parameter of every public contract function.
+| Type | Purpose |
+|------|---------|
+| [`Address`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Address.html) | Identifies a Stellar account or contract. Used for authorization, ownership, and cross-contract calls. |
+| [`Symbol`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Symbol.html) | Host-managed identifiers for function names, short keys, and topics. Use `symbol_short!` for short literals. |
+| [`Vec<T>`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Vec.html) | Host-managed dynamic array. Common in function arguments and return values. |
+| [`Map<K, V>`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Map.html) | Host-managed key/value collection. |
+| [`Bytes`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Bytes.html) | Variable-length binary data. |
+| [`BytesN<N>`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.BytesN.html) | Fixed-length byte array, such as a 32-byte hash or public key. |
+| [`String`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.String.html) | Host-managed string value. It is not `std::string::String`. |
 
-```rust
-pub fn my_fn(env: Env, arg: i128) -> i128 { ... }
-```
+Most SDK types live in the `soroban_sdk` crate root, while storage and testing APIs are namespaced modules. `#[contracttype]` enables custom Rust structs and enums to convert to and from SDK values.
 
-### Key `Env` Methods
+## Common Task Reference
 
-| Method | Description |
-|--------|-------------|
-| `env.storage().instance()` | Access instance-tier storage. |
-| `env.storage().persistent()` | Access persistent-tier storage. |
-| `env.storage().temporary()` | Access temporary-tier storage. |
-| `env.events().publish(topics, data)` | Emit a contract event. |
-| `env.current_contract_address()` | The address of the currently executing contract. |
-| `env.ledger().timestamp()` | Current ledger close time (Unix seconds). |
-| `env.ledger().sequence()` | Current ledger sequence number. |
-| `env.logs().print()` | Print log entries (test environments only). |
-| `env.crypto().sha256(bytes)` | SHA-256 hash. |
-| `env.crypto().ed25519_verify(key, msg, sig)` | Ed25519 signature verification. |
+| Task | SDK API or concept |
+|------|--------------------|
+| Store and retrieve a value | `env.storage().instance()`, `.persistent()`, or `.temporary()` with `set`, `get`, `has`, and `remove` |
+| Require authorization | [`Address::require_auth()`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Address.html#method.require_auth) |
+| Emit an event | A `#[contractevent]` struct or the SDK [events API](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/events/index.html) |
+| Invoke another contract | Generated `<Contract>Client` methods and the [contract invocation APIs](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Env.html) |
+| Hash or verify data | [`Env::crypto()`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/struct.Env.html#method.crypto) |
+| Interact with a token | [`token` module](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/token/index.html) |
+| Test a contract | [`testutils`](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/testutils/index.html) module with `testutils` enabled |
 
----
-
-## Storage
-
-All three storage tiers share the same CRUD API:
-
-```rust
-// Write
-env.storage().persistent().set(&key, &value);
-
-// Read (returns Option<V>)
-let v: Option<MyType> = env.storage().persistent().get(&key);
-
-// Check existence
-let exists: bool = env.storage().persistent().has(&key);
-
-// Delete
-env.storage().persistent().remove(&key);
-
-// Extend TTL (persistent and temporary only)
-env.storage().persistent().extend_ttl(&key, threshold, extend_to);
-```
-
----
-
-## Types
-
-### `Address`
-
-Represents a Stellar account or contract. Used for authorization checks.
+For example, contract storage is selected from `Env::storage()`:
 
 ```rust
-pub fn admin_only(env: Env, admin: Address) {
-    admin.require_auth();
-    // ...
-}
+env.storage().instance().set(&key, &value);
+let value: Option<Value> = env.storage().instance().get(&key);
 ```
 
-### `Symbol` and `symbol_short!`
+This is a conceptual excerpt, not a complete contract; the key and value must be SDK-compatible types.
 
-Short string identifiers used as function names, map keys, and event topics.
+## Version and Tool Compatibility
 
-```rust
-let sym = symbol_short!("transfer");   // up to 9 alphanumeric chars
-let sym = Symbol::new(&env, "longer_name");
-```
+The root workspace uses SDK **30.0.0** and Rust **1.96.0**. Macros, traits, method signatures, and host behavior can change between SDK major versions. A major migration may require code updates. Match the SDK in your dependency with the CLI and documentation you use.
 
-### `Bytes` and `BytesN<N>`
+SDK 30's generated docs include [migration notes](https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/_migrating/index.html). The repository tracks its pin and migration policy in [ADR-003: Soroban SDK Version](../adr/003-soroban-sdk-version.md).
 
-Raw byte sequences. `BytesN<32>` is a fixed-length 32-byte array — common for hashes and IDs.
+## Examples and Next Steps
 
-```rust
-let hash: BytesN<32> = env.crypto().sha256(&data);
-```
-
-### `Vec<T>`
-
-A host-managed dynamic array. Not the same as `std::vec::Vec` — it lives in the host and must be constructed with the env:
-
-```rust
-use soroban_sdk::{vec, Vec};
-let v: Vec<i128> = vec![&env, 1, 2, 3];
-```
-
-### `Map<K, V>`
-
-A host-managed sorted map:
-
-```rust
-use soroban_sdk::Map;
-let mut m: Map<Symbol, i128> = Map::new(&env);
-m.set(symbol_short!("fee"), 100);
-```
-
-### `String`
-
-A host-managed UTF-8 string (not `std::string::String`):
-
-```rust
-use soroban_sdk::String;
-let s = String::from_str(&env, "Hello, Soroban");
-```
-
----
-
-## Error Handling
-
-Contracts return `Result<T, E>` for recoverable errors. Define error codes with `#[contracterror]`:
-
-```rust
-use soroban_sdk::contracterror;
-
-#[contracterror]
-#[derive(Copy, Clone)]
-pub enum Error {
-    AlreadyInitialized = 1,
-    Unauthorized       = 2,
-    InsufficientFunds  = 3,
-}
-
-pub fn transfer(env: Env, from: Address, amount: i128) -> Result<(), Error> {
-    if amount <= 0 {
-        return Err(Error::InsufficientFunds);
-    }
-    Ok(())
-}
-```
-
----
-
-## Testing Utilities
-
-Add `soroban-sdk` with the `testutils` feature in `[dev-dependencies]`:
-
-```toml
-[dev-dependencies]
-soroban-sdk = { version = "21.7.0", features = ["testutils"] }
-```
-
-| Utility | Description |
-|---------|-------------|
-| `Env::default()` | Create a fresh test environment. |
-| `env.mock_all_auths()` | Satisfy all `require_auth` calls without real signatures. |
-| `env.auths()` | Inspect which authorizations were requested. |
-| `env.ledger().with_mut(...)` | Mutate ledger state (timestamp, sequence). |
-| `Address::generate(&env)` | Generate a random test address. |
-| `register_contract!` | Register a contract in the test environment. |
-
----
-
-## Cargo Dependency
-
-```toml
-[dependencies]
-soroban-sdk = "21.7.0"
-
-[dev-dependencies]
-soroban-sdk = { version = "21.7.0", features = ["testutils"] }
-```
-
-The exact version used by this cookbook is tracked in the workspace `Cargo.toml`. See [ADR-003: Soroban SDK Version](../adr/003-soroban-sdk-version.md) for the version-pinning policy.
-
----
-
-## Further Reading
-
-- [docs.rs/soroban-sdk](https://docs.rs/soroban-sdk) — full generated API reference
-- [Soroban developer docs](https://developers.stellar.org/docs/smart-contracts)
-- [RPC Methods](./rpc-methods.md) — submitting and querying transactions
+- Study the [Hello World contract](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/examples/basics/01-hello-world/src/lib.rs) for `#[contract]`, `#[contractimpl]`, `Env`, `Symbol`, and `Vec`.
+- Read [Smart Contracts](../core-concepts/smart-contracts.md) for the contract lifecycle.
+- Read [Transactions](../core-concepts/transactions.md) for invocation, simulation, and authorization.
+- Browse the official [Soroban SDK examples](https://developers.stellar.org/docs/build/smart-contracts/example-contracts).

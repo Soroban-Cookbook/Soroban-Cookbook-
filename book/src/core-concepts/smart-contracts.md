@@ -1,95 +1,57 @@
 # Smart Contracts
 
-Soroban is Stellar's smart-contract platform. Contracts are compiled Rust programs that run inside the Stellar network's deterministic virtual machine.
+A Soroban smart contract is Rust code compiled to WebAssembly (WASM) and deployed to the Stellar network. The deployed contract is addressed by a contract ID, and an account or another contract invokes it through a transaction. The deployed code and the data it creates are different:
 
----
+- **Contract code** is the WASM binary and its interface.
+- **Contract state** is ledger data, such as balances or configuration, associated with a contract instance.
 
-## What a Smart Contract Is
+When a contract runs, the host environment provides deterministic access to ledger storage and approved host operations. It does not provide normal network, filesystem, clock, or random-number access. This isolation helps every node produce the same result.
 
-A Soroban smart contract is a WebAssembly (WASM) binary stored on-ledger. When invoked, the network executes it inside a sandboxed host environment. The contract can:
+## Rust Building Blocks
 
-- Read and write **ledger storage** (persistent, instance, or temporary).
-- **Emit events** that off-chain indexers can observe.
-- **Call other contracts** cross-contract in the same transaction.
-- **Require authorization** from one or more Stellar accounts or contracts.
+The repository pins `soroban-sdk` **30.0.0** and uses Rust 1.96.0. The main declarations used in a contract are:
 
-The contract cannot access the network, the filesystem, random numbers, or the system clock directly — all such inputs must come through the host environment.
+- `#[contract]` marks a Rust struct as the contract entry point.
+- `#[contractimpl]` exposes methods in an implementation block as callable contract functions.
+- `#[contracttype]` makes a struct or enum usable as an SDK value in storage or function arguments.
+- `Env` is the execution handle passed to contract code. It provides storage, events, authorization, cryptography, ledger data, and test facilities.
 
----
+Contract crates use `no_std` on the WASM build target. They therefore use Soroban host types such as `Vec`, `Map`, `Bytes`, and `String` rather than assumptions from the Rust standard library.
 
-## Contract Anatomy
-
-A minimal Soroban contract looks like this:
+The following excerpt is copied from the [Hello World example](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/examples/basics/01-hello-world/src/lib.rs):
 
 ```rust
-#![no_std]
-use soroban_sdk::{contract, contractimpl, Env, Symbol, symbol_short};
+use soroban_sdk::{contract, contractimpl, symbol_short, vec, Env, Symbol, Vec};
 
 #[contract]
 pub struct HelloContract;
 
 #[contractimpl]
 impl HelloContract {
-    pub fn hello(env: Env, to: Symbol) -> Symbol {
-        symbol_short!("Hello")
+    pub fn hello(env: Env, to: Symbol) -> Vec<Symbol> {
+        vec![&env, symbol_short!("Hello"), to]
     }
 }
 ```
 
-Key attributes:
+`#[contract]` identifies `HelloContract`, while `#[contractimpl]` exposes `hello`. The function receives `Env` and returns a host-managed `Vec<Symbol>` containing `Hello` and the supplied name. The repository's more complete [Hello World guide](../examples/basics/01-hello-world.md) and [source tests](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/examples/basics/01-hello-world/src/test.rs) show the same contract in context.
 
-| Attribute | Purpose |
-|-----------|---------|
-| `#![no_std]` | Contracts run in a `no_std` environment — the Rust standard library is unavailable. |
-| `#[contract]` | Marks the struct as the contract entry point. |
-| `#[contractimpl]` | Exposes `impl` methods as callable contract functions. |
-| `Env` | The host environment handle — required as the first argument on every public function. |
+## State and Identity
 
----
+Contract state is separate from the contract WASM. The SDK provides instance, persistent, and temporary storage tiers. Instance storage is associated with the contract instance, persistent storage keeps an entry until it expires or is removed, and temporary storage has a limited lifetime. Ledger entries have time-to-live (TTL) values; contracts can extend TTLs so state remains available.
 
-## Lifecycle
+A contract can also emit events and call other contracts. Cross-contract calls occur within a transaction and can propagate state changes as one network operation. The contract should validate inputs and, when a caller or payer authorizes a state change, use SDK authorization APIs.
 
-1. **Compile** — `cargo build --target wasm32-unknown-unknown --release`
-2. **Deploy** — `stellar contract deploy` uploads the WASM to the network and assigns a contract ID.
-3. **Initialize** — Call the contract's `initialize` function to write initial state.
-4. **Invoke** — Any account or contract can call public functions.
-5. **Upgrade** — Replace the WASM with a new binary (if the contract supports upgrades).
-6. **Expiry** — Ledger entries expire if their TTL is not extended; a contract whose instance storage expires becomes inaccessible.
+## How a Call Works
 
----
+A developer first builds the Rust crate for the Soroban WASM target and deploys the resulting binary, receiving a contract ID. A client creates a transaction with an invocation operation, supplies function arguments, and signs or authorizes it according to the call.
 
-## Storage Model
+Before submission, a client usually **simulates** the transaction through RPC. Simulation executes the call against ledger state to estimate resource usage, discover required authorization, and return ledger read/write information. It does not itself commit state. The client then adds any authorization and resource data, signs the transaction, and submits it. If validation or execution fails, network state is not committed. Read [Transactions](./transactions.md) for the full lifecycle.
 
-Contracts store state as typed key-value pairs in one of three tiers:
+Some functions read state without changing it. Others change storage or call sensitive APIs. In Rust, `address.require_auth()` asks the host to verify authorization for that address; transaction signatures and contract authorization entries are different inputs. Tests can use `testutils` rather than real signatures.
 
-| Tier | Lifetime | Typical Use |
-|------|----------|-------------|
-| `instance` | Lives as long as the contract | Admin address, global config |
-| `persistent` | Lives until TTL expires and is not renewed | Per-user balances, allowances |
-| `temporary` | Fixed short TTL, never renewed | Nonces, one-time session data |
+## Next Steps
 
-See the [Architecture Guide](../../docs/architecture-guide.md) for a full comparison and selection rules.
-
----
-
-## Authorization
-
-Every state-changing operation should require an authenticated caller. Soroban's authorization model is explicit:
-
-```rust
-pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
-    from.require_auth();   // transaction must carry a valid auth entry for `from`
-    // ... transfer logic
-}
-```
-
-`require_auth()` does not verify a signature by itself — the host verifies that the transaction carries a valid authorization entry covering the call. In tests, use `env.mock_all_auths()` to bypass auth verification.
-
----
-
-## Further Reading
-
-- [Transactions](./transactions.md) — how contract calls are packaged and submitted
-- [Tokens](./tokens.md) — the SEP-41 token standard built on Soroban
-- [Installation](../getting-started/installation.md) — set up the toolchain
-- [Soroban developer docs](https://developers.stellar.org/docs/smart-contracts)
+- Understand the [transaction lifecycle](./transactions.md), simulation, resources, and fees.
+- Browse the [Soroban SDK reference](../api-reference/soroban-sdk.md) for modules and types.
+- Try the [Hello World tutorial](../examples/basics/01-hello-world.md), storage examples, or the official [Stellar smart-contract documentation](https://developers.stellar.org/docs/build/smart-contracts).
