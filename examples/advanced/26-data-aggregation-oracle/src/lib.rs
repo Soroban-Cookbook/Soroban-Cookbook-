@@ -58,6 +58,7 @@ pub enum DataKey {
     Admin,
     TrustedSources,
     Paused,
+    LastAggregation,
 }
 
 #[contracttype]
@@ -228,6 +229,18 @@ impl DataAggregationOracleContract {
             median
         };
 
+        let result = AggregationResult {
+            median_value: median,
+            mean_value: mean,
+            outliers_removed: outlier_cnt,
+            timestamp: env.ledger().timestamp(),
+        };
+
+        // Store the aggregated result
+        env.storage()
+            .instance()
+            .set(&DataKey::LastAggregation, &result);
+
         env.events().publish(
             (CONTRACT_NS, ACTION_AGGR),
             AggregationEventData {
@@ -238,12 +251,14 @@ impl DataAggregationOracleContract {
             },
         );
 
-        AggregationResult {
-            median_value: median,
-            mean_value: mean,
-            outliers_removed: outlier_cnt,
-            timestamp: env.ledger().timestamp(),
-        }
+        result
+    }
+
+    /// Get the latest aggregated result
+    pub fn get_latest(env: Env) -> Option<AggregationResult> {
+        env.storage()
+            .instance()
+            .get(&DataKey::LastAggregation)
     }
 
     /// Pause the oracle
