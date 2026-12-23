@@ -4,6 +4,7 @@
 
 # Getting Started
 
+- [Overview](./getting-started/README.md)
 - [Prerequisites](./getting-started/prerequisites.md)
 - [Installation](./getting-started/installation.md)
 - [Setup Environment](./guides/getting-started.md)
@@ -11,6 +12,7 @@
 
 # Core Concepts
 
+- [Overview](./core-concepts/README.md)
 - [Smart Contracts](./core-concepts/smart-contracts.md)
 - [Transactions](./core-concepts/transactions.md)
 - [Tokens](./core-concepts/tokens.md)
@@ -64,14 +66,43 @@
 - [Ajo Factory](./examples/ajo-factory.md)
 - [Pause / Unpause](./examples/pause-unpause.md)
 
-## Advanced (3 examples)
-- [Multi-party auth](./examples/advanced.md)
+## Advanced (33 examples)
+- [Advanced Overview](./examples/advanced.md)
 - [Oracle Pattern](./examples/oracle-pattern.md)
 - [Off-chain Signatures](./examples/off-chain-signatures.md)
-- [Diamond Pattern (canonical)](./examples/advanced/38-diamond-pattern.md)
-- [Diamond Security (security-focused)](./examples/advanced/19-diamond-security.md)
-- [Diamond Security (security controls)](./examples/advanced/05-diamond-security/README.md)
-- [Diamond Facets (router orchestration)](./examples/advanced/18-diamond-facets.md)
+- [02 · Beacon Proxy](./examples/advanced/02-beacon-proxy.md)
+- [03 · Cross-Contract Optimization](./examples/advanced/03-cross-contract-optimization.md)
+- [03 · Proxy Admin Controls](./examples/advanced/03-proxy-admin.md)
+- [04 · Circuit Breaker](./examples/advanced/04-circuit-breaker.md)
+- [05 · Diamond Security (security controls)](./examples/advanced/05-diamond-security/README.md)
+- [05 · Rate Limiting](./examples/advanced/05-rate-limiting.md)
+- [07 · State Channels](./examples/advanced/07-state-channels.md)
+- [07 · Trusted Forwarder](./examples/advanced/07-trusted-forwarder.md)
+- [07 · Upgrade Patterns](./examples/advanced/07-upgrade-patterns.md)
+- [09 · Fuzz Testing](./examples/advanced/09-fuzz-testing.md)
+- [09 · Storage Layout Validator](./examples/advanced/09-storage-layout-validator.md)
+- [09 · Storage Optimization](./examples/advanced/09-storage-optimization.md)
+- [10 · Contract Migrations](./examples/advanced/10-contract-migrations.md)
+- [11 · Version Registry](./examples/advanced/11-version-registry.md)
+- [12 · Oracle Consumer](./examples/advanced/12-oracle-consumer.md)
+- [12 · Real-World Case Studies](./examples/advanced/12-real-world-case-studies.md)
+- [13 · Virtual Payment Channels](./examples/advanced/13-virtual-channel.md)
+- [14 · Bridge Monitor](./examples/advanced/14-bridge-monitor.md)
+- [14 · Bridge Validators](./examples/advanced/14-bridge-validators.md)
+- [15 · Oracle Integration](./examples/advanced/15-oracle-integration.md)
+- [15 · Reentrancy Guard](./examples/advanced/15-reentrancy-guard.md)
+- [16 · Cross-Contract Integration Testing](./examples/advanced/16-cross-contract-integration-testing.md)
+- [16 · Hierarchical Access Control](./examples/advanced/16-hierarchical-access-control.md)
+- [18 · Diamond Facets (router orchestration)](./examples/advanced/18-diamond-facets.md)
+- [19 · Diamond Security (security-focused)](./examples/advanced/19-diamond-security.md)
+- [21 · Merkle Proofs](./examples/advanced/21-merkle-proofs.md)
+- [22 · Batch Builder](./examples/advanced/22-batch-builder.md)
+- [23 · Beacon Proxy Factory](./examples/advanced/23-beacon-proxy-factory.md)
+- [24 · Cross-Chain Bridge](./examples/advanced/24-cross-chain-bridge.md)
+- [26 · Data Aggregation Oracle](./examples/advanced/26-data-aggregation-oracle.md)
+- [27 · Gasless Relayer](./examples/advanced/27-gasless-relayer.md)
+- [28 · Merkle Airdrop](./examples/advanced/28-merkle-airdrop.md)
+- [38 · Diamond Pattern (canonical)](./examples/advanced/38-diamond-pattern.md)
 
 # Use Cases
 
@@ -145,11 +176,14 @@
 
 # Troubleshooting
 
+- [Overview](./troubleshooting/README.md)
 - [FAQ](./troubleshooting/faq.md)
+- [Common Issues](./troubleshooting/common-issues.md)
 - [Troubleshooting Guide](./docs/troubleshooting.md)
 
 # API Reference
 
+- [Overview](./api-reference/README.md)
 - [RPC Methods](./api-reference/rpc-methods.md)
 - [Soroban SDK Reference](./api-reference/soroban-sdk.md)
 - [Code Examples](./docs/code-examples.md)
