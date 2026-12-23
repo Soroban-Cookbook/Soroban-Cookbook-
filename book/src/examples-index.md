@@ -462,13 +462,29 @@ pub fn multi_sig_transfer(env: Env, signers: Vec<Address>, to: Address, amount: 
 client.initialize(&admin_address);
 ```
 
-### 03 Cross Contract Optimization
-[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/25-cross-contract-optimization)
+### 02 Beacon Proxy
+A minimal beacon-and-proxy setup: every proxy resolves its implementation through a shared beacon, so one upgrade updates all proxies.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/02-beacon-proxy)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
 ```rust
-// Code snippet coming soon
+let beacon = BeaconContractClient::new(&env, &beacon_id);
+beacon.upgrade(&new_implementation, &symbol_short!("v2"));
+assert_eq!(proxy.get_implementation(), new_implementation);
+```
+
+### 03 Cross Contract Optimization
+Batches multiple cross-contract updates into a single invocation and compares the result with repeated sequential calls.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/03-cross-contract-optimization)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let sequential_last = unoptimized_client.invoke_updates_sequential(&target, &updates);
+let batched_last = optimized_client.invoke_updates_batched(&optimized_target, &updates);
 ```
 
 ### 03 Oracle Pattern
@@ -486,7 +502,9 @@ pub fn submit(env: Env, updater: Address, value: i128) -> Result<(), OracleError
 ```
 
 ### 03 Proxy Admin
-[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/31-proxy-admin)
+Admin-only upgrade proposals guarded by a timelock, cancellation, emergency pause, and lifecycle events.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/03-proxy-admin)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -516,6 +534,19 @@ client.grant_role(&admin, &ROLE_MINTER, &alice);
 // Code snippet coming soon
 ```
 
+### 04 Circuit Breaker
+A contract-level breaker that can be paused by an admin or trip automatically after repeated failures, then recover after a ledger-based window.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/04-circuit-breaker)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.initialize(&admin);
+client.set_pause(&true);      // manual emergency stop
+let state = client.get_state();
+```
+
 ### 04 Upgradeable Proxy
 [View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/04-upgradeable-proxy)
 
@@ -525,16 +556,237 @@ client.grant_role(&admin, &ROLE_MINTER, &alice);
 // Code snippet coming soon
 ```
 
-### 20 Batch Transfer
-[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/20-batch-transfer)
+### 05 Rate Limiting
+A reusable fixed-window limiter that caps calls and cumulative amount per caller, with default and per-user limit overrides.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/05-rate-limiting)
 
 [Live Demo](https://soroban.stellar.org/docs)
 
 ```rust
-pub struct Transfer {
-    pub to: Address,   // recipient
-    pub amount: i128,  // must be > 0
-}
+client.set_user_limit(&vip, &Limit { window: 60, max_calls: 10, max_amount: 5_000 });
+client.consume(&user, &400);
+client.clear_user_limit(&vip); // back to the default
+```
+
+### 07 State Channels
+A generic state channel framework for off-chain updates with on-chain open, challenge, close, and finalize settlement.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/07-state-channels)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let channel_id = client.open(&party_a, &party_b, &deposit_a, &deposit_b, &dispute_period);
+client.challenge(&channel_id, &party_a, &1, &60, &140);
+let status = client.get_status(&channel_id);
+```
+
+### 07 Trusted Forwarder
+An ERC-2771-inspired trusted forwarder for signed meta-transactions, with nonce replay protection, fees, and owner balances.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/07-trusted-forwarder)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+assert_eq!(forwarder.try_forward(&tx, &signature, &relayer), Ok(Ok(())));
+assert_eq!(recipient.get_last_sender(), Some(user));
+```
+
+### 07 Upgrade Patterns
+Direct WASM upgrades, a versioned v1-to-v2 storage migration, and initialization guards for safe contract evolution.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/07-upgrade-patterns)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let client = DirectUpgradeContractClient::new(&env, &id);
+client.initialize(&admin);
+assert_eq!(client.try_initialize(&admin), Err(Ok(UpgradeError::AlreadyInitialized)));
+```
+
+### 09 Fuzz Testing
+Fuzz and property tests over a claimable-balance timelock contract, using `cargo-fuzz` and reusable `proptest` invariants.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/09-fuzz-testing)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+token_admin_client.mint(&depositor, &10_000);
+client.deposit(&depositor, &token_id, &500, &claimants, &time_bound);
+client.claim(&claimant, &500);
+```
+
+### 09 Storage Layout Validator
+Compares declared current and next storage layouts to report compatibility and key collisions before an upgrade.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/09-storage-layout-validator)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let report = client.try_validate(&current, &next).unwrap().unwrap();
+assert!(report.compatible);
+assert!(report.collisions.is_empty());
+```
+
+### 09 Storage Optimization
+Packing fields into compact structs, caching configuration, lazy reads, and batch operations to reduce storage footprint and fees.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/09-storage-optimization)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.batch_deposit(&deposits);
+let data = client.get_user_data(&user);
+assert_eq!(data.balance, 500);
+```
+
+### 10 Contract Migrations
+A prepare, gas-bounded batch migration, finalize, and rollback lifecycle for moving live storage from v1 to v2 with dual reads.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/10-contract-migrations)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.prepare_migration(&VERSION_V2);
+assert_eq!(client.migrate_batch(&2), 2);
+```
+
+### 11 Version Registry
+A registry of contract versions with per-contract history, current version tracking, metadata, and admin rollback.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/11-version-registry)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let entry = client.register(&addr, &hash, &symbol_short!("init"));
+let latest = client.get_latest_version();
+let history = client.get_contract_history(&addr);
+```
+
+### 12 Oracle Consumer
+Validated-cache, quorum-median, and settlement circuit-breaker consumers for oracle data, with staleness and quorum checks.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/12-oracle-consumer)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let client = AggregatingConsumerClient::new(&env, &id);
+client.initialize(&admin, &feeds, &agg_config(2));
+assert_eq!(client.median_price(), ONE * 2);
+```
+
+### 12 Real-World Case Studies
+Three production-style mistakes in external-call ordering, fee arithmetic, and commit-reveal bidding, each paired with the fix.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/12-real-world-case-studies)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.try_initialize(&admin).unwrap().unwrap();
+let claimed = client.try_claim_reward(&alice).unwrap().unwrap();
+assert_eq!(client.reward_balance(&alice), 0);
+```
+
+### 13 Virtual Channel
+Virtual payment channels routed through an intermediary over ledger channels, with challenge-window close and on-chain materialization.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/13-virtual-channel)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let ledger_a = client.open_ledger(&alice, &ingrid, &DEPOSIT, &DEPOSIT);
+let ledger_b = client.open_ledger(&bob, &ingrid, &DEPOSIT, &DEPOSIT);
+let vc_id = client.open_virtual(&alice, &bob, &ingrid, &ledger_a, &ledger_b, &50);
+```
+
+### 14 Bridge Monitor
+An on-chain bridge transfer monitor that records transactions, snapshots balances against a threshold, and tracks alerts.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/14-bridge-monitor)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.initialize(&admin, &1_000);
+assert!(client.initialized());
+let alerts = client.list_alerts();
+```
+
+### 14 Bridge Validators
+A validator set with stake weights, signature thresholds, rotation, removal, and slashing for cross-chain bridge messages.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/14-bridge-validators)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.init(&admin, &2);
+client.add_validator(&pubkey, &50);
+client.process_message(&message_hash, &signatures);
+```
+
+### 15 Oracle Integration
+A request-and-fulfill oracle provider with a callback consumer, freshness validation, request tracking, and updater rotation.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/15-oracle-integration)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+oracle_client.initialize(&admin, &updater, &max_age, &timeout);
+consumer_client.initialize(&admin, &oracle_id);
+let req_id = consumer_client.request_price(&query);
+```
+
+### 15 Reentrancy Guard
+An entry-flag reentrancy guard around cross-contract transfers, with deposit and withdraw flows and a malicious receiver test.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/15-reentrancy-guard)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.init();
+client.deposit(&user, &1000);
+client.withdraw(&user, &500, &safe_target);
+assert_eq!(client.get_balance(&user), 500);
+```
+
+### 16 Cross-Contract Integration Testing
+Registry, factory, and target contracts tested together with mocked auth, ledger advancement, TTL extension, and persistent state checks.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/16-cross-contract-integration-testing)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+factory_client.initialize(&admin, &wasm_hash, &registry_id);
+registry_client.register(&name, &target_id);
+assert_eq!(registry_client.lookup(&name), Some(target_id));
+```
+
+### 16 Hierarchical Access Control
+Hierarchical RBAC with `ADMIN -> MANAGER -> OPERATOR` inheritance and runtime permission grants and revocations.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/16-hierarchical-access-control)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.initialize(&admin);
+client.grant_role(&admin, &ROLE_MANAGER, &manager);
+assert!(client.has_role(&ROLE_MANAGER, &manager));
 ```
 
 ### 17 Bridge Security
@@ -557,7 +809,7 @@ pub struct Transfer {
 router.mint_and_register(&admin, &recipient, &750, &key, &"metadata");
 ```
 
-### 05 Diamond Security (Security-Focused)
+### 19 Diamond Security (Security-Focused)
 [View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/19-diamond-security)
 
 [Live Demo](https://soroban.stellar.org/docs)
@@ -568,7 +820,112 @@ diamond.add_facet(&admin, &facet_addr, &functions)?;
 diamond.execute(&function_name, &args)?; // Routes to authorized facet
 ```
 
-### 06 Diamond Pattern (Canonical EIP-2535)
+### 20 Batch Transfer
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/20-batch-transfer)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+pub struct Transfer {
+    pub to: Address,   // recipient
+    pub amount: i128,  // must be > 0
+}
+```
+
+### 21 Merkle Proofs
+Registers a Merkle root and verifies compact membership proofs on-chain, recording claims to prevent double claiming.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/21-merkle-proofs)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.set_root(&admin, &root, &(leaves.len() as u32));
+client.verify_and_claim(&admin, &leaves[0], &0u32, &proof);
+assert!(client.is_claimed(&admin, &0u32));
+```
+
+### 22 Batch Builder
+Stages transfers, mints, and burns into a batch, validates limits, estimates instructions, executes, and cleans up.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/22-batch-builder)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+let batch_id = client.begin_batch();
+client.add_transfer(&batch_id, &alice, &bob, &50);
+let gas = client.validate_batch(&batch_id);
+let executed = client.execute_batch(&batch_id);
+```
+
+### 23 Beacon Proxy Factory
+A factory deploys and tracks many beacon proxies that share one beacon, enabling atomic fleet upgrades at O(1) cost.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/23-beacon-proxy-factory)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Deploy 5 proxies in one transaction (batch gas optimisation).
+let proxy_addrs = factory.batch_deploy(&deployer, &5u32);
+```
+
+### 24 Cross-Chain Bridge
+Cross-chain bridge flows for locking and minting or burning and releasing mapped tokens, gated by validator approvals.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/24-cross-chain-bridge)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+bridge_client.initialize(&admin, &validators, &2u32);
+bridge_client.mint_tokens(&transfer, &signatures);
+bridge_client.release_tokens(&transfer, &signatures);
+```
+
+### 26 Data Aggregation Oracle
+Aggregates values from multiple sources with outlier filtering, pause controls, and median and consensus results.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/26-data-aggregation-oracle)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.initialize(&admin);
+client.add_source(&admin, &src1);
+client.submit_data(&src1, &100);
+let result = client.aggregate_data();
+```
+
+### 27 Gasless Relayer
+A trusted relayer forwards signed owner transfers with nonce replay protection, deadlines, balances, and fees.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/27-gasless-relayer)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+assert_eq!(client.try_initialize(&admin), Ok(Ok(())));
+client.add_trusted_relayer(&relayer);
+client.register_signer(&owner, &pubkey);
+client.fund(&owner, &100);
+```
+
+### 28 Merkle Airdrop
+A Merkle-tree token airdrop with proof verification, one-time claim tracking, and admin-controlled root and token setup.
+
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/28-merkle-airdrop)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+client.initialize(&admin, &token_address, &root);
+client.claim(&claimer, &amount, &proof);
+assert!(client.is_claimed(&claimer));
+```
+
+### 38 Diamond Pattern (Canonical EIP-2535)
 [View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/38-diamond-pattern)
 
 [Live Demo](https://soroban.stellar.org/docs)
