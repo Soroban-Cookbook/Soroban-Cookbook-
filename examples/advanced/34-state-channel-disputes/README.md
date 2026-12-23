@@ -30,3 +30,11 @@ This is the **third step** in the [state channels learning path](../README.md#st
 **Generic state channels → Payment-specific → Dispute resolution → Virtual routing**
 
 See the [advanced examples README](../README.md) for the full state channels learning path.
+
+## Running the tests
+
+```bash
+cargo test -p state-channel-disputes
+```
+
+The tests cover channel opening validation, dispute opening and response authorization and deadlines, fraud-proof submission and slashing, finalization timing, and the full dispute lifecycle.

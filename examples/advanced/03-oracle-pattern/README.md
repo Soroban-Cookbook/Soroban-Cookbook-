@@ -61,3 +61,11 @@ After learning this foundation, proceed to:
 - Single-source reference data
 
 See the [advanced examples README](../README.md) for the full oracle patterns learning path.
+
+## Running the tests
+
+```bash
+cargo test -p oracle-pattern
+```
+
+The tests cover initialization and double-initialization rejection, authorized and unauthorized data submission, updater rotation, value and timestamp updates, and freshness/staleness checks including strict reads.

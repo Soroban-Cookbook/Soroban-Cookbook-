@@ -15,3 +15,11 @@ This example demonstrates a simple relayer pattern for Soroban contracts.
 - Nonces must be strictly monotonic per sender.
 - The contract should avoid trusting raw caller-supplied data without verification.
 - In production, prefer a dedicated wallet or account abstraction approach for key management.
+
+## Running the tests
+
+```bash
+cargo test -p gasless-relayer
+```
+
+The tests cover admin authorization on initialization, funding and withdrawal, successful relayed transfers with valid signatures, and rejection of replayed, invalid-signature, and unauthenticated transactions.
