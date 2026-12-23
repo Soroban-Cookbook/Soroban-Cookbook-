@@ -624,6 +624,138 @@ let addr = diamond.facet_address(&selector); // Fallback dispatch
 // Code snippet coming soon
 ```
 
+### 29 Merkle Whitelist
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/29-merkle-whitelist)
+
+Merkle-tree whitelist with governance, fee enforcement, and dispute handling.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 30 Permit Pattern
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/30-permit-pattern)
+
+EIP-2612-style permit approvals using off-chain signatures and expiration ledgers.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 34 State Channel Disputes
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/34-state-channel-disputes)
+
+State channel dispute resolution with challenges, responses, timeouts, and fraud proofs.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 35 Gas Optimization
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/35-gas-optimization)
+
+Twelve Soroban gas-optimization techniques demonstrated through token transfer patterns.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 36 Price Oracle
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/36-price-oracle)
+
+Price oracle with updater management, median aggregation, staleness checks, and TWAP.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 37 Beacon Management
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/37-beacon-management)
+
+Versioned beacon management with multiple implementations and rollback support.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 39 Batch Operations
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/39-batch-operations)
+
+Atomic and partial batch execution of multiple state-changing operations in one call.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 40 Computation Optimization
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/40-computation-optimization)
+
+Side-by-side naive and optimized algorithms, loops, and caching patterns.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 41 Gas Reporter
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/41-gas-reporter)
+
+Utility for measuring Soroban gas usage in tests and CI.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 42 Multicall
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/42-multicall)
+
+Batch cross-contract calls in one transaction with all-or-nothing or per-call failure handling.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 43 Payment Channels
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/43-payment-channels)
+
+Payment channels with off-chain updates and immediate on-chain settlement.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 44 Off-chain Signatures
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/44-off-chain-signatures)
+
+Verify ed25519 and secp256k1 off-chain signatures for approval and credit flows.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
 ## Defi
 
 ### 01 Simple Swap
