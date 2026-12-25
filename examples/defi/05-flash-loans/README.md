@@ -40,10 +40,12 @@ pub trait FlashLoanReceiver {
 3. The contract calculates the fee.
 4. The contract transfers the requested `amount` to the `receiver`.
 5. The contract calls `on_flash_loan` on the `receiver`.
-6. Inside `on_flash_loan`, the `receiver` performs its logic (e.g., arbitrage, liquidation) and **must approve** the Flash Loan contract to pull back `amount + fee`.
+6. The `receiver` must authorize the `flash_loan` invocation. Inside `on_flash_loan`, it performs its logic (e.g., arbitrage, liquidation) and **must approve** the Flash Loan contract to pull back `amount + fee`.
 7. The Flash Loan contract calls `transfer_from` to pull the funds back.
 8. The "locked" flag is removed.
 9. An event is emitted.
+
+The receiver's authorization and token allowance serve different purposes: authorization allows the loan to be initiated for that receiver, while the allowance lets the pool collect repayment. An allowance by itself does not permit a third party to trigger a loan or charge its fee to the receiver.
 
 ## Testing
 

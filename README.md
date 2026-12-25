@@ -1,4 +1,4 @@
-# typos
+﻿# typos
 
 > **Source code spell checker**
 
@@ -38,7 +38,7 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)
 
 Run `make help` from the repository root for the common tasks (`make test`,
 `make lint`, `make build`, `make book`, `make clean`). See
-[CONTRIBUTING.md → Local Development](CONTRIBUTING.md#️-local-development).
+[CONTRIBUTING.md â†’ Local Development](CONTRIBUTING.md#ï¸-local-development).
 
 ## Install
 
@@ -118,7 +118,7 @@ extend-exclude = ["localized/*.po"]
 
 - [GitHub Actions](docs/github-action.md)
 - [pre-commit](docs/pre-commit.md)
-- [🐊Putout Processor](https://github.com/putoutjs/putout-processor-typos)
+- [ðŸŠPutout Processor](https://github.com/putoutjs/putout-processor-typos)
 - [Visual Studio Code](https://github.com/tekumara/typos-vscode)
 - [typos-lsp (Language Server Protocol server)](https://github.com/tekumara/typos-vscode)
 
@@ -173,7 +173,7 @@ If not, it might be subject to one of typos' heuristics for
 detecting non-words (like hashes) or
 unambiguous words (like words after a `\` escape).
 
-### 📊 Community Health & Metrics
+### ðŸ“Š Community Health & Metrics
 The weekly GitHub metrics track repository stars and forks, contributor activity, and issue and pull request activity. Definitions, snapshots, and collection details are linked below:
 
 
@@ -182,7 +182,7 @@ The weekly GitHub metrics track repository stars and forks, contributor activity
 | [Monthly Community Call Calendar](https://raw.githubusercontent.com/Soroban-Cookbook/Soroban-Cookbook-/main/GOVERNANCE/monthly-community-call.ics) | Recurring first-Tuesday call at 16:00 UTC, with calendar reminders |
 | [Governance](./GOVERNANCE/README.md) | How community calls are run and how to take part or propose changes |
 | [Community Call Archive](./GOVERNANCE/notes/README.md) | Searchable notes, recordings, transcripts, and follow-up actions |
-| [Project Showcase](./SHOWCASE.md) | 10+ real production Stellar/Soroban projects built with the cookbook, with case studies and tracking |
+| [Project Showcase](./SHOWCASE.md) | Public Stellar/Soroban projects using cookbook patterns, with source links, verification status, and case studies |
 | [Ecosystem Partnerships](./docs/ecosystem-partnerships.md) | Partner projects, active collaborations, joint content, and the reciprocal cross-promotion model |
 | [Formal Partnership Proposal](./docs/formal-partnership-proposal.md) | Partnership qualification criteria, benefits, MOU agreement template, and onboarding roadmap |
 | [IDE & Tooling Integration](./docs/ide-integration.md) | Shared VS Code setup (extensions, tasks, debug, Soroban snippets), IntelliJ/RustRover setup, linting and testing tools |
@@ -197,11 +197,11 @@ The weekly GitHub metrics track repository stars and forks, contributor activity
 | [Metric Definitions](./docs/community-metrics.md) | What we measure, how we collect it, and alert thresholds |
 | [Recognition System](./docs/recognition-system.md) | How contribution activity earns contributor tier badges |
 | [Iterable Mapping](./examples/intermediate/iterable-mapping/README.md) | Canonical enumeration pattern for key-value maps using a side list, with `keys(page)` and `values(page)` pagination helpers |
-| [Community Call Infrastructure](./GOVERNANCE/infrastructure-setup.md) | Monthly call setup — Jitsi Meet, calendar, registration, and recording workflow |
+| [Community Call Infrastructure](./GOVERNANCE/infrastructure-setup.md) | Monthly call setup â€” Jitsi Meet, calendar, registration, and recording workflow |
 
 The dashboards are updated automatically every Monday by GitHub Actions workflows.
 
-### 🗣️ Office Hours
+### ðŸ—£ï¸ Office Hours
 
 Recurring community office hours for questions, troubleshooting, and pairing on contributions.
 
@@ -212,7 +212,7 @@ Recurring community office hours for questions, troubleshooting, and pairing on 
 | **Calendar** | [Subscribe to the office hours calendar invite](https://github.com/crate-ci/typos/wiki/Office-Hours) |
 | **Promotion** | Announced via GitHub Discussions, Discord, and social channels one week ahead |
 | **Format** | Short topic/agenda intro, open Q&A, and a rotating deep-dive topic each session |
-| **Notes & Recordings** | [Office Hours wiki](https://github.com/crate-ci/typos/wiki/Office-Hours) — agenda, notes, and video archive |
+| **Notes & Recordings** | [Office Hours wiki](https://github.com/crate-ci/typos/wiki/Office-Hours) â€” agenda, notes, and video archive |
 
 Have a question you'd like covered? Open a thread in [GitHub Discussions](https://github.com/crate-ci/typos/discussions) or drop it in the agenda before the session.
 
@@ -227,7 +227,7 @@ If it is showing up, likely `typos` doesn't know about it yet.
 - [Stellar Developer Portal](https://developers.stellar.org)
 - [Soroban Rust SDK](https://github.com/stellar/rs-soroban-sdk)
 - [Stellar Community Discord](https://discord.gg/stellardev)
-- [Social Media Analytics](./docs/social-media-analytics.md) — Quarterly reporting process
+- [Social Media Analytics](./docs/social-media-analytics.md) â€” Quarterly reporting process
 `typos` maintains a list of known typo corrections to keep the false positive
 count low so it can safely run unassisted.
 
@@ -244,3 +244,4 @@ For more on the trade offs of these approaches, see [Design](docs/design.md).
 
 [Crates.io]: https://crates.io/crates/typos-cli
 [Documentation]: https://docs.rs/typos
+

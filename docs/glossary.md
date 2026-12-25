@@ -398,7 +398,7 @@ vec.push_back(42);
 
 The binary format that Soroban contracts are compiled to. Provides portability and security.
 
-**Target:** `wasm32-unknown-unknown`
+**Target:** `wasm32v1-none`
 
 **See also:** [Contract](#contract)
 

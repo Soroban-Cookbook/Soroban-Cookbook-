@@ -18,7 +18,7 @@ On-chain governance patterns: voting systems, delegation, multisig control, and 
 
 ```bash
 cd examples/governance/01-simple-voting
-cargo test && cargo build --target wasm32-unknown-unknown --release
+cargo test && cargo build --target wasm32v1-none --release
 ```
 
 ## Examples by Pattern

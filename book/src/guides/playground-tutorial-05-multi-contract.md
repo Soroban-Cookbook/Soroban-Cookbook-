@@ -245,18 +245,18 @@ impl DexContract {
 
 1. Build both contracts:
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 2. Deploy token contract:
    ```bash
-   soroban contract deploy --wasm target/wasm32-unknown-unknown/release/token_contract.wasm
+   soroban contract deploy --wasm target/wasm32v1-none/release/token_contract.wasm
    ```
    Save the contract ID as `TOKEN_ID`
 
 3. Deploy DEX contract:
    ```bash
-   soroban contract deploy --wasm target/wasm32-unknown-unknown/release/dex_contract.wasm
+   soroban contract deploy --wasm target/wasm32v1-none/release/dex_contract.wasm
    ```
    Save the contract ID as `DEX_ID`
 

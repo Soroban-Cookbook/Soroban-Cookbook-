@@ -54,7 +54,7 @@ and other accounts can pay to use it.
 
 ```bash
 # From the repository root
-cargo build -p delegation-marketplace --target wasm32-unknown-unknown --release
+cargo build -p delegation-marketplace --target wasm32v1-none --release
 ```
 
 ## Test

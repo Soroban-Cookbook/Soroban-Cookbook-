@@ -62,7 +62,7 @@ Indexer-friendly event topic design.
 
 ```bash
 cd examples/basics/01-hello-world
-cargo test && cargo build --target wasm32-unknown-unknown --release
+cargo test && cargo build --target wasm32v1-none --release
 ```
 
 ## Interactive Playground

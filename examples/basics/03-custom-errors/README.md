@@ -142,7 +142,7 @@ try {
 
 ```bash
 # Build the contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Run tests
 cargo test

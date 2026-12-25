@@ -9,6 +9,11 @@ This example demonstrates a cross-chain bridge architecture on Soroban with lock
 - **Validator System**: Multi-signature validation for cross-chain transfers.
 - **Token Mapping**: Map tokens from different chains to Soroban tokens.
 
+Mapped Soroban tokens must be admin-mintable Stellar Asset contracts with the
+bridge contract set as their admin. `mint_tokens` mints the mapped wrapped
+asset after validator approval; `burn_tokens` burns the sender's wrapped
+balance, so neither operation relies on a pre-funded bridge balance.
+
 ## Usage
 
 ### Initialize the Bridge
@@ -59,3 +64,11 @@ let transfer = client.burn_tokens(
 ```rust
 client.release_tokens(&transfer, &signatures);
 ```
+
+## Running the tests
+
+```bash
+cargo test -p cross-chain-bridge
+```
+
+The tests cover initialization, validator and threshold management, locking, burning, minting and releasing tokens with validator signatures, insufficient-signature failures, duplicate or zero-amount rejection, and event emission.

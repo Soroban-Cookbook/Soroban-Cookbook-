@@ -6,6 +6,9 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/wasm-artifact.sh"
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -39,10 +42,33 @@ if [[ "$NETWORK" != "testnet" && "$NETWORK" != "mainnet" ]]; then
     exit 1
 fi
 
+if [ "$NETWORK" = "mainnet" ]; then
+    print_warn "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    print_warn "  MAINNET DEPLOYMENT"
+    print_warn "  These are unaudited teaching contracts. Real XLM will be spent."
+    print_warn "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo -n "Type 'yes-i-understand' to continue: "
+    read -r CONFIRM
+    if [ "$CONFIRM" != "yes-i-understand" ]; then
+        print_error "Mainnet deployment cancelled."
+        exit 1
+    fi
+fi
+
 # --- Dependency check ---
 
 if ! command -v stellar &> /dev/null; then
-    print_error "stellar CLI not found. Install with: cargo install --locked stellar-cli --version 22.1.0"
+    print_error "stellar CLI not found. Install with: cargo install --locked stellar-cli --version 30.1.0"
+    exit 1
+fi
+
+if ! command -v cargo &> /dev/null; then
+    print_error "Rust/Cargo is not installed. Please install from https://rustup.rs/"
+    exit 1
+fi
+
+if ! command -v python3 &> /dev/null; then
+    print_error "Python 3 is required to resolve Cargo workspace artifacts."
     exit 1
 fi
 
@@ -61,10 +87,13 @@ fi
 print_info "Building contract in $CONTRACT_PATH..."
 (cd "$CONTRACT_PATH" && stellar contract build --quiet)
 
-WASM_FILE=$(find "$CONTRACT_PATH/target/wasm32-unknown-unknown/release" -name "*.wasm" ! -name "*.d" | head -n 1)
+if ! WASM_FILE=$(resolve_wasm_artifact "$CONTRACT_PATH/Cargo.toml"); then
+    print_error "Unable to locate the WASM artifact for $CONTRACT_PATH"
+    exit 1
+fi
 
-if [ -z "$WASM_FILE" ]; then
-    print_error "WASM file not found after build"
+if [ ! -f "$WASM_FILE" ]; then
+    print_error "WASM file not found after build: $WASM_FILE"
     exit 1
 fi
 
@@ -80,13 +109,17 @@ print_info "Optimized: $OPTIMIZED_WASM"
 # --- Identity ---
 
 if ! stellar keys ls 2>/dev/null | grep -q "^$IDENTITY$"; then
+    if [ "$NETWORK" = "mainnet" ]; then
+        print_error "Identity '$IDENTITY' not found. Create a mainnet key manually with: stellar keys generate $IDENTITY"
+        exit 1
+    fi
     print_warn "Identity '$IDENTITY' not found — generating..."
     stellar keys generate "$IDENTITY" --network "$NETWORK"
 fi
 
 if [ "$NETWORK" = "testnet" ]; then
     print_info "Funding account on testnet..."
-    stellar keys fund "$IDENTITY" --network "$NETWORK" || true
+    stellar keys fund "$IDENTITY" --network "$NETWORK"
 fi
 
 # --- Deploy ---

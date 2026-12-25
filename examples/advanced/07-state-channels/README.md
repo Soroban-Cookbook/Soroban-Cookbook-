@@ -27,3 +27,11 @@ After learning this foundation, proceed to:
 **Generic → Payment-specific → Dispute resolution → Virtual routing**
 
 See the [advanced examples README](../README.md) for the full state channels learning path.
+
+## Running the tests
+
+```bash
+cargo test -p state-channels
+```
+
+The tests cover channel opening and validation, challenge and dispute handling (including unauthorized or invalid challenges), cooperative closes, finalization timing, status transitions, and uninitialized or missing-channel errors.

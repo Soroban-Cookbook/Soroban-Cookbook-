@@ -161,12 +161,12 @@ impl WalletContract {
 
 1. Build the contract:
    ```bash
-   cargo build --target wasm32-unknown-unknown --release
+   cargo build --target wasm32v1-none --release
    ```
 
 2. Deploy:
    ```bash
-   soroban contract deploy --wasm target/wasm32-unknown-unknown/release/wallet_contract.wasm
+   soroban contract deploy --wasm target/wasm32v1-none/release/wallet_contract.wasm
    ```
 
 ## Step 4: Test Error Scenarios

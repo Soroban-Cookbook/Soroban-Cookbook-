@@ -6,7 +6,7 @@ How to build, invoke, and debug Soroban contracts entirely on your machine befor
 
 ## Prerequisites
 
-- Rust with `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`)
+- Rust with `wasm32v1-none` target (`rustup target add wasm32v1-none`)
 - Stellar CLI 22.1.0+ (`cargo install --locked stellar-cli --version 22.1.0`)
 
 ---
@@ -24,14 +24,14 @@ The Stellar CLI embeds the same Soroban host used on-chain. When you run `stella
 ```bash
 cd examples/basics/01-hello-world
 stellar contract build
-# WASM → target/wasm32-unknown-unknown/release/hello_world.wasm
+# WASM → target/wasm32v1-none/release/hello_world.wasm
 ```
 
 ### Step 2 — Deploy to the local sandbox
 
 ```bash
 CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/hello_world.wasm \
+  --wasm target/wasm32v1-none/release/hello_world.wasm \
   --source-account alice \
   --network-passphrase "Standalone Network ; February 2017" \
   --rpc-url http://localhost:8000/soroban/rpc)
@@ -269,7 +269,7 @@ impl Counter {
 stellar contract build
 
 CONTRACT_ID=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/counter.wasm \
+  --wasm target/wasm32v1-none/release/counter.wasm \
   --source-account alice)
 ```
 

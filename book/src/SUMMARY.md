@@ -4,12 +4,21 @@
 
 # Getting Started
 
+- [Prerequisites](./getting-started/prerequisites.md)
+- [Installation](./getting-started/installation.md)
 - [Setup Environment](./guides/getting-started.md)
 - [macOS Setup Guide](./guides/macos-setup.md)
+
+# Core Concepts
+
+- [Smart Contracts](./core-concepts/smart-contracts.md)
+- [Transactions](./core-concepts/transactions.md)
+- [Tokens](./core-concepts/tokens.md)
 
 # Community
 
 - [Community Calls](./community-calls.md)
+- [Contributors](./contributors.md)
 
 # Guides
 
@@ -49,23 +58,39 @@
 - [Error Handling](./examples/error-handling.md)
 - [Events](./examples/events.md)
 
-## Intermediate (4 examples)
+## Intermediate (7 examples)
 - [Multi-sig patterns](./examples/intermediate.md)
 - [Multi-Contract Testing](./examples/intermediate/multi-contract-testing.md)
 - [Ajo Factory](./examples/ajo-factory.md)
 - [Pause / Unpause](./examples/pause-unpause.md)
+- [Event Aggregation](./examples/intermediate/event-aggregation.md)
+- [Event Subscriptions](./examples/intermediate/event-subscriptions.md)
+- [Lazy Loading](./examples/intermediate/lazy-loading.md)
 
-## Advanced (3 examples)
+## Advanced (19 examples)
 - [Multi-party auth](./examples/advanced.md)
 - [Oracle Pattern](./examples/oracle-pattern.md)
 - [Off-chain Signatures](./examples/off-chain-signatures.md)
-- [Diamond Pattern (canonical)](./examples/advanced/38-diamond-pattern.md)
-- [Diamond Security (security-focused)](./examples/advanced/19-diamond-security.md)
-- [Diamond Facets (router orchestration)](./examples/advanced/18-diamond-facets.md)
+- [05 · Diamond Security (security controls)](./examples/advanced/05-diamond-security/README.md)
+- [18 · Diamond Facets (router orchestration)](./examples/advanced/18-diamond-facets.md)
+- [19 · Diamond Security (security-focused)](./examples/advanced/19-diamond-security.md)
+- [29 · Merkle Whitelist](./examples/advanced/29-merkle-whitelist.md)
+- [30 · Permit Pattern](./examples/advanced/30-permit-pattern.md)
+- [34 · State Channel Disputes](./examples/advanced/34-state-channel-disputes.md)
+- [35 · Gas Optimization](./examples/advanced/35-gas-optimization.md)
+- [36 · Price Oracle](./examples/advanced/36-price-oracle.md)
+- [37 · Beacon Management](./examples/advanced/37-beacon-management.md)
+- [38 · Diamond Pattern (canonical)](./examples/advanced/38-diamond-pattern.md)
+- [39 · Batch Operations](./examples/advanced/39-batch-operations.md)
+- [40 · Computation Optimization](./examples/advanced/40-computation-optimization.md)
+- [41 · Gas Reporter](./examples/advanced/41-gas-reporter.md)
+- [42 · Multicall](./examples/advanced/42-multicall.md)
+- [43 · Payment Channels](./examples/advanced/43-payment-channels.md)
+- [44 · Off-chain Signatures (example)](./examples/advanced/44-off-chain-signatures.md)
 
 # Use Cases
 
-## DeFi (13 examples)
+## DeFi (15 examples)
 - [Overview](./examples/defi.md)
 - [01 Â· Simple Swap](./examples/defi/01-simple-swap.md)
 - [02 Â· Constant-Product AMM](./examples/defi/02-constant-product-amm.md)
@@ -80,13 +105,16 @@
 - [11 Â· AMM Price Oracle](./examples/defi/11-amm-price-oracle.md)
 - [12 Â· Farming Pool](./examples/defi/12-farming-pool.md)
 - [13 Â· AMM Router](./examples/defi/13-amm-router.md)
+- [14 · Automatic Snapshot Triggers](./examples/defi/14-automatic-snapshot-triggers.md)
+- [15 · Reward Strategies](./examples/defi/15-reward-strategies.md)
 
-## NFTs (4 examples)
+## NFTs (5 examples)
 - [Overview & Patterns](./examples/nfts.md)
 - [01 Â· Basic NFT](./examples/nfts/01-basic-nft.md)
 - [02 Â· NFT Metadata](./examples/nfts/02-nft-metadata.md)
 - [03 Â· NFT Metadata Standards](./examples/nfts/03-nft-metadata-standards.md)
 - [04 Â· NFT Marketplace](./examples/nfts/04-nft-marketplace.md)
+- [05 · Automatic Snapshot Triggers](./examples/nfts/05-automatic-snapshot-triggers.md)
 - [NFT Patterns Reference](./docs/nft-patterns.md)
 - [NFT Best Practices](./docs/nft-best-practices.md)
 - [NFT Development Video Walkthrough](./docs/nft-development-video.md)
@@ -115,26 +143,43 @@
 - [11 · Automatic Snapshot Triggers](./examples/governance/11-automatic-snapshot-triggers.md)
 
 
-## Tokens (10 examples)
+## Tokens (20 examples)
 - [Overview](./examples/tokens.md)
 - [Token Security Checklist](./docs/token-security-checklist.md)
-- [01 Â· SEP-41 Token](./examples/tokens/01-sep41-token.md)
-- [02 Â· SEP-41 Extensions](./examples/tokens/02-sep41-extensions.md)
-- [03 Â· Optimized Operations](./examples/tokens/03-optimized-operations.md)
-- [04 Â· Mint / Burn](./examples/tokens/04-mint-burn.md)
-- [05 Â· Allowance Pattern](./examples/tokens/05-allowance-pattern.md)
-- [06 Â· Token Wrapper](./examples/tokens/06-token-wrapper.md)
-- [07 Â· Token Metadata](./examples/tokens/07-token-metadata.md)
-- [08 Â· Multi-Token Balance Manager](./examples/tokens/08-multi-token-balance-manager.md)
-- [09 Â· Optimized Token Ops](./examples/tokens/09-optimized-token-ops.md)
+- [01 · SEP-41 Token](./examples/tokens/01-sep41-token.md)
+- [01 · Vesting Management](./examples/tokens/01-vesting-management.md)
+- [02 · Minting Strategies](./examples/tokens/02-minting-strategies.md)
+- [02 · SEP-41 Extensions](./examples/tokens/02-sep41-extensions.md)
+- [03 · Optimized Operations](./examples/tokens/03-optimized-operations.md)
+- [03 · Pausable Token](./examples/tokens/03-pausable-token.md)
+- [04 · Mint / Burn](./examples/tokens/04-mint-burn.md)
+- [04 · Snapshot Token](./examples/tokens/04-snapshot-token.md)
+- [05 · Allowance Pattern](./examples/tokens/05-allowance-pattern.md)
+- [05 · Vesting](./examples/tokens/05-vesting.md)
+- [06 · Reward Token](./examples/tokens/06-reward-token.md)
+- [06 · Token Wrapper](./examples/tokens/06-token-wrapper.md)
+- [07 · Token Metadata](./examples/tokens/07-token-metadata.md)
+- [08 · Multi-Token Balance Manager](./examples/tokens/08-multi-token-balance-manager.md)
+- [09 · Optimized Token Ops](./examples/tokens/09-optimized-token-ops.md)
+- [10 · Automatic Snapshot Triggers](./examples/tokens/10-automatic-snapshot-triggers.md)
+- [10 · Custom Token](./examples/tokens/10-custom-token.md)
+- [10 · Pausable Permissions](./examples/tokens/10-pausable-permissions.md)
 - [11 · Authorized Token](./examples/tokens/11-authorized-token.md)
+- [Token Lock](./examples/tokens/token-lock.md)
 
 # Analytics
 
 - [Documentation Analytics](./docs/documentation-analytics.md)
 
+# Troubleshooting
+
+- [FAQ](./troubleshooting/faq.md)
+- [Troubleshooting Guide](./docs/troubleshooting.md)
+
 # API Reference
 
+- [RPC Methods](./api-reference/rpc-methods.md)
+- [Soroban SDK Reference](./api-reference/soroban-sdk.md)
 - [Code Examples](./docs/code-examples.md)
 - [Quick Reference](./docs/quick-reference.md)
 - [Best Practices](./docs/best-practices.md)
@@ -156,13 +201,15 @@
 - [Translation Workflow](./docs/translation-workflow.md)
 - [Common Patterns](./docs/common-patterns.md)
 - [Factory, Proxy, and Registry Patterns](./docs/cross-contract-patterns.md)
-- [Troubleshooting](./docs/troubleshooting.md)
 - [Token Development Walkthrough](./docs/token-development-video.md)
 - [DeFi Development Walkthrough](./docs/defi-development-video.md)
 - [Wallet Ecosystem Survey](./docs/wallet-ecosystem.md)
 - [Wallet Integration Guide](./docs/wallet-integration.md)
 - [Security Best Practices](./docs/security-best-practices.md)
 - [Site Search](./docs/search.md)
+- [Architecture Guide](./docs/architecture-guide.md)
+- [Advanced Patterns Guide](./docs/advanced-patterns.md)
+- [Audit Report](./docs/audit_report.md)
 
 # Languages
 

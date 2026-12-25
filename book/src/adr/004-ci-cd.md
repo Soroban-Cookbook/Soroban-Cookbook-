@@ -36,7 +36,7 @@ See [ADR-003](./003-testing-approach.md) for the testing layers and [ADR-005](./
 
 ## References
 
-- [Test and lint workflow](../../../.github/workflows/test.yml)
-- [Documentation deployment workflow](../../../.github/workflows/deploy-docs.yml)
+- [Test and lint workflow](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/test.yml)
+- [Documentation deployment workflow](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/.github/workflows/deploy-docs.yml)
 - [ADR-003: Testing Approach](./003-testing-approach.md)
 - [ADR-005: Documentation Publishing](./005-documentation-publishing.md)

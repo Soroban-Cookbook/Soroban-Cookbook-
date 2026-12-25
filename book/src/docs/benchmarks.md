@@ -189,10 +189,10 @@ fn measure_cpu_instructions() {
 ### Advanced Analysis
 
 For detailed cost analysis across multiple operations, see:
-- [`tests/integration/storage_benchmarks.rs`](../../../tests/integration/storage_benchmarks.rs) - Storage operation patterns
-- [`tests/integration/token_benchmarks.rs`](../../../tests/integration/token_benchmarks.rs) - Token operation costs
-- [`tests/integration/tests/defi_benchmarks.rs`](../../../tests/integration/tests/defi_benchmarks.rs) - DeFi protocol costs
-- [`examples/tokens/03-optimized-operations/benches/`](../../../examples/tokens/03-optimized-operations/) - Optimization comparisons
+- [`tests/integration/storage_benchmarks.rs`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/storage_benchmarks.rs) - Storage operation patterns
+- [`tests/integration/token_benchmarks.rs`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/token_benchmarks.rs) - Token operation costs
+- [`tests/integration/tests/defi_benchmarks.rs`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/tests/integration/tests/defi_benchmarks.rs) - DeFi protocol costs
+- [`examples/tokens/03-optimized-operations/benches/`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/03-optimized-operations/) - Optimization comparisons
 
 ## 📋 Benchmark Report Summary
 
@@ -291,4 +291,4 @@ For custom measurements in your own contracts, use the budget API as shown in th
 4. Update tables with new measurements and add notes on significant changes
 5. Document any protocol or SDK version changes that affect costs
 
-**Contributing**: If you notice outdated numbers or have additional benchmarks to contribute, please open an issue or PR. See [CONTRIBUTING.md](../../../CONTRIBUTING.md) for guidelines.
+**Contributing**: If you notice outdated numbers or have additional benchmarks to contribute, please open an issue or PR. See [CONTRIBUTING.md](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/CONTRIBUTING.md) for guidelines.

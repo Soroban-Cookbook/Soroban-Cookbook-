@@ -89,7 +89,7 @@ Total storage ops = `1 read + 1 write` (sender) + `N reads + N writes` (recipien
 cargo test -p batch-transfer
 
 # Build WASM release binary
-cargo build --target wasm32-unknown-unknown --release -p batch-transfer
+cargo build --target wasm32v1-none --release -p batch-transfer
 
 # Lint
 cargo clippy -p batch-transfer --all-targets -- -D warnings

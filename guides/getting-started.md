@@ -38,7 +38,7 @@ Soroban requires Rust 1.74 or later. Run `rustup update stable` if your version 
 Soroban contracts compile to WebAssembly (WASM). Add the target:
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 Verify it was added:
@@ -205,7 +205,7 @@ cargo test
 ### 6.6 Build the contract
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 Or use the CLI:
@@ -218,7 +218,7 @@ stellar contract build
 
 ```bash
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_first_contract.wasm \
+  --wasm target/wasm32v1-none/release/my_first_contract.wasm \
   --source alice \
   --network testnet
 ```
@@ -262,7 +262,7 @@ rustup component add llvm-tools-preview
 ### `error[E0463]: can't find crate for 'std'`
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 ### `error: no such command: 'soroban'`
@@ -325,7 +325,7 @@ stellar contract invoke --id <ID> --source alice --network testnet \
 Create `.cargo/config.toml` in your project:
 
 ```toml
-[target.wasm32-unknown-unknown]
+[target.wasm32v1-none]
 rustflags = ["-C", "target-feature=-reference-types"]
 ```
 
@@ -333,7 +333,7 @@ Then rebuild:
 
 ```bash
 cargo clean
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ### Tests compile but generated client type is missing

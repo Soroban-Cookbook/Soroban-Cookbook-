@@ -38,9 +38,9 @@ soroban keys generate alice --network testnet
 soroban keys fund alice --network testnet
 
 # Build and deploy your modified contract
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 CONTRACT_ID=$(soroban contract deploy \
-  --wasm ../../../target/wasm32-unknown-unknown/release/hello_world.wasm \
+  --wasm ../../../target/wasm32v1-none/release/hello_world.wasm \
   --source alice \
   --network testnet)
 
@@ -80,7 +80,7 @@ small screen is awkward. On mobile you can instead:
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # 2. Add the Wasm target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install Soroban CLI
 cargo install --locked soroban-cli
@@ -100,7 +100,7 @@ cd examples/basics/01-hello-world
 cargo test
 
 # Build the Wasm artifact
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ### Edit and Experiment
@@ -788,7 +788,7 @@ cargo test --workspace
 for dir in examples/basics/*/; do
     echo "Building $dir..."
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown \
+                --target wasm32v1-none \
                 --release
 done
 ```
@@ -799,7 +799,7 @@ On Windows (PowerShell):
 Get-ChildItem examples\basics -Directory | ForEach-Object {
     Write-Host "Building $($_.Name)..."
     cargo build --manifest-path "$($_.FullName)\Cargo.toml" `
-                --target wasm32-unknown-unknown `
+                --target wasm32v1-none `
                 --release
 }
 ```
@@ -821,7 +821,7 @@ soroban keys generate --network testnet --fund my-account
 soroban contract deploy \
     --network testnet \
     --source my-account \
-    --wasm examples/basics/01-hello-world/target/wasm32-unknown-unknown/release/*.wasm
+    --wasm examples/basics/01-hello-world/target/wasm32v1-none/release/*.wasm
 
 # Invoke the deployed contract (replace CONTRACT_ID with the output above)
 soroban contract invoke \
@@ -836,7 +836,7 @@ soroban contract invoke \
 ## Troubleshooting
 
 **`error[E0463]: can't find crate for std`**
-→ Add the Wasm target: `rustup target add wasm32-unknown-unknown`
+→ Add the Wasm target: `rustup target add wasm32v1-none`
 
 **`error: package not found in workspace`**
 → Run the command from the workspace root, not from inside the example directory.
@@ -958,7 +958,7 @@ Or build every use-case Wasm artifact:
 for dir in examples/defi/*/ examples/nft/*/ examples/governance/*/ examples/tokens/*/; do
     echo "Building $dir..."
     cargo build --manifest-path "$dir/Cargo.toml" \
-                --target wasm32-unknown-unknown \
+                --target wasm32v1-none \
                 --release
 done
 ```

@@ -6,10 +6,10 @@ This document provides instructions for building and testing the multi-contract-
 
 - Rust toolchain (1.96 or later)
 - Soroban SDK 28.0.0-rc.1 or later
-- `wasm32-unknown-unknown` target installed
+- `wasm32v1-none` target installed
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 ```
 
 ## Running Tests
@@ -64,7 +64,7 @@ test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 ## Building WASM
 
 ```bash
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Common Issues

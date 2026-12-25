@@ -22,7 +22,7 @@ Total: ~14 hours (2 full days or 4 half-day sessions)
 
 ```bash
 # Ensure everything builds
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 cargo test --workspace
 
 # Verify stellar CLI
@@ -59,14 +59,14 @@ Clone the repo with working solutions for each exercise so you can show the answ
 ### Talking Points
 
 - **Why Soroban over EVM:** Resource metering is more granular, Rust's type system catches bugs at compile time, built-in `require_auth()` is more secure than `msg.sender`.
-- **WASM target:** Emphasize that `wasm32-unknown-unknown` is different from `wasm32-wasi`. Soroban uses the unknown target (no standard library).
+- **WASM target:** Emphasize that `wasm32v1-none` is different from `wasm32-wasi`. Soroban uses the unknown target (no standard library).
 - **`#![cfg_attr(target_family = "wasm", no_std)]`**: Explain this disables the standard library for WASM builds but keeps it for native tests. This is why tests can use `std` but contracts can't.
 
 ### Common Pitfalls
 
 1. **Rust version too old:** Show `rustup update stable` if anyone has a version below 1.74.
 2. **Old `soroban-cli` installed:** If `stellar` command conflicts, tell them to `cargo uninstall soroban-cli` first.
-3. **Build failures on first try:** Usually missing the WASM target. Re-run `rustup target add wasm32-unknown-unknown`.
+3. **Build failures on first try:** Usually missing the WASM target. Re-run `rustup target add wasm32v1-none`.
 4. **`cargo test` hangs:** Sometimes the first build is slow downloading dependencies. Mention this is normal.
 
 ### Q&A Preparation

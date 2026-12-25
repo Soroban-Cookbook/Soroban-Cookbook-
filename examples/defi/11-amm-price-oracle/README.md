@@ -14,7 +14,7 @@ A TWAP price oracle example for Soroban built on top of a simple AMM pool.
 
 ```bash
 cd examples/defi/03-amm-price-oracle
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

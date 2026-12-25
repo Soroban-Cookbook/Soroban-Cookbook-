@@ -141,7 +141,7 @@ The test suite covers 22 scenarios:
 cargo build -p diamond-pattern
 
 # WASM (for on-chain deployment)
-cargo build --target wasm32-unknown-unknown --release -p diamond-pattern
+cargo build --target wasm32v1-none --release -p diamond-pattern
 ```
 
 ## Related Examples

@@ -88,7 +88,7 @@ find_collisions(layout) -> Vec<Symbol>
 
 ```bash
 cargo test -p storage-layout-validator
-cargo build --target wasm32-unknown-unknown --release -p storage-layout-validator
+cargo build --target wasm32v1-none --release -p storage-layout-validator
 ```
 
 ## Related examples

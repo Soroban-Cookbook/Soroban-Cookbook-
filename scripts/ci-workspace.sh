@@ -17,6 +17,7 @@ cd "$ROOT"
 SUBCMD=$1
 shift
 if [ "$SUBCMD" = "clippy" ]; then
+  # TODO: remove -A deprecated once all examples are updated to the soroban-sdk 30 API.
   RUSTFLAGS="${RUSTFLAGS:-} -A deprecated" cargo "$SUBCMD" --workspace "${EXCLUDE_ARGS[@]}" "$@"
 elif [ "$SUBCMD" = "build" ]; then
   # Host-only test crates, proptest, and the fuzz harness cannot compile for

@@ -106,5 +106,5 @@ cargo test -p merkle-airdrop
 cargo clippy -p merkle-airdrop --all-targets -- -D warnings
 
 # Compile to Wasm for deployment
-cargo build --target wasm32-unknown-unknown --release -p merkle-airdrop
+cargo build --target wasm32v1-none --release -p merkle-airdrop
 ```

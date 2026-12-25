@@ -30,7 +30,7 @@ Core Soroban fundamentals, one concept per example. Perfect for beginners.
 
 ```bash
 cd examples/basics/01-hello-world
-cargo test && cargo build --target wasm32-unknown-unknown --release
+cargo test && cargo build --target wasm32v1-none --release
 ```
 
 ## Next

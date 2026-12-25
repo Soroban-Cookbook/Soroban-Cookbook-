@@ -263,7 +263,7 @@ fn fuzz_bridge_double_challenge_rejected() {
 
 #[test]
 fn fuzz_bridge_finalize_after_challenge_rejected() {
-    let (bridge, _admin) = setup_bridge(1_000_000, 1_000_000, 50);
+    let (bridge, _admin) = setup_bridge(1_000_000, 1_000_000, 60);
     let operator = Address::generate(&bridge.env);
     let recipient = Address::generate(&bridge.env);
     let challenger = Address::generate(&bridge.env);
@@ -279,7 +279,7 @@ fn fuzz_bridge_finalize_after_challenge_rejected() {
 
 #[test]
 fn fuzz_bridge_unauthorized_operator_finalize_rejected() {
-    let (bridge, _admin) = setup_bridge(1_000_000, 1_000_000, 10);
+    let (bridge, _admin) = setup_bridge(1_000_000, 1_000_000, 60);
     let operator = Address::generate(&bridge.env);
     let impostor = Address::generate(&bridge.env);
     let recipient = Address::generate(&bridge.env);

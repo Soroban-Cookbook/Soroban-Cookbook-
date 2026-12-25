@@ -62,6 +62,6 @@ Operational notes:
 
 ```bash
 cargo test -p bridge-monitor
-cargo build --target wasm32-unknown-unknown --release -p bridge-monitor
+cargo build --target wasm32v1-none --release -p bridge-monitor
 cargo clippy -p bridge-monitor --all-targets -- -D warnings
 ```

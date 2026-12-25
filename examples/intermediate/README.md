@@ -42,7 +42,7 @@ Difficulty is relative to the basic examples: **Foundational** introduces the in
 
 ```bash
 # Build all workspace contracts
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Run all workspace tests
 cargo test
@@ -52,7 +52,7 @@ To focus on one example, run its package commands from the repository root:
 
 ```bash
 cargo test -p ajo-factory
-cargo build --target wasm32-unknown-unknown --release -p ajo-factory
+cargo build --target wasm32v1-none --release -p ajo-factory
 ```
 
 ## Next Steps

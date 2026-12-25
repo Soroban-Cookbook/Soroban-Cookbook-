@@ -18,7 +18,7 @@ Acceptance Criteria
  Revert handling
  10+ tests
 Verification
-`cargo clippy --workspace --all-targets -- -D warnings`; `cargo build --target wasm32-unknown-unknown --release -p <crate>`.
+`cargo clippy --workspace --all-targets -- -D warnings`; `cargo build --target wasm32v1-none --release -p <crate>`.
 Source
 Phase issue #227 from phase 5 issues.md (line 562)
 Priority: High | Scope: L

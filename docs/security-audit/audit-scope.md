@@ -24,6 +24,7 @@ The thirteen contracts under
 | Example | Package | Primary concern to review |
 | --- | --- | --- |
 | `02-role-based-access-control` | `role-based-access-control` | Authorization / privilege escalation |
+| `access-control` | `access-control` | Layered RBAC, multisig, and timelock authorization correctness |
 | `03-pause-unpause` | `pause-unpause` | Emergency-stop correctness, auth on toggles |
 | `03-priority-queue` | `priority-queue` | Data-structure invariants, panics/`unwrap` |
 | `ajo` | `ajo` | Funds accounting, rotation/payout order, contribution auth |
@@ -31,7 +32,9 @@ The thirteen contracts under
 | `event-aggregation` | `event-aggregation` | Event-batching integrity (no dropped/duplicated events) |
 | `event-history` | `event-history` | Event integrity, storage growth/TTL |
 | `event-subscriptions` | `event-subscriptions` | Subscriber authorization, event dispatch integrity |
+| `iterable-mapping` | `iterable-mapping` | Side-index consistency, pagination bounds, key/value removal |
 | `iterable-mappings` | `iterable-mappings` | Index/collection invariants, bounds |
+| `multi-contract-testing` | `multi-contract-testing` | Cross-contract authorization, call atomicity, and test-state consistency |
 | `lazy-loading` | `lazy-loading` | Cache eviction correctness, panics on eviction/lookup |
 | `multi-sig-patterns` | `multi-sig-patterns` | Threshold logic, signer set, replay |
 | `storage-migration` | `storage-migration` | Migration safety, versioning, data loss |
@@ -68,6 +71,7 @@ reviewed against the SEP-41 interface and the detailed checklist in
 | `10-automatic-snapshot-triggers` | `snapshot-triggers-tokens` | Snapshot pruning data loss, trigger authorization |
 | `10-custom-token` | `custom-token` | Multi-sig + pause integration correctness on top of SEP-41 |
 | `10-pausable-permissions` | `pausable-permissions` | Pauser role model, multi-sig pause, time-limited pause |
+| `11-authorized-token` | `authorized-token` | Admin-gated freeze/unfreeze and authorized-party transfer checks |
 | `token-lock` | `token-lock` | Lock/unlock time-gating and arithmetic |
 
 For every example in both tables the review covers: the contract source

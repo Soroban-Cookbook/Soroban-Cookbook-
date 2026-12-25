@@ -35,7 +35,7 @@ The video covers the lifecycle of token design, testing, and deployment on the S
 - Deploying the compiled `.wasm` binary:
   ```bash
   stellar contract deploy \
-    --wasm target/wasm32-unknown-unknown/release/mint_burn.wasm \
+    --wasm target/wasm32v1-none/release/mint_burn.wasm \
     --source admin \
     --network testnet
   ```

@@ -143,11 +143,11 @@ Generate a typed client directly from your built contract with `soroban-spec-typ
 
 ```bash
 # Build the contract, then generate bindings from its embedded spec.
-cargo build --target wasm32-unknown-unknown --release -p authorized-token
+cargo build --target wasm32v1-none --release -p authorized-token
 
 # Uses the `soroban-spec-typescript` crate under the hood.
 stellar contract bindings ts \
-  --wasm ./target/wasm32-unknown-unknown/release/authorized_token.wasm \
+  --wasm ./target/wasm32v1-none/release/authorized_token.wasm \
   --output-dir ./webapp/src/contracts/authorized-token \
   --network-passphrase "Test SDF Network ; September 2015"
 ```

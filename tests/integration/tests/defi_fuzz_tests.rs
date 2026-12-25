@@ -8,8 +8,10 @@
 #![cfg(not(target_arch = "wasm32"))]
 #![cfg(test)]
 
-use collateralized_lending::{LendingContract, LendingContractClient};
-use constant_product_amm::{AmmError, ConstantProductAmm, ConstantProductAmmClient};
+use collateralized_lending::{LendingConfig, LendingContract, LendingContractClient};
+use constant_product_amm::{
+    AmmError, ConstantProductAmm, ConstantProductAmmClient, MINIMUM_LIQUIDITY,
+};
 use lending_pool::{LendingPool, LendingPoolClient};
 use proptest::prelude::*;
 use soroban_sdk::{
@@ -204,7 +206,17 @@ fn setup_lending_contract() -> (LendingContractClient<'static>, Address, Address
     let client = LendingContractClient::new(&env, &contract_id);
     let collateral = funded_asset(&env, &[&borrower]);
     let loan = funded_asset(&env, &[&contract_id, &liquidator]);
-    client.initialize(&admin, &collateral, &loan, &80, &75, &10, &50);
+    client.initialize(
+        &admin,
+        &LendingConfig {
+            collateral_token: collateral.clone(),
+            loan_token: loan.clone(),
+            ltv_ratio: 80,
+            liquidation_threshold: 75,
+            liquidation_incentive: 10,
+            partial_liquidation_ratio: 50,
+        },
+    );
     (client, borrower, liquidator, admin)
 }
 
@@ -316,7 +328,7 @@ proptest! {
 
     #[test]
     fn fuzz_amm_initial_liquidity_mint_is_sqrt(
-        amount in 100i128..50_000i128,
+        amount in (MINIMUM_LIQUIDITY + 1)..50_000i128,
     ) {
         let env = Env::default();
         env.mock_all_auths();
@@ -332,7 +344,8 @@ proptest! {
         amm.try_initialize(&token_x_id, &token_y_id).unwrap().unwrap();
         let minted = amm.try_add_liquidity(&provider, &amount, &amount).unwrap().unwrap();
         let expected = integer_sqrt(amount * amount);
-        prop_assert_eq!(minted, expected);
+        // The provider gets sqrt(x * y) minus the locked minimum.
+        prop_assert_eq!(minted, expected - MINIMUM_LIQUIDITY);
         prop_assert_eq!(amm.total_supply(), expected);
     }
 
@@ -368,7 +381,7 @@ proptest! {
         f.amm.try_add_liquidity(&f.provider, &extra, &extra).unwrap().unwrap();
         let supply = f.amm.total_supply();
         let provider_lp = f.amm.lp_balance(&f.provider);
-        prop_assert_eq!(supply, provider_lp);
+        prop_assert_eq!(supply, provider_lp + MINIMUM_LIQUIDITY);
     }
 
     #[test]

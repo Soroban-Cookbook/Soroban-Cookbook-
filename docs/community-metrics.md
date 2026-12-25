@@ -79,7 +79,7 @@ Tracking metrics allows us to:
 | **CI Pass Rate** | % of workflow runs that complete green on `main` | 100% | Continuous |
 | **Test Coverage** | Workspace-wide line coverage (tarpaulin) | ≥ 90% | On every PR |
 | **Clippy Warnings** | Number of active clippy warnings on `main` | 0 | Continuous |
-| **WASM Build Success** | Whether `wasm32-unknown-unknown` target builds cleanly | 100% | Continuous |
+| **WASM Build Success** | Whether `wasm32v1-none` target builds cleanly | 100% | Continuous |
 | **New Examples per Quarter** | Net new example contracts added | ≥ 4 / quarter | Quarterly |
 | **Stale Docs** | Documentation pages not updated in > 6 months | 0 pages stale | Quarterly |
 

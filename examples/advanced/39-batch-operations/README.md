@@ -17,5 +17,5 @@ This advanced example demonstrates how to execute multiple state-changing operat
 
 ```bash
 cargo test -p batch-operations
-cargo build --target wasm32-unknown-unknown --release -p batch-operations
+cargo build --target wasm32v1-none --release -p batch-operations
 ```

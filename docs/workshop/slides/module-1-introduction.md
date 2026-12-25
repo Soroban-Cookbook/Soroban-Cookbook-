@@ -50,7 +50,7 @@ This workshop uses the **Soroban Cookbook** — a collection of 80+ smart contra
 What we need:
 
 1. **Rust** — compiler and toolchain
-2. **wasm32-unknown-unknown** — WebAssembly compilation target
+2. **wasm32v1-none** — WebAssembly compilation target
 3. **Stellar CLI** — build, deploy, and invoke contracts
 4. **Code editor** — VS Code with rust-analyzer recommended
 
@@ -74,7 +74,7 @@ Soroban requires Rust 1.74+. Run `rustup update stable` if older.
 # Step 2: Add WebAssembly Target
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # Verify
 rustup target list --installed | grep wasm32
@@ -174,7 +174,7 @@ impl HelloContract {
 
 ```bash
 # Build to WASM
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 
 # Run tests
 cargo test
@@ -214,7 +214,7 @@ Tests run natively (not WASM) via the Soroban test environment.
 - `soroban-sdk` provides all types and macros
 - `#[contract]` + `#[contractimpl]` define a contract
 - `Env` gives access to storage, events, and ledger
-- Build with `cargo build --target wasm32-unknown-unknown`
+- Build with `cargo build --target wasm32v1-none`
 - Test with `cargo test` using the built-in test env
 
 ---

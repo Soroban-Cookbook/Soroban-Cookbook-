@@ -98,7 +98,7 @@ cargo test
 
 # Build all NFT examples as WASM
 cargo build -p basic-nft -p nft-metadata-v2 -p nft-metadata-standards -p nft-marketplace \
-    --target wasm32-unknown-unknown --release
+    --target wasm32v1-none --release
 ```
 
 ---

@@ -19,7 +19,7 @@ We need a single, pinned Rust version so that:
 
 - Every contributor produces the same build artefacts
 - CI is deterministic and not affected by nightly regressions
-- The WASM target (`wasm32-unknown-unknown`) is always present
+- The WASM target (`wasm32v1-none`) is always present
 
 Several constraints apply:
 
@@ -35,7 +35,7 @@ Pin Rust to **1.96.0 (stable)** using a `rust-toolchain.toml` at the workspace r
 ```toml
 [toolchain]
 channel = "1.96.0"
-targets = ["wasm32-unknown-unknown"]
+targets = ["wasm32v1-none"]
 components = ["rust-src"]
 ```
 
@@ -49,7 +49,7 @@ components = ["rust-src"]
 **What is pinned:**
 
 - Compiler version: `1.96.0`
-- Target: `wasm32-unknown-unknown` (required for Soroban contract compilation)
+- Target: `wasm32v1-none` (required for Soroban contract compilation)
 - Component: `rust-src` (required for `-Z build-std` in WASM profiles)
 
 **Update policy:**
@@ -91,5 +91,5 @@ Verify compatibility after each SDK major version upgrade by running:
 ```bash
 rustup update 1.96.0
 cargo test --workspace
-cargo build --workspace --target wasm32-unknown-unknown --release
+cargo build --workspace --target wasm32v1-none --release
 ```

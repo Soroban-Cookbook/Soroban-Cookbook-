@@ -50,7 +50,7 @@ The active voting power of an address is calculated as:
 
 ```bash
 # Build the contract
-cargo build -p vote-delegation --target wasm32-unknown-unknown --release
+cargo build -p vote-delegation --target wasm32v1-none --release
 ```
 
 ---

@@ -34,7 +34,7 @@ A token contract demonstrating three common minting strategies:
 
 ```bash
 cd examples/tokens/02-minting-strategies
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

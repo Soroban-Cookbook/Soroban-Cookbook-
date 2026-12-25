@@ -24,7 +24,7 @@ This example is the **canonical staking pattern**. One other staking design exis
 
 ```bash
 cd examples/defi/07-staking-pool
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Test

@@ -1,6 +1,6 @@
 # Code Review Checklist
 
-This page mirrors the canonical checklist at [`docs/review-checklist.md`](../../../docs/review-checklist.md).
+This page mirrors the canonical checklist at [`docs/review-checklist.md`](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/review-checklist.md).
 
 Reviewers should work through each section and mark items **Pass**, **Fail**, or **N/A** in their review comment. A PR should have zero **Fail** marks before it merges.
 
@@ -14,7 +14,7 @@ Reviewers should work through each section and mark items **Pass**, **Fail**, or
 6. **Documentation** — SUMMARY.md, README, ADRs, mdbook build
 7. **Breaking Changes** — changelog and consumer updates
 
-For the full checklist with all items, see [docs/review-checklist.md](../../../docs/review-checklist.md).
+For the full checklist with all items, see [docs/review-checklist.md](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/review-checklist.md).
 
 ## Related Resources
 

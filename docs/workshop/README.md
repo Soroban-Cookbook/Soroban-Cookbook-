@@ -49,7 +49,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 
 # 2. Add the WebAssembly target
-rustup target add wasm32-unknown-unknown
+rustup target add wasm32v1-none
 
 # 3. Install the Stellar CLI (includes soroban)
 cargo install --locked stellar-cli --features opt
@@ -59,7 +59,7 @@ git clone https://github.com/Stellar-Cookbook/Soroban-Cookbook.git
 cd Soroban-Cookbook
 
 # 5. Verify the build
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 ## Materials

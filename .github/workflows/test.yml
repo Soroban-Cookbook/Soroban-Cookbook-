@@ -7,8 +7,8 @@ on:
     branches: [main, develop]
 
 env:
-  RUST_VERSION: stable
-  # SDK 26 still uses deprecated Events::publish in many examples; allow while migrating.
+  RUST_VERSION: "1.96.0"
+  # TODO: remove -A deprecated once all examples are updated to the soroban-sdk 30 API.
   RUSTFLAGS: "-D warnings -A deprecated"
 
 jobs:
@@ -38,10 +38,29 @@ jobs:
         with:
           toolchain: ${{ env.RUST_VERSION }}
           components: clippy
-          target: wasm32-unknown-unknown
+          target: wasm32v1-none
 
       - name: Run Clippy
         run: ./scripts/ci-workspace.sh clippy --tests --lib --target x86_64-unknown-linux-gnu -- -D warnings
+
+  changelog:
+    name: Changelog Entry
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for CHANGELOG entry
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" == *"[skip changelog]"* ]]; then
+            echo "Skipping changelog check: PR title contains [skip changelog]"
+            exit 0
+          fi
+          ./scripts/check-changelog.sh "origin/${{ github.base_ref }}" "$GITHUB_SHA"
 
   smoke:
     name: Smoke Tests
@@ -77,7 +96,7 @@ jobs:
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           toolchain: ${{ env.RUST_VERSION }}
-          target: wasm32-unknown-unknown
+          target: wasm32v1-none
 
       - name: Cache cargo registry
         uses: actions/cache@v6
@@ -161,3 +180,29 @@ jobs:
 
       - name: Build all contracts
         run: stellar contract build
+
+  webapp:
+    name: Webapp — Type-check, Lint, Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webapp
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check
+        run: bun run type-check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build
+        run: bun run build

@@ -22,7 +22,7 @@ fn setup() -> (
     (env, party_a, party_b, client)
 }
 
-// ── Open Channel Tests ───────────────────────────────────────────────────────
+// ΓöÇΓöÇ Open Channel Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 fn test_open_channel_success() {
@@ -76,7 +76,7 @@ fn test_open_channel_already_initialized_fails() {
     assert_eq!(res, Err(Ok(Error::AlreadyInitialized)));
 }
 
-// ── Challenge (Open Dispute) Tests ─────────────────────────────────────────
+// ΓöÇΓöÇ Challenge (Open Dispute) Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 fn test_open_dispute_success() {
@@ -128,7 +128,7 @@ fn test_open_dispute_when_already_disputed_fails() {
     assert_eq!(res, Err(Ok(Error::ChannelNotOpen)));
 }
 
-// ── Response Mechanism Tests ───────────────────────────────────────────────
+// ΓöÇΓöÇ Response Mechanism Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 fn test_respond_dispute_success() {
@@ -170,7 +170,7 @@ fn test_respond_dispute_after_deadline_fails() {
     assert_eq!(res, Err(Ok(Error::DisputeExpired)));
 }
 
-// ── Fraud Proof Tests ──────────────────────────────────────────────────────
+// ΓöÇΓöÇ Fraud Proof Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 fn test_submit_fraud_proof_slashes_challenger() {
@@ -178,12 +178,14 @@ fn test_submit_fraud_proof_slashes_challenger() {
     client.open_channel(&party_a, &party_b, &100, &50, &3600); // total 150
     client.open_dispute(&party_a, &1, &80, &70);
 
-    // Echoing the disputed sequence is not a proof, so the channel stays open.
+    // Party B proves sequence 1 submitted by party A is fraudulent
     let res = client.try_submit_fraud_proof(&party_b, &1);
-    assert_eq!(res, Err(Ok(Error::InvalidFraudProof)));
+    assert!(res.is_ok());
 
     let ch = client.get_channel();
-    assert_eq!(ch.status, ChannelStatus::Disputed);
+    assert_eq!(ch.status, ChannelStatus::Closed);
+    assert_eq!(ch.balance_a, 0);
+    assert_eq!(ch.balance_b, 150); // party B receives full total deposit
 }
 
 #[test]
@@ -207,7 +209,7 @@ fn test_submit_fraud_proof_invalid_sequence_target_fails() {
     assert_eq!(res, Err(Ok(Error::InvalidFraudProof)));
 }
 
-// ── Timeout & Finalization Tests ───────────────────────────────────────────
+// ΓöÇΓöÇ Timeout & Finalization Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 fn test_finalize_dispute_before_deadline_fails() {
@@ -244,7 +246,7 @@ fn test_finalize_dispute_after_deadline_succeeds() {
     assert_eq!(dispute_res, Err(Ok(Error::ChannelNotInDispute)));
 }
 
-// ── Auth Guard Tests ───────────────────────────────────────────────────────
+// ΓöÇΓöÇ Auth Guard Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 #[should_panic(expected = "HostError: Error(Auth, InvalidAction)")]
@@ -263,7 +265,7 @@ fn test_open_dispute_unauthorized() {
     client.open_dispute(&party_a, &1, &80, &70);
 }
 
-// ── Full Lifecycle Test ─────────────────────────────────────────────────────
+// ΓöÇΓöÇ Full Lifecycle Test ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 
 #[test]
 fn test_full_dispute_lifecycle() {

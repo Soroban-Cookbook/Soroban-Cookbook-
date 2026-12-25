@@ -380,4 +380,4 @@ GitHub issue [#963](https://github.com/Soroban-Corkbook/Soroban-Cookbook-/issues
 
 The same outcomes are summarized in [`CONTRIBUTING.md`](../CONTRIBUTING.md) and
 [`README.md`](../README.md), and the phase file
-[`phase 8 issues.md`](../phase%208%20issues.md) records the completion.
+[`docs/archive/phase 8 issues.md`](archive/phase%208%20issues.md) records the completion.
