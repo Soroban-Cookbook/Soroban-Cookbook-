@@ -1,12 +1,30 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { Globe, Palette, Languages } from "lucide-react";
 
 export default function PreferencesPage() {
   const timezoneId = useId();
   const themeId = useId();
   const languageId = useId();
+  const [timezone, setTimezone] = useState("UTC");
+  const [theme, setTheme] = useState("MATRIX_GREEN");
+  const [language, setLanguage] = useState("en");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("system-preferences");
+    if (!saved) return;
+    const preferences = JSON.parse(saved);
+    setTimezone(preferences.timezone ?? "UTC");
+    setTheme(preferences.theme ?? "MATRIX_GREEN");
+    setLanguage(preferences.language ?? "en");
+  }, []);
+
+  const savePreferences = () => {
+    localStorage.setItem("system-preferences", JSON.stringify({ timezone, theme, language }));
+    setMessage("PREFERENCES SAVED.");
+  };
 
   return (
     <div style={{ maxWidth: '600px' }}>
@@ -19,7 +37,7 @@ export default function PreferencesPage() {
           <h3 style={{ margin: 0 }}>TEMPORAL_ZONE</h3>
         </div>
         <span className="terminal-label">CURRENT_ZONE</span>
-        <select id={timezoneId}>
+        <select id={timezoneId} value={timezone} onChange={(event) => setTimezone(event.target.value)}>
           <option value="UTC">UTC (GMT+00:00)</option>
           <option value="EST">EST (GMT-05:00)</option>
           <option value="CET">CET (GMT+01:00)</option>
@@ -39,9 +57,9 @@ export default function PreferencesPage() {
         </div>
         <span className="terminal-label">ACTIVE_THEME</span>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
-          <button style={{ fontSize: '0.7rem' }}>MATRIX_GREEN</button>
-          <button style={{ fontSize: '0.7rem', color: '#ffb000', borderColor: '#ffb000' }}>AMBER_VT100</button>
-          <button style={{ fontSize: '0.7rem', color: '#fff', borderColor: '#222' }}>CLASSIC_MONO</button>
+          <button type="button" onClick={() => setTheme("MATRIX_GREEN")} style={{ fontSize: '0.7rem' }}>MATRIX_GREEN</button>
+          <button type="button" onClick={() => setTheme("AMBER_VT100")} style={{ fontSize: '0.7rem', color: '#ffb000', borderColor: '#ffb000' }}>AMBER_VT100</button>
+          <button type="button" onClick={() => setTheme("CLASSIC_MONO")} style={{ fontSize: '0.7rem', color: '#fff', borderColor: '#222' }}>CLASSIC_MONO</button>
         </div>
       </div>
 
@@ -52,15 +70,16 @@ export default function PreferencesPage() {
           <h3 style={{ margin: 0 }}>LINGUISTIC_CORE</h3>
         </div>
         <span className="terminal-label">SYSTEM_LANGUAGE</span>
-        <select id={languageId}>
+        <select id={languageId} value={language} onChange={(event) => setLanguage(event.target.value)}>
           <option value="en">ENGLISH (US-DEFAULT)</option>
           <option value="es">ESPAÑOL</option>
           <option value="fr">FRANÇAIS</option>
           <option value="de">DEUTSCH</option>
           <option value="ja">日本語</option>
         </select>
-        <button style={{ marginTop: '20px' }}>SAVE_PREFERENCES</button>
+        <button type="button" style={{ marginTop: '20px' }} onClick={savePreferences}>SAVE_PREFERENCES</button>
       </div>
+      {message && <p className="terminal-card glow-text" role="status">{message}</p>}
     </div>
   );
 }

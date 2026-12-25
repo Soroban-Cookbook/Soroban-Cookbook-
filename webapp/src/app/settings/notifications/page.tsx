@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, Mail, Smartphone, Globe } from "lucide-react";
 
 const NOTIFICATION_TYPES = [
@@ -15,6 +15,11 @@ export default function NotificationsPage() {
     security: true,
     marketing: false,
   });
+
+  useEffect(() => {
+    const saved = localStorage.getItem("notification-profile");
+    if (saved) setPrefs(JSON.parse(saved));
+  }, []);
 
   const toggle = (id: string) => {
     setPrefs(prev => ({ ...prev, [id as keyof typeof prev]: !prev[id as keyof typeof prev] }));
@@ -61,7 +66,13 @@ export default function NotificationsPage() {
       </div>
 
       <div style={{ marginTop: '30px', textAlign: 'right' }}>
-        <button className="glow-text">SAVE_NOTIFICATION_PROFILE</button>
+        <button
+          type="button"
+          className="glow-text"
+          onClick={() => localStorage.setItem("notification-profile", JSON.stringify(prefs))}
+        >
+          SAVE_NOTIFICATION_PROFILE
+        </button>
       </div>
     </div>
   );
