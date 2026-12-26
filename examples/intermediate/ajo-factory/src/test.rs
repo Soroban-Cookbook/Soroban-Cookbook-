@@ -6,6 +6,7 @@ use soroban_sdk::{symbol_short, testutils::Address as _, Address, Env};
 struct Fixture {
     env: Env,
     factory: AjoFactoryClient<'static>,
+    factory_id: Address,
     ajo_hash: BytesN<32>,
     savings_hash: BytesN<32>,
     escrow_hash: BytesN<32>,
@@ -29,6 +30,7 @@ fn setup() -> Fixture {
     Fixture {
         env,
         factory,
+        factory_id,
         ajo_hash,
         savings_hash,
         escrow_hash,
@@ -236,6 +238,64 @@ fn test_parameter_validation() {
         ),
         Err(Ok(FactoryError::InvalidDeadline))
     );
+}
+
+// ---------------------------------------------------------------------------
+// Paginated instance storage
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_list_instances_paginates_and_handles_out_of_range() {
+    let f = setup();
+
+    assert_eq!(f.factory.list_instances(&0, &10).len(), 0);
+    assert_eq!(f.factory.list_instances(&0, &0).len(), 0);
+    assert_eq!(f.factory.list_instances(&5, &10).len(), 0);
+}
+
+#[test]
+fn test_more_than_1800_deployments_are_recorded_without_vec_growth() {
+    let f = setup();
+    let creator = Address::generate(&f.env);
+    let deployed = Address::generate(&f.env);
+
+    // Exercise the same persistent-recording path that `create_instance` and
+    // `create_ajo` run after each deployment. The native test host cannot
+    // upload a Wasm module for the factory deployer, so the recording step is
+    // driven directly. This proves the storage model scales past the ~1800
+    // entry limit of the old single `Vec` in instance storage.
+    // Each deployment is its own invocation, as it is on-chain, so the host
+    // applies the normal per-transaction footprint limits to every write.
+    for index in 0..1801u32 {
+        let template_id = if index % 2 == 0 {
+            TEMPLATE_AJO
+        } else {
+            TEMPLATE_SAVINGS
+        };
+        let record = InstanceRecord {
+            address: deployed.clone(),
+            template_id,
+            creator: creator.clone(),
+        };
+        f.env.as_contract(&f.factory_id, || {
+            store_instance(&f.env, index, record);
+        });
+    }
+
+    // Paginated reads work at the end of the collection.
+    let first_page = f.factory.list_instances(&0, &100);
+    assert_eq!(first_page.len(), 100);
+    assert_eq!(first_page.get(0).unwrap().template_id, TEMPLATE_AJO);
+
+    let middle_page = f.factory.list_instances(&900, &10);
+    assert_eq!(middle_page.len(), 10);
+    assert_eq!(middle_page.get(0).unwrap().template_id, TEMPLATE_AJO);
+
+    let last_page = f.factory.list_instances(&1800, &100);
+    assert_eq!(last_page.len(), 1);
+    assert_eq!(last_page.get(0).unwrap().template_id, TEMPLATE_AJO);
+
+    assert_eq!(f.factory.list_instances(&1801, &100).len(), 0);
 }
 
 #[test]

@@ -19,6 +19,27 @@ fees disabled for existing integrations.
 - Template-specific parameter validation before deployment
 - Instance tracking with template ID, version, deployed address, and creator
 
+## Instance storage and pagination
+
+Deployed instances are not kept in a single `Vec` in instance storage. Each
+deployment is stored as its own entry in persistent storage under
+`FactoryDataKey::Instance(index)`, and a `DeploymentCount: u32` counter in
+instance storage tracks the next index. This avoids the 64 KiB per-entry limit
+that would make the factory stop accepting deployments after roughly 1,800
+instances.
+
+Read instances in pages with `list_instances(offset, limit)`:
+
+```rust
+let page = factory_client.list_instances(&0, &50);
+```
+
+`offset` is zero-based. A zero `limit` or an `offset` past the end returns an
+empty `Vec`. The legacy `get_deployed_instances()` and `get_deployed_ajos()`
+functions remain for backward compatibility and read from the indexed records;
+new integrations should use `list_instances` so large collections do not need
+to be loaded in one call.
+
 ## Template IDs
 
 | Template | Parameter Variant | Validation |
