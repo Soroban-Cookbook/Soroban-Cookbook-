@@ -147,7 +147,7 @@ ecosystem. Supporting activities:
 | --- | --- | --- |
 | Monthly community call | Shared agenda, demos, Q&A | [GOVERNANCE/](../GOVERNANCE/) |
 | Documentation reviews | Keep external docs consistent with the cookbook | Open an issue tagged `documentation` |
-| Example sponsorship | Help first-time contributors ship an example | [Ways to Contribute](../CONTRIBUTING.md#-ways-to-contribute) |
+| Example sponsorship | Help first-time contributors ship an example | [Ways to Contribute](../docs/contributing/pull-requests.md) |
 | Office hours | Unblock contributors live | [Stellar Discord `#soroban`](https://discord.gg/stellardev) |
 | Contributor recognition | Credit contribution work | [Recognition System](./recognition-system.md) |
 | Health metrics | Track growth and friction | [Community Dashboard](./community-dashboard.md) |

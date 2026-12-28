@@ -38,7 +38,7 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)
 
 Run `make help` from the repository root for the common tasks (`make test`,
 `make lint`, `make build`, `make book`, `make clean`). See
-[CONTRIBUTING.md â†’ Local Development](CONTRIBUTING.md#ï¸-local-development).
+[Local Development Guide](docs/contributing/code-style.md#-local-development).
 
 ## Install
 
