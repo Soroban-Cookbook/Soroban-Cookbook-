@@ -1,6 +1,6 @@
 # Beacon Proxy Factory
 
-> **Beacon Proxy vs. Beacon Proxy Factory:** [`02-beacon-proxy`](../02-beacon-proxy/) shows a single beacon proxy contract deployed directly. This example (`23-beacon-proxy-factory`) builds on the same beacon mechanism but adds a factory that deploys and tracks many beacon proxies. Use the single beacon pattern when you manage one proxy; use this factory pattern when you need to deploy and batch-upgrade a fleet of proxies. Both implement the same delegation logic, so bug fixes must be applied to both examples (see [CONTRIBUTING.md](../../../CONTRIBUTING.md#keeping-beacon-proxy-examples-in-sync)).
+> **Beacon Proxy vs. Beacon Proxy Factory:** [`02-beacon-proxy`](../02-beacon-proxy/) shows a single beacon proxy contract deployed directly. This example (`23-beacon-proxy-factory`) builds on the same beacon mechanism but adds a factory that deploys and tracks many beacon proxies. Use the single beacon pattern when you manage one proxy; use this factory pattern when you need to deploy and batch-upgrade a fleet of proxies. Both implement the same delegation logic, so bug fixes must be applied to both examples (see [CONTRIBUTING.md](../../../docs/contributing/pull-requests.md)).
 
 Factory-managed beacon proxies with shared upgrades. One beacon controls many proxy instances.
 
