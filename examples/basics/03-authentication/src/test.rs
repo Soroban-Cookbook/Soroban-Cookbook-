@@ -2,8 +2,8 @@
 use super::*;
 use soroban_sdk::{
     symbol_short,
-    testutils::{Address as _, Ledger},
-    vec, Env,
+    testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke},
+    vec, Env, IntoVal,
 };
 
 // ---------------------------------------------------------------------------
@@ -50,12 +50,15 @@ fn test_admin_action_doubles_value() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #2)")]
-fn test_admin_action_non_admin_fails() {
+fn test_admin_action_non_admin_returns_not_admin() {
+    // Proves a mocked non-admin signer receives the exact NotAdmin contract error.
     let env = Env::default();
     let (client, _admin) = setup_initialized(&env);
     let attacker = Address::generate(&env);
-    client.admin_action(&attacker, &10);
+    assert_eq!(
+        client.try_admin_action(&attacker, &10),
+        Err(Ok(AuthError::NotAdmin))
+    );
 }
 
 #[test]
@@ -561,6 +564,68 @@ fn test_transfer_negative_or_zero_amount_fails() {
 }
 
 #[test]
+fn test_transfer_max_amount_succeeds() {
+    // Proves the largest positive i128 amount can be transferred without overflow.
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let sender = Address::generate(&env);
+    let recipient = Address::generate(&env);
+
+    client.set_balance(&admin, &sender, &i128::MAX);
+    client.transfer(&sender, &recipient, &i128::MAX);
+
+    assert_eq!(client.get_balance(&sender), 0);
+    assert_eq!(client.get_balance(&recipient), i128::MAX);
+}
+
+#[test]
+fn test_transfer_recipient_overflow_preserves_balances() {
+    // Proves recipient overflow returns Unauthorized without debiting the sender.
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let sender = Address::generate(&env);
+    let recipient = Address::generate(&env);
+
+    client.set_balance(&admin, &sender, &1);
+    client.set_balance(&admin, &recipient, &i128::MAX);
+
+    assert_eq!(
+        client.try_transfer(&sender, &recipient, &1),
+        Err(Ok(AuthError::Unauthorized))
+    );
+    assert_eq!(client.get_balance(&sender), 1);
+    assert_eq!(client.get_balance(&recipient), i128::MAX);
+}
+
+#[test]
+fn test_transfer_rejects_wrong_signer() {
+    // Proves a different address cannot authorize a transfer for the account owner.
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let sender = Address::generate(&env);
+    let recipient = Address::generate(&env);
+    let attacker = Address::generate(&env);
+    client.set_balance(&admin, &sender, &100);
+
+    env.set_auths(&[MockAuth {
+        address: &attacker,
+        invoke: &MockAuthInvoke {
+            contract: &client.address,
+            fn_name: "transfer",
+            args: (&sender, &recipient, &10i128).into_val(&env),
+            sub_invokes: &[],
+        },
+    }
+    .into()]);
+
+    assert!(matches!(
+        client.try_transfer(&sender, &recipient, &10),
+        Err(Err(_))
+    ));
+    assert_eq!(client.get_balance(&sender), 100);
+}
+
+#[test]
 fn test_approve_negative_or_zero_amount_fails() {
     let env = Env::default();
     let (client, _admin) = setup_initialized(&env);
@@ -572,6 +637,62 @@ fn test_approve_negative_or_zero_amount_fails() {
 
     let res_neg = client.try_approve(&owner, &spender, &-50);
     assert_eq!(res_neg, Err(Ok(AuthError::InvalidAmount)));
+}
+
+#[test]
+fn test_transfer_from_max_amount_succeeds() {
+    // Proves the maximum balance and allowance can be consumed in one transfer.
+    let env = Env::default();
+    let (client, admin) = setup_initialized(&env);
+    let owner = Address::generate(&env);
+    let spender = Address::generate(&env);
+    let recipient = Address::generate(&env);
+
+    client.set_balance(&admin, &owner, &i128::MAX);
+    client.approve(&owner, &spender, &i128::MAX);
+    client.transfer_from(&spender, &owner, &recipient, &i128::MAX);
+
+    assert_eq!(client.get_balance(&owner), 0);
+    assert_eq!(client.get_balance(&recipient), i128::MAX);
+}
+
+#[test]
+fn test_multi_sig_empty_signer_list_returns_value() {
+    // Proves an empty signer list adds no signers to the returned value.
+    let env = Env::default();
+    let contract_id = env.register_contract(None, AuthContract);
+    let client = AuthContractClient::new(&env, &contract_id);
+    env.mock_all_auths();
+
+    assert_eq!(client.multi_sig_action(&vec![&env], &10), 10);
+}
+
+#[test]
+fn test_secure_operation_rejects_wrong_signer() {
+    // Proves a different address cannot authorize a secure operation for the user.
+    let env = Env::default();
+    let contract_id = env.register_contract(None, AuthContract);
+    let client = AuthContractClient::new(&env, &contract_id);
+    env.mock_all_auths();
+    let user = Address::generate(&env);
+    let attacker = Address::generate(&env);
+    let operation = symbol_short!("action");
+
+    env.set_auths(&[MockAuth {
+        address: &attacker,
+        invoke: &MockAuthInvoke {
+            contract: &client.address,
+            fn_name: "secure_operation",
+            args: (&user, &operation).into_val(&env),
+            sub_invokes: &[],
+        },
+    }
+    .into()]);
+
+    assert!(matches!(
+        client.try_secure_operation(&user, &operation),
+        Err(Err(_))
+    ));
 }
 
 #[test]

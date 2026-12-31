@@ -52,3 +52,11 @@ This is the **final step** in the [upgrade patterns learning path](../README.md#
 - Complex storage restructuring
 
 See the [advanced examples README](../README.md) for the full upgrade patterns learning path.
+
+## Running the tests
+
+```bash
+cargo test -p upgrade-patterns
+```
+
+The tests cover initialization and admin guards, rejection of double initialization, versioned storage migrations and double-migration rejection, direct upgrades, post-upgrade initialization, and deployer authorization for upgrade guards.

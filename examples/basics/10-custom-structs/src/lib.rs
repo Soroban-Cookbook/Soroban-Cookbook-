@@ -28,7 +28,7 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, vec, Address, Env, String,
-    Vec,
+    ToXdr, Vec,
 };
 
 // ---------------------------------------------------------------------------
@@ -489,6 +489,26 @@ impl CustomStructsContract {
             last_updated: env.ledger().timestamp(),
         };
 
+        // Keep an owner-to-name index so `get_user_portfolios` can return the
+        // portfolios created for this owner.
+        let names_key = (symbol_short!("portname"), owner.clone());
+        let mut names: Vec<String> = env
+            .storage()
+            .instance()
+            .get(&names_key)
+            .unwrap_or_else(|| Vec::new(&env));
+        let mut already_indexed = false;
+        for existing_name in names.iter() {
+            if existing_name == name {
+                already_indexed = true;
+                break;
+            }
+        }
+        if !already_indexed {
+            names.push_back(name.clone());
+            env.storage().instance().set(&names_key, &names);
+        }
+
         // Store the portfolio
         env.storage()
             .instance()
@@ -627,7 +647,10 @@ impl CustomStructsContract {
     }
 
     /// Demonstrate struct serialization
-    pub fn serialize_struct(env: Env, profile: UserProfile) -> Result<i32, ContractError> {
+    pub fn serialize_struct(
+        env: Env,
+        profile: UserProfile,
+    ) -> Result<soroban_sdk::BytesN<32>, ContractError> {
         // In Soroban, structs are automatically serialized when stored
         // This function demonstrates the concept by storing and retrieving
 
@@ -636,7 +659,7 @@ impl CustomStructsContract {
         env.storage().instance().set(&temp_key, &profile);
 
         // Retrieve and convert to bytes (conceptual)
-        let _retrieved: UserProfile = env
+        let retrieved: UserProfile = env
             .storage()
             .instance()
             .get(&temp_key)
@@ -645,8 +668,9 @@ impl CustomStructsContract {
         // Clean up
         env.storage().instance().remove(&temp_key);
 
-        // Return a simple hash representation (in real implementation, you'd use proper serialization)
-        Ok(12345) // Placeholder
+        // Hash the retrieved value's XDR so the result reflects the serialized struct.
+        let xdr = retrieved.to_xdr(&env);
+        Ok(env.crypto().sha256(&xdr))
     }
 
     /// Demonstrate struct validation
@@ -670,10 +694,12 @@ impl CustomStructsContract {
     }
 
     /// Get all portfolios for a user
-    pub fn get_user_portfolios(env: Env, _owner: Address) -> Result<Vec<String>, ContractError> {
-        // This is a simplified implementation
-        // In a real contract, you'd maintain an index of user portfolios
-        Ok(Vec::new(&env))
+    pub fn get_user_portfolios(env: Env, owner: Address) -> Result<Vec<String>, ContractError> {
+        Ok(env
+            .storage()
+            .instance()
+            .get(&(symbol_short!("portname"), owner))
+            .unwrap_or_else(|| Vec::new(&env)))
     }
 
     /// Calculate portfolio value

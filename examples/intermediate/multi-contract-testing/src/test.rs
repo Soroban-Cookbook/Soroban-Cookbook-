@@ -36,7 +36,7 @@ fn test_register_multiple_contracts() {
     env.mock_all_auths();
 
     let admin = Address::generate(&env);
-    treasury.initialize(&admin);
+    treasury.init_treasury(&admin);
 
     let voters = vec![&env, Address::generate(&env)];
     governance.initialize(&treasury_id, &voters, &1);
@@ -64,7 +64,7 @@ fn test_cross_contract_call_with_state_verification() {
     let governance = GovernanceClient::new(&env, &governance_id);
 
     // Initialize treasury with governance as admin
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     // Setup voters
     let voter1 = Address::generate(&env);
@@ -124,7 +124,7 @@ fn test_cross_contract_call_failure_handling() {
     let governance = GovernanceClient::new(&env, &governance_id);
 
     // Initialize with governance as treasury admin
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     let voter1 = Address::generate(&env);
     let voters = vec![&env, voter1.clone()];
@@ -163,7 +163,7 @@ fn test_mock_all_auths_pattern() {
     let treasury = TreasuryClient::new(&env, &treasury_id);
 
     let admin = Address::generate(&env);
-    treasury.initialize(&admin);
+    treasury.init_treasury(&admin);
 
     // With mock_all_auths(), we can call methods requiring auth
     // without setting up specific auth contexts
@@ -188,7 +188,7 @@ fn test_mock_all_auths_complex_workflow() {
     let treasury = TreasuryClient::new(&env, &treasury_id);
     let governance = GovernanceClient::new(&env, &governance_id);
 
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     let voter1 = Address::generate(&env);
     let voter2 = Address::generate(&env);
@@ -241,7 +241,7 @@ fn test_targeted_mock_auths() {
 
     // Mock authorization for ONLY the initialize call
     env.mock_auths(&[]);
-    treasury.initialize(&admin);
+    treasury.init_treasury(&admin);
 
     // Now mock authorization for a specific depositor
     let depositor = Address::generate(&env);
@@ -287,7 +287,7 @@ fn test_cross_contract_with_targeted_auth() {
 
     // Initialize both contracts
     env.mock_all_auths();
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     let voter1 = Address::generate(&env);
     let voters = vec![&env, voter1.clone()];
@@ -336,7 +336,7 @@ fn test_verify_authorization_calls() {
     let treasury = TreasuryClient::new(&env, &treasury_id);
     let governance = GovernanceClient::new(&env, &governance_id);
 
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     let voter1 = Address::generate(&env);
     let voters = vec![&env, voter1.clone()];
@@ -391,7 +391,7 @@ fn test_unauthorized_cross_contract_call() {
 
     // Initialize treasury with a DIFFERENT admin (not governance)
     let other_admin = Address::generate(&env);
-    treasury.initialize(&other_admin);
+    treasury.init_treasury(&other_admin);
 
     let voter1 = Address::generate(&env);
     let voters = vec![&env, voter1.clone()];
@@ -426,7 +426,7 @@ fn test_multi_voter_threshold() {
     let treasury = TreasuryClient::new(&env, &treasury_id);
     let governance = GovernanceClient::new(&env, &governance_id);
 
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     // Create 5 voters with threshold of 3
     let voter1 = Address::generate(&env);
@@ -481,7 +481,7 @@ fn test_double_voting_prevention() {
     let treasury = TreasuryClient::new(&env, &treasury_id);
     let governance = GovernanceClient::new(&env, &governance_id);
 
-    treasury.initialize(&governance_id);
+    treasury.init_treasury(&governance_id);
 
     let voter1 = Address::generate(&env);
     let voters = vec![&env, voter1.clone()];
@@ -516,8 +516,8 @@ fn test_contract_state_isolation() {
     let admin1 = Address::generate(&env);
     let admin2 = Address::generate(&env);
 
-    treasury1.initialize(&admin1);
-    treasury2.initialize(&admin2);
+    treasury1.init_treasury(&admin1);
+    treasury2.init_treasury(&admin2);
 
     // Deposit different amounts
     let depositor = Address::generate(&env);

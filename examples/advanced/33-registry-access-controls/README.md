@@ -38,3 +38,11 @@ See `src/lib.rs` for the contract and `src/test.rs` for tests.
 - [05-hierarchical-access-control](../05-hierarchical-access-control/) — Advanced RBAC with permission inheritance
 - [02-role-based-access-control](../../intermediate/02-role-based-access-control/) — Simple RBAC with numeric hierarchy
 - [29-merkle-whitelist](../29-merkle-whitelist/) — Alternative whitelist approach using Merkle proofs
+
+## Running the tests
+
+```bash
+cargo test -p registry-access-controls
+```
+
+The tests cover whitelisting and registration, rejection of non-contract addresses and unwhitelisted callers, fee enforcement, and the dispute and owner-removal flow.

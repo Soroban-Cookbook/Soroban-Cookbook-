@@ -28,7 +28,7 @@ pub struct Treasury;
 #[contractimpl]
 impl Treasury {
     /// Initialize the treasury with an admin address
-    pub fn initialize(env: Env, admin: Address) -> Result<(), TreasuryError> {
+    pub fn init_treasury(env: Env, admin: Address) -> Result<(), TreasuryError> {
         if env.storage().instance().has(&DataKey::Admin) {
             return Err(TreasuryError::AlreadyInitialized);
         }

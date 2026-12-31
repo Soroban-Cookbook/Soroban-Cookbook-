@@ -1,5 +1,5 @@
 name: Example Request
-description: Request a new example to be added to the cookbook
+description: Request a new Soroban contract example to be added to the cookbook
 title: "[Example Request]: "
 labels: ["example-request", "enhancement"]
 body:
@@ -50,7 +50,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: What should this example demonstrate? What concepts or patterns should it cover?
+      description: Provide a clear and concise description of the example and the specific Soroban concepts or patterns it should demonstrate
       placeholder: |
         This example should demonstrate...
         It would cover topics like...
@@ -61,7 +61,7 @@ body:
     id: use-case
     attributes:
       label: Real-World Use Case
-      description: What real-world problem does this solve? How would developers use this?
+      description: Why is this example needed? Describe the real-world problem it solves and how it benefits developers in the Soroban ecosystem.
       placeholder: |
         A developer building a DAO would use this to...
         This pattern is commonly needed when...
@@ -101,7 +101,7 @@ body:
     id: additional-context
     attributes:
       label: Additional Context
-      description: Any other information that would help us build this example?
+      description: Any other context, technical requirements, or references that would help us build this example?
       placeholder: Add any other context, diagrams, or screenshots here
 
   - type: checkboxes

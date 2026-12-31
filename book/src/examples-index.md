@@ -442,6 +442,39 @@ pub fn get_proposal(env: Env, proposal_id: u32) -> Option<Proposal>
 // Code snippet coming soon
 ```
 
+### Event Aggregation
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/event-aggregation)
+
+Batch multiple actions into a single emitted event to reduce per-event overhead.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### Event Subscriptions
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/event-subscriptions)
+
+Push-style subscription hub delivering matching event notifications to subscriber contracts.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### Lazy Loading
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/lazy-loading)
+
+Load only the data a call needs and cache repeated reads to cut storage costs.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
 ## Advanced
 
 ### 01 Multi Party Auth
@@ -591,6 +624,138 @@ let addr = diamond.facet_address(&selector); // Fallback dispatch
 // Code snippet coming soon
 ```
 
+### 29 Merkle Whitelist
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/29-merkle-whitelist)
+
+Merkle-tree whitelist with governance, fee enforcement, and dispute handling.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 30 Permit Pattern
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/30-permit-pattern)
+
+EIP-2612-style permit approvals using off-chain signatures and expiration ledgers.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 34 State Channel Disputes
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/34-state-channel-disputes)
+
+State channel dispute resolution with challenges, responses, timeouts, and fraud proofs.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 35 Gas Optimization
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/35-gas-optimization)
+
+Twelve Soroban gas-optimization techniques demonstrated through token transfer patterns.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 36 Price Oracle
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/36-price-oracle)
+
+Price oracle with updater management, median aggregation, staleness checks, and TWAP.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 37 Beacon Management
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/37-beacon-management)
+
+Versioned beacon management with multiple implementations and rollback support.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 39 Batch Operations
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/39-batch-operations)
+
+Atomic and partial batch execution of multiple state-changing operations in one call.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 40 Computation Optimization
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/40-computation-optimization)
+
+Side-by-side naive and optimized algorithms, loops, and caching patterns.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 41 Gas Reporter
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/41-gas-reporter)
+
+Utility for measuring Soroban gas usage in tests and CI.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 42 Multicall
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/42-multicall)
+
+Batch cross-contract calls in one transaction with all-or-nothing or per-call failure handling.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 43 Payment Channels
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/43-payment-channels)
+
+Payment channels with off-chain updates and immediate on-chain settlement.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 44 Off-chain Signatures
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/44-off-chain-signatures)
+
+Verify ed25519 and secp256k1 off-chain signatures for approval and credit flows.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
 ## Defi
 
 ### 01 Simple Swap
@@ -732,6 +897,28 @@ fn set_reward_rate(env: Env, pool_id: u32, new_rate: i128);
 fn set_pool_active(env: Env, pool_id: u32, active: bool);
 ```
 
+### 14 Automatic Snapshot Triggers
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/14-automatic-snapshot-triggers)
+
+Time- and event-based reserve snapshots with pruning for DeFi contracts.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 15 Reward Strategies
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/defi/15-reward-strategies)
+
+Linear, exponential-decay, and performance-based reward distribution strategies.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
 ## Nfts
 
 ### 01 Basic Nft
@@ -769,6 +956,17 @@ pub fn initialize(
 
 ### 02 Nft Metadata
 [View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nfts/02-nft-metadata)
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 05 Automatic Snapshot Triggers
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/nfts/05-automatic-snapshot-triggers)
+
+Time- and event-based ownership snapshots with pruning for NFT contracts.
 
 [Live Demo](https://soroban.stellar.org/docs)
 
@@ -917,3 +1115,112 @@ pub fn wrap(env: Env, user: Address, amount: i128) -> Result<i128, WrapperError>
 }
 ```
 
+### 01 Vesting Management
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/01-vesting-management)
+
+Secure token vesting with cliffs, revocation, and isolated multi-beneficiary schedules.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 02 Minting Strategies
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/02-minting-strategies)
+
+Fixed-cap, unlimited, and scheduled token minting strategies.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 03 Pausable Token
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/03-pausable-token)
+
+SEP-41-style token whose transfers, approvals, minting, and burning can be paused.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 04 Snapshot Token
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/04-snapshot-token)
+
+Fungible token that records historical balance snapshots for governance voting.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 05 Vesting
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/05-vesting)
+
+Linear token vesting with cliff periods and beneficiary claims.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 06 Reward Token
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/06-reward-token)
+
+Token with independent reward pools that holders can accrue and claim from.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 10 Automatic Snapshot Triggers
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/10-automatic-snapshot-triggers)
+
+Time- and event-based token balance snapshots with storage pruning.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 10 Custom Token
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/10-custom-token)
+
+SEP-41 token with multi-sig transfers and pause controls.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### 10 Pausable Permissions
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/10-pausable-permissions)
+
+Composable pauser-role, multi-sig, and time-limited pause mechanisms.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```
+
+### Token Lock
+[View Source](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens/token-lock)
+
+Time-based token lock ledger with per-user lock schedules and unlocking.
+
+[Live Demo](https://soroban.stellar.org/docs)
+
+```rust
+// Code snippet coming soon
+```

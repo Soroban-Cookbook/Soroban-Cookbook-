@@ -377,7 +377,7 @@ fn test_serialization() {
         created_at: env.ledger().timestamp(),
     };
 
-    assert_eq!(client.serialize_struct(&profile), 12345);
+    assert_eq!(client.serialize_struct(&profile).len(), 32);
 }
 
 #[test]

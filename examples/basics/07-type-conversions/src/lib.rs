@@ -119,9 +119,13 @@ impl TypeConversionsContract {
         }
 
         if to_symbol {
-            // Convert String to Symbol (limited to 32 chars)
-            // We need to convert String to &str first
-            let input_str = "hello"; // Simplified for demo - in real code you'd extract from String
+            // Convert the host String bytes into the fixed buffer expected by
+            // `Symbol::new`. Symbols are limited to 32 bytes.
+            let len = input.len() as usize;
+            let mut buffer = [0u8; 32];
+            input.copy_into_slice(&mut buffer[..len]);
+            let input_str = core::str::from_utf8(&buffer[..len])
+                .unwrap_or_else(|_| panic!("InvalidStringFormat"));
             let symbol = Symbol::new(&env, input_str);
             (input, symbol)
         } else {

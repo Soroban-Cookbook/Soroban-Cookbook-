@@ -160,9 +160,9 @@ Proxy pattern that delegates calls to an implementation contract. Admin can swap
 Splits contract logic across multiple facet contracts, each responsible for a subset of functions. A diamond proxy routes calls to the appropriate facet, enabling granular upgrades and modular architecture.
 
 **Examples:**
-- **[38-diamond-pattern](../examples/advanced/38-diamond-pattern/)** â€” Canonical EIP-2535 adaptation with full diamond-cut operations (Add/Replace/Remove) and diamond-loupe introspection
+- **[38-diamond-pattern](../examples/advanced/38-diamond-pattern.md)** â€” Canonical EIP-2535 adaptation with full diamond-cut operations (Add/Replace/Remove) and diamond-loupe introspection
 - **[05-diamond-security](../examples/advanced/05-diamond-security/)** â€” Security-hardened variant demonstrating access control per facet, interface verification, and storage collision prevention
-- **[05-diamond-facets](../examples/advanced/05-diamond-facets/)** â€” Router orchestration patterns showing atomic cross-facet operations
+- **[18-diamond-facets](../examples/advanced/18-diamond-facets.md)** â€” Router orchestration patterns showing atomic cross-facet operations
 
 ### Architecture Decisions
 - **Facet-selector mapping** stored in the diamond for O(1) dispatch.

@@ -52,4 +52,4 @@ Start in [`examples/tokens/`](https://github.com/Soroban-Cookbook/Soroban-Cookbo
 - **Allowance expiry:** an expired allowance must be treated as zero, and `approve` replaces the previous allowance rather than adding to it. Keep the contract, client, and tests consistent about the expiry unit, and test behavior immediately after the expiry passes.
 - **Authorization:** every movement needs the right `require_auth`—`from` for `transfer`, `spender` for `transfer_from` and `burn_from`, and the admin for privileged operations. Guard initialization against front-running, verify admin equality, and reserve `mock_all_auths()` for tests.
 
-**Next steps:** build the [SEP-41 Token example](../examples/tokens/01-sep41-token.md), then read [Testing](../guides/testing.md) and [RPC Methods](../api-reference/rpc-methods.md).
+For patterns and architectural guidance, see the [Token Patterns Guide](../docs/nft-patterns.md) and the [Token Security Checklist](../docs/token-security-checklist.md).

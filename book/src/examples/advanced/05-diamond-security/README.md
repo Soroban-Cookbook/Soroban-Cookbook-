@@ -1,6 +1,6 @@
 # Diamond Security
 
-This example demonstrates a security-hardened variant of the Diamond Pattern. Where the [canonical Diamond Pattern](../../38-diamond-pattern.md) focuses on upgrade mechanics, this variant focuses on the security controls that every production diamond deployment needs.
+This example demonstrates a security-hardened variant of the Diamond Pattern. Where the [canonical Diamond Pattern](../38-diamond-pattern.md) focuses on upgrade mechanics, this variant focuses on the security controls that every production diamond deployment needs.
 
 **Location:** `examples/advanced/05-diamond-security/`
 
@@ -127,9 +127,9 @@ fn require_unpaused(env: &Env) {
 
 | Example | Focus |
 |---------|-------|
-| [38-diamond-pattern](../../38-diamond-pattern.md) | Canonical diamond-cut and loupe operations |
-| [19-diamond-security](../../19-diamond-security.md) | This example — security controls |
-| [18-diamond-facets](../../18-diamond-facets.md) | Router orchestration, cross-facet atomic ops |
+| [38-diamond-pattern](../38-diamond-pattern.md) | Canonical diamond-cut and loupe operations |
+| [19-diamond-security](../19-diamond-security.md) | This example — security controls |
+| [18-diamond-facets](../18-diamond-facets.md) | Router orchestration, cross-facet atomic ops |
 
 ---
 
@@ -144,7 +144,7 @@ cargo test
 
 ## Further Reading
 
-- [Diamond Pattern (canonical)](../../38-diamond-pattern.md)
-- [Advanced Patterns Guide](../../../../docs/advanced-patterns.md) — §7 covers the Diamond Pattern in depth
-- [Architecture Guide](../../../../docs/architecture-guide.md) — upgradability strategies
-- [ADR-006: Guard Contract Upgrades](../../../../book/src/adr/006-guard-contract-upgrades.md)
+- [Diamond Pattern (canonical)](../38-diamond-pattern.md)
+- [Advanced Patterns Guide](../../../docs/advanced-patterns.md) — §7 covers the Diamond Pattern in depth
+- [Architecture Guide](../../../docs/architecture-guide.md) — upgradability strategies
+- [ADR-006: Guard Contract Upgrades](../../../adr/006-guard-contract-upgrades.md)

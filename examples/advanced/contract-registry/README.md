@@ -19,3 +19,11 @@ Additional query/cleanup APIs (added as part of the #771 wave):
 
 - `count()` — total registered entries, for paging off-chain tooling.
 - `deregister(name)` — remove an entry and its category-index membership.
+
+## Running the tests
+
+```bash
+cargo test -p contract-registry
+```
+
+The tests cover registering and querying entries, duplicate registration rejection, count tracking, deregistration with category-index updates, and unknown-entry errors.

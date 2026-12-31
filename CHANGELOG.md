@@ -20,6 +20,10 @@ affect learners, such as a CI-only refactor.
 
 ### Added
 
+- Expanded hello-world and authentication example test coverage for edge-case
+  inputs and mocked signer authorization. These test-only additions do not
+  change the example contract APIs.
+
 - This changelog, plus the CI job that enforces changelog entries on
   contract-code changes, the matching checklist items in the pull request
   template and `docs/review-checklist.md`, and the "Changelog Entries" section
