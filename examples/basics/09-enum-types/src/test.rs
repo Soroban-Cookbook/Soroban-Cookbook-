@@ -154,79 +154,118 @@ fn test_operation_execution() {
     env.as_contract(&contract_id, || {
         EnumContract::set_user_role(env.clone(), user1.clone(), user2.clone(), UserRole::User)
             .unwrap();
+        EnumContract::set_balance(env.clone(), user2.clone(), 100_000).unwrap();
     });
 
-    // Test transfer operation
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Transfer, 100, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Success));
+    env.as_contract(&contract_id, || {
+        // Test transfer operation
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Transfer,
+            100,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Success));
 
-    // Test deposit operation
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Deposit, 1000, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Success));
+        // Test deposit operation
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Deposit,
+            1000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Success));
 
-    // Test withdraw operation
-    let result = EnumContract::execute_operation(
-        env.clone(),
-        TransactionType::Withdraw,
-        5000,
-        user2.clone(),
-    );
-    assert_eq!(result, Ok(ValidationResult::Success));
+        // Test withdraw operation
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Withdraw,
+            5000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Success));
 
-    // Test mint operation
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Mint, 500000, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Success));
+        // Test mint operation
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Mint,
+            500000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Success));
 
-    // Test burn operation
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Burn, 250000, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Success));
+        // Test burn operation
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Burn,
+            250000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Success));
 
-    // Test invalid amount (zero)
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Transfer, 0, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test invalid amount (zero)
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Transfer,
+            0,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
 
-    // Test invalid amount (negative)
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Transfer, -1, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test invalid amount (negative)
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Transfer,
+            -1,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
 
-    // Test amount over limit for transfer
-    let result = EnumContract::execute_operation(
-        env.clone(),
-        TransactionType::Transfer,
-        1500,
-        user2.clone(),
-    );
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test amount over limit for transfer
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Transfer,
+            1500,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
 
-    // Test amount over limit for deposit
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Deposit, 6000, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test amount over limit for deposit
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Deposit,
+            6000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
 
-    // Test amount over limit for withdraw
-    let result = EnumContract::execute_operation(
-        env.clone(),
-        TransactionType::Withdraw,
-        15000,
-        user2.clone(),
-    );
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test amount over limit for withdraw
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Withdraw,
+            15000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
 
-    // Test amount over limit for mint
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Mint, 2000000, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test amount over limit for mint
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Mint,
+            2000000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
 
-    // Test amount over limit for burn
-    let result =
-        EnumContract::execute_operation(env.clone(), TransactionType::Burn, 750000, user2.clone());
-    assert_eq!(result, Ok(ValidationResult::Failure));
+        // Test amount over limit for burn
+        let result = EnumContract::execute_operation(
+            env.clone(),
+            TransactionType::Burn,
+            750000,
+            user2.clone(),
+        );
+        assert_eq!(result, Ok(ValidationResult::Failure));
+    });
 }
 
 #[test]
@@ -385,11 +424,14 @@ fn test_comprehensive_workflow() {
         (TransactionType::Burn, 50000, ValidationResult::Success),
     ];
 
-    for (op_type, amount, expected) in operations.iter() {
-        let result =
-            EnumContract::execute_operation(env.clone(), op_type, amount, recipient.clone());
-        assert_eq!(result, Ok(expected));
-    }
+    env.as_contract(&contract_id, || {
+        EnumContract::set_balance(env.clone(), recipient.clone(), 10_000).unwrap();
+        for (op_type, amount, expected) in operations.iter() {
+            let result =
+                EnumContract::execute_operation(env.clone(), op_type, amount, recipient.clone());
+            assert_eq!(result, Ok(expected));
+        }
+    });
 
     // Test validation result processing
     env.as_contract(&contract_id, || {

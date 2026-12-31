@@ -1,19 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, Lock, ShieldCheck } from "lucide-react";
 
 export default function AccountPage() {
   const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [strength, setStrength] = useState(0);
+  const [email, setEmail] = useState("developer@soroban.cookbook");
+  const [newEmail, setNewEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("account-email");
+    if (savedEmail) setEmail(savedEmail);
+  }, []);
 
   const calculateStrength = (pwd: string) => {
     let s = 0;
-    if (pwd.length > 8) s++;
+    if (pwd.length >= 8) s++;
     if (/[A-Z]/.test(pwd)) s++;
     if (/[0-9]/.test(pwd)) s++;
     if (/[^A-Za-z0-9]/.test(pwd)) s++;
     setStrength(s);
+  };
+
+  const updateEmail = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!newEmail.trim() || !newEmail.includes("@")) {
+      setMessage("ENTER A VALID EMAIL ADDRESS.");
+      return;
+    }
+    localStorage.setItem("account-email", newEmail.trim());
+    setEmail(newEmail.trim());
+    setNewEmail("");
+    setMessage("PRIMARY EMAIL UPDATED.");
+  };
+
+  const changePassword = () => {
+    if (!currentPassword) {
+      setMessage("CURRENT PASSWORD IS REQUIRED.");
+      return;
+    }
+    if (strength < 3) {
+      setMessage("NEW PASSWORD MUST BE STRONG.");
+      return;
+    }
+    localStorage.setItem("account-password-changed", "true");
+    setCurrentPassword("");
+    setPassword("");
+    setStrength(0);
+    setMessage("PASSWORD UPDATED.");
   };
 
   const getStrengthLabel = () => {
@@ -35,10 +72,17 @@ export default function AccountPage() {
           <h3 style={{ margin: 0 }}>EMAIL_ADDRESS</h3>
         </div>
         <span className="terminal-label">CURRENT_EMAIL</span>
-        <div style={{ marginBottom: '20px', color: '#33ff33' }}>developer@soroban.cookbook</div>
+        <div style={{ marginBottom: '20px', color: '#33ff33' }}>{email}</div>
         <span className="terminal-label">UPDATE_EMAIL</span>
-        <input type="email" placeholder="ENTER NEW EMAIL..." />
-        <button style={{ marginTop: '10px' }}>UPDATE_PRIMARY_EMAIL</button>
+        <form onSubmit={updateEmail}>
+          <input
+            type="email"
+            placeholder="ENTER NEW EMAIL..."
+            value={newEmail}
+            onChange={(event) => setNewEmail(event.target.value)}
+          />
+          <button type="submit" style={{ marginTop: '10px' }}>UPDATE_PRIMARY_EMAIL</button>
+        </form>
       </div>
 
       {/* Password Section */}
@@ -48,7 +92,12 @@ export default function AccountPage() {
           <h3 style={{ margin: 0 }}>PASSWORD_SECURITY</h3>
         </div>
         <span className="terminal-label">CURRENT_PASSWORD</span>
-        <input type="password" placeholder="********" />
+        <input
+          type="password"
+          placeholder="********"
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+        />
         <span className="terminal-label">NEW_PASSWORD</span>
         <input 
           type="password" 
@@ -73,7 +122,7 @@ export default function AccountPage() {
             }}></div>
           </div>
         </div>
-        <button>CHANGE_PASSWORD</button>
+        <button type="button" onClick={changePassword}>CHANGE_PASSWORD</button>
       </div>
 
       {/* 2FA Section */}
@@ -85,8 +134,16 @@ export default function AccountPage() {
         <p style={{ fontSize: '0.8rem', color: '#1d771d', marginBottom: '20px', lineHeight: '1.4' }}>
           MULTI-FACTOR AUTHENTICATION ADDS AN EXTRA LAYER OF SECURITY TO YOUR GLOBAL COORDINATES.
         </p>
-        <button className="amber-text" style={{ borderColor: '#ffb000' }}>ENABLE_TWO_FACTOR_AUTH</button>
+        <button
+          type="button"
+          className="amber-text"
+          style={{ borderColor: '#ffb000' }}
+          onClick={() => setMessage("TWO-FACTOR AUTH SETUP REQUESTED.")}
+        >
+          ENABLE_TWO_FACTOR_AUTH
+        </button>
       </div>
+      {message && <p className="terminal-card glow-text" role="status">{message}</p>}
     </div>
   );
 }
