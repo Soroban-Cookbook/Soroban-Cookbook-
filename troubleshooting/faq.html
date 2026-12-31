@@ -180,116 +180,36 @@
 
                 <div id="content" class="content">
                     <main>
-                        <h1 id="faq"><a class="header" href="#faq">FAQ</a></h1>
-<p>Frequently asked questions about building on Soroban. For step-by-step solutions to specific error messages, see the full <a href="../docs/troubleshooting.html">Troubleshooting Guide</a>.</p>
-<hr />
-<h2 id="general"><a class="header" href="#general">General</a></h2>
-<h3 id="what-language-do-i-use-to-write-soroban-contracts"><a class="header" href="#what-language-do-i-use-to-write-soroban-contracts">What language do I use to write Soroban contracts?</a></h3>
-<p>Rust. Contracts compile to WebAssembly (WASM) and run inside the Stellar network's deterministic host environment. The Soroban SDK (<code>soroban-sdk</code>) provides the macros, types, and host bindings you need.</p>
-<h3 id="is-soroban-evm-compatible"><a class="header" href="#is-soroban-evm-compatible">Is Soroban EVM-compatible?</a></h3>
-<p>No. Soroban is not EVM-compatible. It uses a custom host environment designed for Stellar's ledger model. If you are migrating from Ethereum, the <a href="../guides/ethereum-to-soroban.html">Ethereum to Soroban guide</a> maps EVM concepts to their Soroban equivalents.</p>
-<h3 id="what-is-the-difference-between-testnet-and-mainnet"><a class="header" href="#what-is-the-difference-between-testnet-and-mainnet">What is the difference between Testnet and Mainnet?</a></h3>
-<div class="table-wrapper"><table><thead><tr><th></th><th>Testnet</th><th>Mainnet</th></tr></thead><tbody>
-<tr><td>XLM</td><td>Free via Friendbot</td><td>Real value</td></tr>
-<tr><td>Data</td><td>Reset periodically</td><td>Permanent</td></tr>
-<tr><td>Use</td><td>Development and testing</td><td>Production</td></tr>
-</tbody></table>
-</div>
-<p>Always develop and test on Testnet before deploying to Mainnet.</p>
-<hr />
-<h2 id="build-and-compile"><a class="header" href="#build-and-compile">Build and Compile</a></h2>
-<h3 id="why-do-i-get-errore0463-cant-find-crate-for-std"><a class="header" href="#why-do-i-get-errore0463-cant-find-crate-for-std">Why do I get <code>error[E0463]: can't find crate for 'std'</code>?</a></h3>
-<p>Your contract crate is missing <code>#![no_std]</code>, or the WASM target is not installed.</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
-</code></pre>
-<p>Add <code>#![no_std]</code> at the top of <code>src/lib.rs</code>.</p>
-<h3 id="why-does-cargo-build-succeed-but-stellar-contract-build-fail"><a class="header" href="#why-does-cargo-build-succeed-but-stellar-contract-build-fail">Why does <code>cargo build</code> succeed but <code>stellar contract build</code> fail?</a></h3>
-<p><code>stellar contract build</code> builds for the <code>wasm32-unknown-unknown</code> target. Make sure your <code>Cargo.toml</code> has:</p>
-<pre><code class="language-toml">[lib]
-crate-type = ["cdylib", "rlib"]
-</code></pre>
-<h3 id="my-wasm-binary-is-too-large-how-do-i-shrink-it"><a class="header" href="#my-wasm-binary-is-too-large-how-do-i-shrink-it">My WASM binary is too large. How do I shrink it?</a></h3>
-<p>Enable release-mode size optimizations:</p>
-<pre><code class="language-toml">[profile.release]
-opt-level = "z"
-lto = true
-codegen-units = 1
-strip = "symbols"
-</code></pre>
-<p>Then run <code>wasm-opt -Oz</code> (from the <code>binaryen</code> package) on the output binary.</p>
-<hr />
-<h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
-<h3 id="how-do-i-satisfy-require_auth-in-tests"><a class="header" href="#how-do-i-satisfy-require_auth-in-tests">How do I satisfy <code>require_auth</code> in tests?</a></h3>
-<p>Use <code>env.mock_all_auths()</code> before calling the contract client:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>let env = Env::default();
-env.mock_all_auths();
-let client = MyContractClient::new(&amp;env, &amp;contract_id);
-client.transfer(&amp;from, &amp;to, &amp;100);
-<span class="boring">}</span></code></pre></pre>
-<h3 id="how-do-i-simulate-time-passing-in-tests"><a class="header" href="#how-do-i-simulate-time-passing-in-tests">How do I simulate time passing in tests?</a></h3>
-<p>Set the ledger timestamp manually:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>env.ledger().with_mut(|li| {
-    li.timestamp = 1_700_000_000;  // Unix timestamp in seconds
-    li.sequence  = 1_000;
-});
-<span class="boring">}</span></code></pre></pre>
-<h3 id="my-tests-pass-locally-but-fail-in-ci-why"><a class="header" href="#my-tests-pass-locally-but-fail-in-ci-why">My tests pass locally but fail in CI. Why?</a></h3>
-<p>The most common causes are a toolchain mismatch or a missing environment variable. Add a <code>rust-toolchain.toml</code> to pin the exact version, and replicate the full CI command locally:</p>
-<pre><code class="language-bash">cargo fmt --all --check
-cargo clippy --all-targets -- -D warnings
-cargo test --workspace
-</code></pre>
-<hr />
-<h2 id="deployment"><a class="header" href="#deployment">Deployment</a></h2>
-<h3 id="how-do-i-fund-an-account-on-testnet"><a class="header" href="#how-do-i-fund-an-account-on-testnet">How do I fund an account on Testnet?</a></h3>
-<pre><code class="language-bash">stellar keys generate alice --network testnet
-stellar keys fund alice --network testnet
-</code></pre>
-<p>Or via curl: <code>curl "https://friendbot.stellar.org?addr=&lt;address&gt;"</code></p>
-<h3 id="my-contract-deployed-but-invoke-returns-hosterror-errorstorage-missingvalue"><a class="header" href="#my-contract-deployed-but-invoke-returns-hosterror-errorstorage-missingvalue">My contract deployed but <code>invoke</code> returns <code>HostError: Error(Storage, MissingValue)</code>.</a></h3>
-<p>You deployed the contract but did not initialize it. Call the <code>initialize</code> function immediately after deployment:</p>
-<pre><code class="language-bash">stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  initialize \
-  --admin $(stellar keys address alice)
-</code></pre>
-<h3 id="how-do-i-upgrade-a-deployed-contract"><a class="header" href="#how-do-i-upgrade-a-deployed-contract">How do I upgrade a deployed contract?</a></h3>
-<p>Upload the new WASM and call the contract's upgrade function (if it implements one):</p>
-<pre><code class="language-bash">stellar contract upload \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
-  --source alice \
-  --network testnet
-
-stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  upgrade \
-  --new_wasm_hash &lt;hash-from-upload&gt;
-</code></pre>
-<p>Contracts that do not implement an <code>upgrade</code> function cannot be upgraded after deployment.</p>
-<hr />
+                        <h1 id="frequently-asked-questions"><a class="header" href="#frequently-asked-questions">Frequently Asked Questions</a></h1>
+<p>These answers collect recurring questions from the project's closed issues and discussions. Follow each citation for the original context.</p>
+<h2 id="toolchain-and-builds"><a class="header" href="#toolchain-and-builds">Toolchain and builds</a></h2>
+<h3 id="which-rust-version-and-webassembly-target-should-i-install"><a class="header" href="#which-rust-version-and-webassembly-target-should-i-install">Which Rust version and WebAssembly target should I install?</a></h3>
+<p>Use Rust <strong>1.96.0</strong> and <strong><code>wasm32v1-none</code></strong>. The repository pins both in <code>rust-toolchain.toml</code>; run <code>rustup show</code> from the checkout and follow <a href="../getting-started/installation.html">Installation</a>. Do not use <code>wasm32-unknown-unknown</code>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1623">#1623</a>)</p>
+<h3 id="why-do-my-template-or-deploy-command-still-mention-wasm32-unknown-unknown"><a class="header" href="#why-do-my-template-or-deploy-command-still-mention-wasm32-unknown-unknown">Why do my template or deploy command still mention <code>wasm32-unknown-unknown</code>?</a></h3>
+<p>Earlier templates and deployment snippets used that older target, but current Soroban contracts must stay on the modern target used by the workspace. Replace the target string with <code>wasm32v1-none</code> in scripts and rebuild before deploying; see <a href="../getting-started/installation.html">Installation</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1592">#1592</a>)</p>
+<h3 id="where-does-cargo-place-a-compiled-contract-wasm-file"><a class="header" href="#where-does-cargo-place-a-compiled-contract-wasm-file">Where does Cargo place a compiled contract WASM file?</a></h3>
+<p>From the workspace root, <code>cargo build -p &lt;package&gt; --target wasm32v1-none --release</code> writes to <code>target/wasm32v1-none/release/&lt;crate&gt;.wasm</code>. Member crates share the root target directory, so scripts that look under an individual example's <code>target/</code> folder will be stale. See the <a href="../examples/basics/01-hello-world.html">Hello World example</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1363">#1363</a>)</p>
+<h3 id="why-are-my-profilerelease-settings-ignored"><a class="header" href="#why-are-my-profilerelease-settings-ignored">Why are my <code>[profile.release]</code> settings ignored?</a></h3>
+<p>Cargo profile names are lowercase, and profile settings in workspace member manifests do not apply. Define <code>[profile.release]</code> in the workspace root <code>Cargo.toml</code> and verify the spelling. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1360">#1360</a>)</p>
+<h3 id="which-soroban-sdk-version-do-the-examples-use"><a class="header" href="#which-soroban-sdk-version-do-the-examples-use">Which <code>soroban-sdk</code> version do the examples use?</a></h3>
+<p>The workspace uses <code>soroban-sdk</code> <strong>30.0.0</strong> with Rust 1.96. The separately built <code>tests/fuzz</code> crate has its own <code>Cargo.toml</code>, so keep its SDK pin aligned with <code>[workspace.dependencies]</code> or fuzz targets will test a different version; run <code>cargo tree</code> from <code>tests/fuzz</code> to check. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1485">#1485</a>)</p>
+<h2 id="authorization-and-testing"><a class="header" href="#authorization-and-testing">Authorization and testing</a></h2>
+<h3 id="why-do-my-sdk-30-authorization-failure-tests-panic-before-reaching-assertions"><a class="header" href="#why-do-my-sdk-30-authorization-failure-tests-panic-before-reaching-assertions">Why do my SDK 30 authorization-failure tests panic before reaching assertions?</a></h3>
+<p>In SDK 30, a failed <code>require_auth</code> aborts the invocation, so direct client calls panic before your assertions run. Use the generated <code>try_...</code> client method and assert the returned error, or use <code>#[should_panic(expected = ...)]</code> when testing the panic itself; rebuild duplicate-signer mock auth entries so each signer appears once. See <a href="../guides/testing.html">Testing</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1602">#1602</a>)</p>
+<h3 id="why-can-any-caller-become-admin-in-an-initialize-test"><a class="header" href="#why-can-any-caller-become-admin-in-an-initialize-test">Why can any caller become admin in an <code>initialize</code> test?</a></h3>
+<p>The host only enforces authorization when the contract calls <code>address.require_auth()</code>, so without it the first caller controls which addresses are trusted. Add an auth check for the admin, or use a deploy-time <code>__constructor</code>, and document the initialization policy; test with <code>env.mock_all_auths()</code> or explicit mock auth as described in <a href="../guides/testing.html">Testing</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1391">#1391</a>)</p>
+<h3 id="why-does-test-setup-fail-after-changing-the-ledger-sequence-or-timestamp"><a class="header" href="#why-does-test-setup-fail-after-changing-the-ledger-sequence-or-timestamp">Why does test setup fail after changing the ledger sequence or timestamp?</a></h3>
+<p>Tests sometimes set ledger values the host rejects or leave the environment inconsistent. Start from <code>Env::default()</code>, change only the fields the test needs through <code>env.ledger().with_mut(...)</code>, and keep the rest of the default ledger info; see the <a href="../docs/troubleshooting.html">Troubleshooting guide</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1605">#1605</a>)</p>
+<h3 id="should-expirations-use-a-ledger-timestamp-or-a-sequence-number"><a class="header" href="#should-expirations-use-a-ledger-timestamp-or-a-sequence-number">Should expirations use a ledger timestamp or a sequence number?</a></h3>
+<p>Use UNIX timestamps for user-facing deadlines such as vesting and subscriptions, and ledger sequence numbers for protocol or storage TTL. Tests can set both with <code>env.ledger().with_mut(...)</code>; network time can drift slightly, so avoid assertions exactly on a boundary. See the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/examples/tokens/05-vesting/src/test.rs">vesting tests</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1462">#1462</a>, <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1480">#1480</a>)</p>
+<h3 id="how-do-i-test-several-contracts-calling-each-other"><a class="header" href="#how-do-i-test-several-contracts-calling-each-other">How do I test several contracts calling each other?</a></h3>
+<p>Register each contract in one <code>Env</code>, construct its generated client, and invoke the cross-contract path in a single test. The <a href="../examples/intermediate/multi-contract-testing.html">multi-contract testing example</a> walks through the setup. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1492">#1492</a>)</p>
 <h2 id="storage-and-ttl"><a class="header" href="#storage-and-ttl">Storage and TTL</a></h2>
-<h3 id="what-happens-when-a-ledger-entrys-ttl-expires"><a class="header" href="#what-happens-when-a-ledger-entrys-ttl-expires">What happens when a ledger entry's TTL expires?</a></h3>
-<p>The entry is removed from the ledger. For a balance entry this is effectively a loss of funds. Always extend TTLs when writing persistent entries, and monitor them in production.</p>
-<h3 id="which-storage-tier-should-i-use-for-user-balances"><a class="header" href="#which-storage-tier-should-i-use-for-user-balances">Which storage tier should I use for user balances?</a></h3>
-<p><code>persistent</code>. Instance storage is loaded on every invocation regardless of which keys are accessed, so storing per-user data there wastes fees. Each <code>persistent</code> entry is loaded independently.</p>
-<hr />
-<h2 id="getting-more-help"><a class="header" href="#getting-more-help">Getting More Help</a></h2>
-<ul>
-<li><a href="https://developers.stellar.org/docs/smart-contracts">Soroban Documentation</a></li>
-<li><a href="https://discord.gg/stellardev">Stellar Developer Discord</a> — <code>#soroban</code> channel</li>
-<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues">GitHub Issues</a></li>
-<li><a href="../docs/troubleshooting.html">Troubleshooting Guide</a> — detailed error catalog</li>
-</ul>
+<h3 id="can-instance-storage-expire-and-make-my-contract-inaccessible"><a class="header" href="#can-instance-storage-expire-and-make-my-contract-inaccessible">Can instance storage expire and make my contract inaccessible?</a></h3>
+<p>Yes. Instance entries have a TTL; if a pending upgrade hash stored there expires before execution, the contract loses it and the upgrade must be resubmitted. Call <code>extend_ttl</code> when storing time-sensitive data, with a TTL at least as long as the governance or timelock delay, and see <a href="../examples/storage-patterns.html">Storage patterns</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1417">#1417</a>)</p>
+<h3 id="how-do-i-avoid-repeated-ttl-extension-fees"><a class="header" href="#how-do-i-avoid-repeated-ttl-extension-fees">How do I avoid repeated TTL-extension fees?</a></h3>
+<p><code>extend_ttl</code> writes ledger entries, so extending every pool or key individually can create extension storms and burn instruction budget. Group related entries, such as a capped or paginated registry, and extend TTL per page or group rather than per entry; measure the cost in tests. See <a href="../examples/storage-patterns.html">Storage patterns</a> and <a href="../api-reference/rpc-methods.html">RPC simulation</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1464">#1464</a>)</p>
+<p><strong>Next steps:</strong> <a href="../getting-started/installation.html">Installation</a>, <a href="../guides/testing.html">Testing</a>, <a href="../examples/basics/01-hello-world.html">Hello World</a>, and <a href="../api-reference/rpc-methods.html">RPC Methods</a>.</p>
 
                     </main>
 

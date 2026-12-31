@@ -181,69 +181,42 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="installation"><a class="header" href="#installation">Installation</a></h1>
-<p>This page walks you through installing everything needed to build and test Soroban smart contracts.</p>
-<hr />
-<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
-<p>Ensure you have completed the <a href="./prerequisites.html">Prerequisites</a> page before continuing.</p>
-<hr />
-<h2 id="1-install-rust"><a class="header" href="#1-install-rust">1. Install Rust</a></h2>
-<p>Soroban contracts compile to WebAssembly (WASM), so you need a recent stable Rust toolchain.</p>
-<pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+<p>This guide sets up Rust, the WebAssembly build target, Stellar CLI, and the Soroban Cookbook workspace so you can test and build a contract. For a shorter explanation of the stack, see <a href="./prerequisites.html">Prerequisites</a>.</p>
+<h2 id="1-install-rust-with-rustup"><a class="header" href="#1-install-rust-with-rustup">1. Install Rust with rustup</a></h2>
+<p>Install Rust from <a href="https://rustup.rs/">rustup.rs</a>. Use <code>rustup</code> rather than a distribution package so the repository can select its pinned compiler:</p>
+<pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+. "$HOME/.cargo/env"
 </code></pre>
-<p>After installation, reload your shell and verify:</p>
-<pre><code class="language-bash">rustc --version   # should print rustc 1.74.0 or later
+<p>The repository's <code>rust-toolchain.toml</code> selects Rust <strong>1.96.0</strong>, requests the <code>rust-src</code> component, and installs <strong><code>wasm32v1-none</code></strong>. Do not substitute <code>wasm32-unknown-unknown</code>. Verify from the repository root and ensure the target is installed:</p>
+<pre><code class="language-bash">rustup show
+rustup target add wasm32v1-none
+rustup target list --installed
 </code></pre>
-<h3 id="add-the-wasm-target"><a class="header" href="#add-the-wasm-target">Add the WASM target</a></h3>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
-</code></pre>
-<hr />
-<h2 id="2-install-the-stellar-cli"><a class="header" href="#2-install-the-stellar-cli">2. Install the Stellar CLI</a></h2>
-<p>The Stellar CLI (<code>stellar</code>) is the primary tool for building, deploying, and invoking Soroban contracts.</p>
+<p>You should see the active 1.96.0 toolchain and <code>wasm32v1-none</code> in the installed list. <code>.cargo/config.toml</code> adds Soroban-compatible rustflags for that target, so always pass <code>--target wasm32v1-none</code>; <code>rustup show active-toolchain</code> should also report 1.96.0. See the <a href="https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup">official Stellar setup guide</a> for platform prerequisites such as a C linker.</p>
+<h2 id="2-install-stellar-cli"><a class="header" href="#2-install-stellar-cli">2. Install Stellar CLI</a></h2>
+<p>Install the CLI from crates.io, then confirm it is on your <code>PATH</code>:</p>
 <pre><code class="language-bash">cargo install --locked stellar-cli
+stellar --version
 </code></pre>
-<p>Verify the installation:</p>
-<pre><code class="language-bash">stellar --version
+<p>The official <a href="https://developers.stellar.org/docs/tools/cli/install-cli">CLI installation guide</a> also documents prebuilt installers and updates. <code>cargo install</code> compiles the CLI locally, so the first run can take several minutes. A successful <code>stellar --version</code> prints the installed CLI version and confirms Cargo's binary directory is on your <code>PATH</code>.</p>
+<h2 id="3-clone-and-run-the-tests"><a class="header" href="#3-clone-and-run-the-tests">3. Clone and run the tests</a></h2>
+<p>Clone the repository, enter the checkout, and run the Hello World package:</p>
+<pre><code class="language-bash">git clone https://github.com/Soroban-Cookbook/Soroban-Cookbook-.git
+cd Soroban-Cookbook-
+cargo test -p hello-world
 </code></pre>
-<hr />
-<h2 id="3-configure-a-testnet-identity"><a class="header" href="#3-configure-a-testnet-identity">3. Configure a Testnet Identity</a></h2>
-<p>Generate a key pair and fund it on testnet using Friendbot:</p>
-<pre><code class="language-bash">stellar keys generate alice --network testnet
-stellar keys fund alice --network testnet
+<p>The first test run downloads dependencies and compiles the pinned toolchain. A successful run reports <code>test result: ok</code> for the <code>hello-world</code> package. To produce the deployable contract:</p>
+<pre><code class="language-bash">cargo build -p hello-world --target wasm32v1-none --release
+ls target/wasm32v1-none/release/hello_world.wasm
 </code></pre>
-<p>Confirm the account exists:</p>
-<pre><code class="language-bash">stellar keys address alice
-</code></pre>
-<hr />
-<h2 id="4-build-a-contract"><a class="header" href="#4-build-a-contract">4. Build a Contract</a></h2>
-<p>Navigate to any example directory and run:</p>
-<pre><code class="language-bash">stellar contract build
-# or equivalently:
-cargo build --target wasm32-unknown-unknown --release
-</code></pre>
-<p>The compiled WASM binary is placed in <code>target/wasm32-unknown-unknown/release/</code>.</p>
-<hr />
-<h2 id="5-deploy-a-contract"><a class="header" href="#5-deploy-a-contract">5. Deploy a Contract</a></h2>
-<pre><code class="language-bash">stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
-  --source alice \
-  --network testnet
-</code></pre>
-<p>The command prints the contract ID on success. Store it in an environment variable for further invocations:</p>
-<pre><code class="language-bash">export CONTRACT_ID="&lt;printed-contract-id&gt;"
-</code></pre>
-<hr />
-<h2 id="6-invoke-a-contract-function"><a class="header" href="#6-invoke-a-contract-function">6. Invoke a Contract Function</a></h2>
-<pre><code class="language-bash">stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  hello \
-  --to "World"
-</code></pre>
-<hr />
-<h2 id="troubleshooting"><a class="header" href="#troubleshooting">Troubleshooting</a></h2>
-<p>If you run into errors, see the <a href="../docs/troubleshooting.html">Troubleshooting Guide</a> for common build, test, and deployment issues.</p>
+<p>The workspace keeps the target triple explicit, so every example produces its <code>.wasm</code> file under <code>target/wasm32v1-none/release/</code>. If you see output instead under <code>target/release/</code>, add the <code>--target wasm32v1-none</code> flag.</p>
+<h2 id="troubleshooting-common-failures"><a class="header" href="#troubleshooting-common-failures">Troubleshooting common failures</a></h2>
+<ul>
+<li><strong><code>wasm32v1-none</code> not found:</strong> run <code>rustup target add wasm32v1-none</code> inside this checkout, then repeat the build with <code>--target wasm32v1-none</code>. Do not substitute <code>wasm32-unknown-unknown</code>.</li>
+<li><strong>An old <code>rustc</code> is used or toolchain download stalls:</strong> run <code>rustup show</code> from the repository root so <code>rust-toolchain.toml</code> selects Rust 1.96.0; confirm <code>rustup which cargo</code> points into <code>~/.cargo/bin</code>.</li>
+<li><strong><code>stellar: command not found</code>:</strong> run <code>. "$HOME/.cargo/env"</code> or add <code>$HOME/.cargo/bin</code> to <code>PATH</code>, then open a new shell and retry <code>stellar --version</code>.</li>
+</ul>
+<p><strong>Next steps:</strong> test the <a href="../examples/basics/01-hello-world.html">Hello World example</a>, learn <a href="../guides/testing.html">Testing</a>, or read <a href="../api-reference/rpc-methods.html">RPC Methods</a>. More fixes are in the <a href="../docs/troubleshooting.html">Troubleshooting guide</a> and <a href="../troubleshooting/faq.html">FAQ</a>.</p>
 
                     </main>
 

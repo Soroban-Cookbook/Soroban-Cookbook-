@@ -359,73 +359,46 @@ Open the repository and choose a contract example.</li>
 <li>Use <a href="getting-started/../guides/macos-setup.html">macOS Setup</a> if you need platform-specific guidance.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="installation"><a class="header" href="#installation">Installation</a></h1>
-<p>This page walks you through installing everything needed to build and test Soroban smart contracts.</p>
-<hr />
-<h2 id="prerequisites-1"><a class="header" href="#prerequisites-1">Prerequisites</a></h2>
-<p>Ensure you have completed the <a href="getting-started/./prerequisites.html">Prerequisites</a> page before continuing.</p>
-<hr />
-<h2 id="1-install-rust"><a class="header" href="#1-install-rust">1. Install Rust</a></h2>
-<p>Soroban contracts compile to WebAssembly (WASM), so you need a recent stable Rust toolchain.</p>
-<pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+<p>This guide sets up Rust, the WebAssembly build target, Stellar CLI, and the Soroban Cookbook workspace so you can test and build a contract. For a shorter explanation of the stack, see <a href="getting-started/./prerequisites.html">Prerequisites</a>.</p>
+<h2 id="1-install-rust-with-rustup"><a class="header" href="#1-install-rust-with-rustup">1. Install Rust with rustup</a></h2>
+<p>Install Rust from <a href="https://rustup.rs/">rustup.rs</a>. Use <code>rustup</code> rather than a distribution package so the repository can select its pinned compiler:</p>
+<pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+. "$HOME/.cargo/env"
 </code></pre>
-<p>After installation, reload your shell and verify:</p>
-<pre><code class="language-bash">rustc --version   # should print rustc 1.74.0 or later
+<p>The repository's <code>rust-toolchain.toml</code> selects Rust <strong>1.96.0</strong>, requests the <code>rust-src</code> component, and installs <strong><code>wasm32v1-none</code></strong>. Do not substitute <code>wasm32-unknown-unknown</code>. Verify from the repository root and ensure the target is installed:</p>
+<pre><code class="language-bash">rustup show
+rustup target add wasm32v1-none
+rustup target list --installed
 </code></pre>
-<h3 id="add-the-wasm-target"><a class="header" href="#add-the-wasm-target">Add the WASM target</a></h3>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
-</code></pre>
-<hr />
-<h2 id="2-install-the-stellar-cli"><a class="header" href="#2-install-the-stellar-cli">2. Install the Stellar CLI</a></h2>
-<p>The Stellar CLI (<code>stellar</code>) is the primary tool for building, deploying, and invoking Soroban contracts.</p>
+<p>You should see the active 1.96.0 toolchain and <code>wasm32v1-none</code> in the installed list. <code>.cargo/config.toml</code> adds Soroban-compatible rustflags for that target, so always pass <code>--target wasm32v1-none</code>; <code>rustup show active-toolchain</code> should also report 1.96.0. See the <a href="https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup">official Stellar setup guide</a> for platform prerequisites such as a C linker.</p>
+<h2 id="2-install-stellar-cli"><a class="header" href="#2-install-stellar-cli">2. Install Stellar CLI</a></h2>
+<p>Install the CLI from crates.io, then confirm it is on your <code>PATH</code>:</p>
 <pre><code class="language-bash">cargo install --locked stellar-cli
+stellar --version
 </code></pre>
-<p>Verify the installation:</p>
-<pre><code class="language-bash">stellar --version
+<p>The official <a href="https://developers.stellar.org/docs/tools/cli/install-cli">CLI installation guide</a> also documents prebuilt installers and updates. <code>cargo install</code> compiles the CLI locally, so the first run can take several minutes. A successful <code>stellar --version</code> prints the installed CLI version and confirms Cargo's binary directory is on your <code>PATH</code>.</p>
+<h2 id="3-clone-and-run-the-tests"><a class="header" href="#3-clone-and-run-the-tests">3. Clone and run the tests</a></h2>
+<p>Clone the repository, enter the checkout, and run the Hello World package:</p>
+<pre><code class="language-bash">git clone https://github.com/Soroban-Cookbook/Soroban-Cookbook-.git
+cd Soroban-Cookbook-
+cargo test -p hello-world
 </code></pre>
-<hr />
-<h2 id="3-configure-a-testnet-identity"><a class="header" href="#3-configure-a-testnet-identity">3. Configure a Testnet Identity</a></h2>
-<p>Generate a key pair and fund it on testnet using Friendbot:</p>
-<pre><code class="language-bash">stellar keys generate alice --network testnet
-stellar keys fund alice --network testnet
+<p>The first test run downloads dependencies and compiles the pinned toolchain. A successful run reports <code>test result: ok</code> for the <code>hello-world</code> package. To produce the deployable contract:</p>
+<pre><code class="language-bash">cargo build -p hello-world --target wasm32v1-none --release
+ls target/wasm32v1-none/release/hello_world.wasm
 </code></pre>
-<p>Confirm the account exists:</p>
-<pre><code class="language-bash">stellar keys address alice
-</code></pre>
-<hr />
-<h2 id="4-build-a-contract"><a class="header" href="#4-build-a-contract">4. Build a Contract</a></h2>
-<p>Navigate to any example directory and run:</p>
-<pre><code class="language-bash">stellar contract build
-# or equivalently:
-cargo build --target wasm32-unknown-unknown --release
-</code></pre>
-<p>The compiled WASM binary is placed in <code>target/wasm32-unknown-unknown/release/</code>.</p>
-<hr />
-<h2 id="5-deploy-a-contract"><a class="header" href="#5-deploy-a-contract">5. Deploy a Contract</a></h2>
-<pre><code class="language-bash">stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
-  --source alice \
-  --network testnet
-</code></pre>
-<p>The command prints the contract ID on success. Store it in an environment variable for further invocations:</p>
-<pre><code class="language-bash">export CONTRACT_ID="&lt;printed-contract-id&gt;"
-</code></pre>
-<hr />
-<h2 id="6-invoke-a-contract-function"><a class="header" href="#6-invoke-a-contract-function">6. Invoke a Contract Function</a></h2>
-<pre><code class="language-bash">stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  hello \
-  --to "World"
-</code></pre>
-<hr />
-<h2 id="troubleshooting"><a class="header" href="#troubleshooting">Troubleshooting</a></h2>
-<p>If you run into errors, see the <a href="getting-started/../docs/troubleshooting.html">Troubleshooting Guide</a> for common build, test, and deployment issues.</p>
+<p>The workspace keeps the target triple explicit, so every example produces its <code>.wasm</code> file under <code>target/wasm32v1-none/release/</code>. If you see output instead under <code>target/release/</code>, add the <code>--target wasm32v1-none</code> flag.</p>
+<h2 id="troubleshooting-common-failures"><a class="header" href="#troubleshooting-common-failures">Troubleshooting common failures</a></h2>
+<ul>
+<li><strong><code>wasm32v1-none</code> not found:</strong> run <code>rustup target add wasm32v1-none</code> inside this checkout, then repeat the build with <code>--target wasm32v1-none</code>. Do not substitute <code>wasm32-unknown-unknown</code>.</li>
+<li><strong>An old <code>rustc</code> is used or toolchain download stalls:</strong> run <code>rustup show</code> from the repository root so <code>rust-toolchain.toml</code> selects Rust 1.96.0; confirm <code>rustup which cargo</code> points into <code>~/.cargo/bin</code>.</li>
+<li><strong><code>stellar: command not found</code>:</strong> run <code>. "$HOME/.cargo/env"</code> or add <code>$HOME/.cargo/bin</code> to <code>PATH</code>, then open a new shell and retry <code>stellar --version</code>.</li>
+</ul>
+<p><strong>Next steps:</strong> test the <a href="getting-started/../examples/basics/01-hello-world.html">Hello World example</a>, learn <a href="getting-started/../guides/testing.html">Testing</a>, or read <a href="getting-started/../api-reference/rpc-methods.html">RPC Methods</a>. More fixes are in the <a href="getting-started/../docs/troubleshooting.html">Troubleshooting guide</a> and <a href="getting-started/../troubleshooting/faq.html">FAQ</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="getting-started-with-soroban"><a class="header" href="#getting-started-with-soroban">Getting Started with Soroban</a></h1>
 <p>This guide walks you through everything you need to write, test, and deploy your first Soroban smart contract — from a fresh machine to a live contract on testnet.</p>
 <hr />
-<h2 id="prerequisites-2"><a class="header" href="#prerequisites-2">Prerequisites</a></h2>
+<h2 id="prerequisites-1"><a class="header" href="#prerequisites-1">Prerequisites</a></h2>
 <p>Before you start, make sure you have:</p>
 <ul>
 <li>A Unix-like terminal (macOS, Linux, or WSL2 on Windows)</li>
@@ -679,7 +652,7 @@ test result: ok. 1 passed; 0 failed
 </li>
 </ol>
 <hr />
-<h2 id="troubleshooting-1"><a class="header" href="#troubleshooting-1">Troubleshooting</a></h2>
+<h2 id="troubleshooting"><a class="header" href="#troubleshooting">Troubleshooting</a></h2>
 <h3 id="error-linker-rust-lld-not-found"><a class="header" href="#error-linker-rust-lld-not-found"><code>error: linker 'rust-lld' not found</code></a></h3>
 <p>The LLVM linker component is missing.</p>
 <pre><code class="language-bash">rustup component add llvm-tools-preview
@@ -758,7 +731,7 @@ crate-type = ["cdylib", "rlib"]
 <p>A complete guide to setting up a Soroban smart contract development environment
 on macOS. Follow each step in order — verification commands confirm each tool is
 working before you move on.</p>
-<h2 id="prerequisites-3"><a class="header" href="#prerequisites-3">Prerequisites</a></h2>
+<h2 id="prerequisites-2"><a class="header" href="#prerequisites-2">Prerequisites</a></h2>
 <ul>
 <li>macOS 12 (Monterey) or later</li>
 <li>Terminal access (Terminal.app or iTerm2)</li>
@@ -901,7 +874,7 @@ git --version
 </code></pre>
 <p>All six commands should return version strings without errors.</p>
 <hr />
-<h2 id="troubleshooting-2"><a class="header" href="#troubleshooting-2">Troubleshooting</a></h2>
+<h2 id="troubleshooting-1"><a class="header" href="#troubleshooting-1">Troubleshooting</a></h2>
 <h3 id="brew-command-not-found-after-installation"><a class="header" href="#brew-command-not-found-after-installation"><code>brew: command not found</code> after installation</a></h3>
 <p>Homebrew was installed but not added to <code>PATH</code>. For Apple Silicon Macs, add
 this to <code>~/.zprofile</code>:</p>
@@ -1038,102 +1011,43 @@ impl HelloContract {
 <li>Read the official <a href="https://developers.stellar.org/docs/learn/fundamentals/transactions">Stellar transaction guide</a> and <a href="https://developers.stellar.org/docs/data/rpc">RPC documentation</a>.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="tokens"><a class="header" href="#tokens">Tokens</a></h1>
-<p>Soroban implements a fungible token standard called <strong>SEP-41</strong>. It is modelled closely on the ERC-20 interface but adapted to Stellar's authorization model and storage tiers.</p>
-<hr />
-<h2 id="the-sep-41-interface"><a class="header" href="#the-sep-41-interface">The SEP-41 Interface</a></h2>
-<p>A SEP-41-compliant token must expose the following functions:</p>
-<div class="table-wrapper"><table><thead><tr><th>Function</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>name() -&gt; String</code></td><td>Human-readable token name.</td></tr>
-<tr><td><code>symbol() -&gt; String</code></td><td>Ticker symbol.</td></tr>
-<tr><td><code>decimals() -&gt; u32</code></td><td>Number of decimal places (immutable after initialization).</td></tr>
-<tr><td><code>total_supply() -&gt; i128</code></td><td>Total tokens in circulation.</td></tr>
-<tr><td><code>balance(id: Address) -&gt; i128</code></td><td>Token balance of <code>id</code>.</td></tr>
-<tr><td><code>allowance(from: Address, spender: Address) -&gt; i128</code></td><td>Approved spending limit.</td></tr>
-<tr><td><code>transfer(from: Address, to: Address, amount: i128)</code></td><td>Move tokens.</td></tr>
-<tr><td><code>transfer_from(spender: Address, from: Address, to: Address, amount: i128)</code></td><td>Move tokens on behalf of <code>from</code>.</td></tr>
-<tr><td><code>approve(from: Address, spender: Address, amount: i128, expiration_ledger: u32)</code></td><td>Grant a spending allowance.</td></tr>
-<tr><td><code>mint(to: Address, amount: i128)</code></td><td>Create new tokens (admin only).</td></tr>
-<tr><td><code>burn(from: Address, amount: i128)</code></td><td>Destroy tokens.</td></tr>
-<tr><td><code>burn_from(spender: Address, from: Address, amount: i128)</code></td><td>Burn tokens on behalf of <code>from</code>.</td></tr>
+<p>A token on Stellar is either a <strong>classic Stellar asset</strong> accessed from contracts through its Stellar Asset Contract (SAC), or a <strong>contract token</strong> written in Rust for Soroban. The older term "custom token" is now deprecated. Both kinds can implement the same fungible-token interface, so contracts can often accept either one without special cases.</p>
+<h2 id="classic-assets-and-the-stellar-asset-contract"><a class="header" href="#classic-assets-and-the-stellar-asset-contract">Classic assets and the Stellar Asset Contract</a></h2>
+<p>Classic assets are issued by Stellar accounts and held in trustlines or account balances; XLM is the native asset. Every classic asset, including XLM, has a corresponding <strong>Stellar Asset Contract</strong> instance, and anyone can deploy its reserved instance. The SAC is part of the protocol, not a wrapper: assets moved through it are the same classic asset, using account or trustline balances for Stellar accounts and contract-data entries for contract addresses.</p>
+<p>The SAC implements CAP-46-6 and the SEP-41 token interface. It also exposes administrative functions such as <code>mint</code>, <code>clawback</code>, <code>set_authorized</code>, <code>set_admin</code>, and <code>trust</code>. The asset issuer starts as administrator; XLM has no administrator. Use <code>token::Client</code> for the common token interface and <code>token::StellarAssetClient</code> for SAC administration. The official <a href="https://developers.stellar.org/docs/tokens/stellar-asset-contract">Stellar Asset Contract documentation</a> explains deployment, trustlines, authorization flags, and error codes.</p>
+<h2 id="the-sep-41-interface"><a class="header" href="#the-sep-41-interface">The SEP-41 interface</a></h2>
+<p><a href="https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md">SEP-41</a> defines the interoperable fungible-token interface. Its required functions are:</p>
+<div class="table-wrapper"><table><thead><tr><th>Purpose</th><th>Functions</th></tr></thead><tbody>
+<tr><td>Queries</td><td><code>balance</code>, <code>allowance</code>, <code>decimals</code>, <code>name</code>, <code>symbol</code></td></tr>
+<tr><td>State changes</td><td><code>approve</code>, <code>transfer</code>, <code>transfer_from</code>, <code>burn</code>, <code>burn_from</code></td></tr>
 </tbody></table>
 </div>
-<hr />
-<h2 id="storage-layout"><a class="header" href="#storage-layout">Storage Layout</a></h2>
-<p>Good token contracts keep balances in <code>persistent</code> storage, not <code>instance</code> storage:</p>
+<p><code>approve</code> sets a spender's allowance and its expiry (<code>live_until_ledger</code>); an expired allowance must read as zero. <code>transfer</code> authorizes <code>from</code>, while <code>transfer_from</code> and <code>burn_from</code> authorize <code>spender</code> and consume the owner's allowance. Functions such as <code>mint</code> and <code>total_supply</code> are allowed extensions, not mandatory SEP-41 functions. Emit the standard event topics so wallets and indexers can track transfers, approvals, burns, mints, and clawbacks. The official <a href="https://developers.stellar.org/docs/tokens/token-interface">token interface reference</a> links the Rust trait and event formats.</p>
+<p>The <a href="core-concepts/../examples/tokens/01-sep41-token.html">SEP-41 Token example</a> starts with transfers, approvals, metadata, and admin mint/burn. Its core pattern is small:</p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>use soroban_sdk::{contracttype, Address};
-
-#[contracttype]
-pub enum DataKey {
-    Balance(Address),
-    Allowance(Address, Address),  // (owner, spender)
-    Admin,
-    TotalSupply,
-}
-<span class="boring">}</span></code></pre></pre>
-<p><strong>Why persistent, not instance?</strong><br />
-Instance storage is loaded on every contract call. Storing a <code>Balance(Address)</code> map there would force every transaction to pay I/O for all balances. Each <code>persistent</code> entry is an independent ledger entry — only the ones accessed in a given call are loaded.</p>
-<hr />
-<h2 id="decimals-are-immutable"><a class="header" href="#decimals-are-immutable">Decimals Are Immutable</a></h2>
-<p>Changing <code>decimals</code> after tokens are in circulation silently reinterprets every stored balance. Set it once at initialization and never provide an update path:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn decimals(env: Env) -&gt; u32 {
-    env.storage()
-        .instance()
-        .get(&amp;DataKey::Decimals)
-        .unwrap_or(7)
-}
-<span class="boring">}</span></code></pre></pre>
-<hr />
-<h2 id="transfer-with-authorization"><a class="header" href="#transfer-with-authorization">Transfer with Authorization</a></h2>
-<p>Every transfer must require auth from the sender:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {
+</span>pub fn transfer(env: Env, from: Address, to: Address, amount: i128) -&gt; Result&lt;(), TokenError&gt; {
     from.require_auth();
-
-    let from_balance = get_balance(&amp;env, &amp;from);
-    if from_balance &lt; amount {
-        panic!("insufficient balance");
-    }
-    set_balance(&amp;env, &amp;from, from_balance - amount);
-
-    let to_balance = get_balance(&amp;env, &amp;to);
-    set_balance(&amp;env, &amp;to, to_balance + amount);
-
-    // Emit a Transfer event for indexers.
-    env.events().publish(
-        (symbol_short!("transfer"), from.clone(), to.clone()),
-        amount,
-    );
-}
 <span class="boring">}</span></code></pre></pre>
-<hr />
-<h2 id="ttl-and-balance-expiry"><a class="header" href="#ttl-and-balance-expiry">TTL and Balance Expiry</a></h2>
-<p><code>persistent</code> storage entries have a time-to-live (TTL). If a user's balance entry expires, it is gone — equivalent to a zero balance from the contract's perspective. Extend TTLs when writing a balance:</p>
+<p>The sender authorizes the call; the implementation then validates balances and writes each holder's new balance in persistent storage:</p>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>fn set_balance(env: &amp;Env, addr: &amp;Address, amount: i128) {
-    env.storage().persistent().set(&amp;DataKey::Balance(addr.clone()), &amp;amount);
-    env.storage().persistent().extend_ttl(
-        &amp;DataKey::Balance(addr.clone()),
-        BALANCE_LIFETIME_THRESHOLD,
-        BALANCE_EXTEND_AMOUNT,
-    );
-}
+</span>env.storage()
+    .persistent()
+    .set(&amp;DataKey::Balance(from.clone()), &amp;(from_balance - amount));
 <span class="boring">}</span></code></pre></pre>
-<hr />
-<h2 id="examples-in-this-cookbook"><a class="header" href="#examples-in-this-cookbook">Examples in This Cookbook</a></h2>
-<div class="table-wrapper"><table><thead><tr><th>Example</th><th>What it covers</th></tr></thead><tbody>
-<tr><td><a href="core-concepts/../examples/tokens/01-sep41-token.html">01 · SEP-41 Token</a></td><td>Full SEP-41 implementation</td></tr>
-<tr><td><a href="core-concepts/../examples/tokens/02-sep41-extensions.html">02 · SEP-41 Extensions</a></td><td>Mint cap, pause, max supply</td></tr>
-<tr><td><a href="core-concepts/../examples/tokens/04-mint-burn.html">04 · Mint / Burn</a></td><td>Admin-controlled minting and burning</td></tr>
-<tr><td><a href="core-concepts/../examples/tokens/05-allowance-pattern.html">05 · Allowance Pattern</a></td><td>Spending approvals</td></tr>
-<tr><td><a href="core-concepts/../examples/tokens/07-token-metadata.html">07 · Token Metadata</a></td><td>name, symbol, decimals, URI</td></tr>
-</tbody></table>
-</div>
+<p>Persistent entries are independent ledger entries with their own TTL, which is why balances belong there rather than in the contract's instance storage.</p>
+<h2 id="sac-or-contract-token"><a class="header" href="#sac-or-contract-token">SAC or contract token?</a></h2>
+<p>Choose the <strong>SAC</strong> when the token represents an issued Stellar asset. It automatically shares balances with classic Stellar accounts, wallets, exchanges, and existing trustlines, and its admin tools cover minting, clawbacks, and authorization flags. You do not need to write or audit a token contract to use it.</p>
+<p>Write or deploy a <strong>contract token</strong> when the token needs contract-defined behavior beyond classic issuance flags: custom mint schedules, roles, pausing, governance hooks, unusual supply rules, or a fresh token with no classic issuer. Contract tokens take on all compatibility, storage, and security work themselves. If you only need extra logic around an existing asset, wrap or compose with its SAC instead of creating a competing token; the <a href="core-concepts/../examples/tokens/06-token-wrapper.html">Token Wrapper example</a> shows a 1:1 wrapper that holds an underlying SEP-41 token and enforces its backing invariant.</p>
+<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<p>Start in <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/tokens"><code>examples/tokens/</code></a>, especially <a href="core-concepts/../examples/tokens/01-sep41-token.html">01-sep41-token</a>. Related examples include <a href="core-concepts/../examples/tokens/05-allowance-pattern.html">05-allowance-pattern</a> for approvals, expiry, and revocation; <a href="core-concepts/../examples/tokens/06-token-wrapper.html">06-token-wrapper</a> for wrapping; <a href="core-concepts/../examples/tokens/07-token-metadata.html">07-token-metadata</a> for metadata; and <a href="core-concepts/../examples/tokens/11-authorized-token.html">11-authorized-token</a> for a compliance-style <code>authorized</code> flag. Under <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced"><code>examples/advanced/</code></a>, the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/advanced/24-cross-chain-bridge">24-cross-chain-bridge</a> example mints and burns admin-mintable wrapped assets. The full index is <a href="core-concepts/../examples/tokens.html">Token Examples</a>.</p>
+<h2 id="common-mistakes"><a class="header" href="#common-mistakes">Common mistakes</a></h2>
+<ul>
+<li><strong>Decimals:</strong> amounts are integer base units (<code>i128</code>), not whole tokens; SAC <code>decimals()</code> always returns 7. Set decimals once during initialization, never expose an update path, and use checked arithmetic when adding balances.</li>
+<li><strong>Allowance expiry:</strong> an expired allowance must be treated as zero, and <code>approve</code> replaces the previous allowance rather than adding to it. Keep the contract, client, and tests consistent about the expiry unit, and test behavior immediately after the expiry passes.</li>
+<li><strong>Authorization:</strong> every movement needs the right <code>require_auth</code>—<code>from</code> for <code>transfer</code>, <code>spender</code> for <code>transfer_from</code> and <code>burn_from</code>, and the admin for privileged operations. Guard initialization against front-running, verify admin equality, and reserve <code>mock_all_auths()</code> for tests.</li>
+</ul>
 <p>For patterns and architectural guidance, see the <a href="core-concepts/../docs/nft-patterns.html">Token Patterns Guide</a> and the <a href="core-concepts/../docs/token-security-checklist.html">Token Security Checklist</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="community-calls"><a class="header" href="#community-calls">Community Calls</a></h1>
 <p>The Soroban Cookbook hosts monthly community calls for project updates, demos,
@@ -1896,7 +1810,7 @@ keyboard open, which shrinks the visible viewport further.</li>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="local-simulation-guide"><a class="header" href="#local-simulation-guide">Local Simulation Guide</a></h1>
 <p>How to build, invoke, and debug Soroban contracts entirely on your machine before touching testnet.</p>
 <hr />
-<h2 id="prerequisites-4"><a class="header" href="#prerequisites-4">Prerequisites</a></h2>
+<h2 id="prerequisites-3"><a class="header" href="#prerequisites-3">Prerequisites</a></h2>
 <ul>
 <li>Rust with <code>wasm32v1-none</code> target (<code>rustup target add wasm32v1-none</code>)</li>
 <li>Stellar CLI 22.1.0+ (<code>cargo install --locked stellar-cli --version 22.1.0</code>)</li>
@@ -2151,7 +2065,7 @@ stellar contract invoke \
 <p><strong>Next:</strong> <a href="guides/./deployment.html">Deployment Guide</a> — deploy to testnet and mainnet.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="deployment-guide"><a class="header" href="#deployment-guide">Deployment Guide</a></h1>
 <p>Complete guide for deploying Soroban smart contracts to Testnet and Mainnet.</p>
-<h2 id="prerequisites-5"><a class="header" href="#prerequisites-5">Prerequisites</a></h2>
+<h2 id="prerequisites-4"><a class="header" href="#prerequisites-4">Prerequisites</a></h2>
 <ul>
 <li>Rust installed with <code>wasm32v1-none</code> target</li>
 <li>Soroban CLI installed: <code>cargo install --locked soroban-cli</code></li>
@@ -4151,7 +4065,7 @@ repository actually runs.</p>
 </div>
 <hr />
 <h2 id="how-to-use-this-playground"><a class="header" href="#how-to-use-this-playground">How to Use This Playground</a></h2>
-<h3 id="prerequisites-6"><a class="header" href="#prerequisites-6">Prerequisites</a></h3>
+<h3 id="prerequisites-5"><a class="header" href="#prerequisites-5">Prerequisites</a></h3>
 <pre><code class="language-bash"># 1. Install Rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
@@ -4900,7 +4814,7 @@ const KEY_B: Symbol = symbol_short!("key_b");
 env.storage().instance().set(&amp;KEY_A, &amp;value_a);
 env.storage().instance().set(&amp;KEY_B, &amp;value_b);
 <span class="boring">}</span></code></pre></pre>
-<h2 id="troubleshooting-3"><a class="header" href="#troubleshooting-3">Troubleshooting</a></h2>
+<h2 id="troubleshooting-2"><a class="header" href="#troubleshooting-2">Troubleshooting</a></h2>
 <p><strong>Issue</strong>: "Value not found" error</p>
 <ul>
 <li><strong>Solution</strong>: Check that you've initialized the key first</li>
@@ -5168,7 +5082,7 @@ impl WalletContract {
     return Err(ContractError::AlreadyInitialized);
 }
 <span class="boring">}</span></code></pre></pre>
-<h2 id="troubleshooting-4"><a class="header" href="#troubleshooting-4">Troubleshooting</a></h2>
+<h2 id="troubleshooting-3"><a class="header" href="#troubleshooting-3">Troubleshooting</a></h2>
 <p><strong>Issue</strong>: Error codes not displaying correctly</p>
 <ul>
 <li><strong>Solution</strong>: Ensure <code>#[repr(u32)]</code> is on your error enum</li>
@@ -5508,7 +5422,7 @@ pub fn transfer_for_user(
 <li>Not checking role/permission level</li>
 <li>Replay attacks (Soroban handles this)</li>
 </ul>
-<h2 id="troubleshooting-5"><a class="header" href="#troubleshooting-5">Troubleshooting</a></h2>
+<h2 id="troubleshooting-4"><a class="header" href="#troubleshooting-4">Troubleshooting</a></h2>
 <p><strong>Issue</strong>: "Unauthorized" on valid calls</p>
 <ul>
 <li><strong>Solution</strong>: Ensure correct account is calling, check signature</li>
@@ -5888,7 +5802,7 @@ let balance = client.balance_of(&amp;caller);
 <li>Flash loans and atomic swaps</li>
 <li>Collateralized lending</li>
 </ul>
-<h2 id="troubleshooting-6"><a class="header" href="#troubleshooting-6">Troubleshooting</a></h2>
+<h2 id="troubleshooting-5"><a class="header" href="#troubleshooting-5">Troubleshooting</a></h2>
 <p><strong>Issue</strong>: "Contract not found"</p>
 <ul>
 <li><strong>Solution</strong>: Ensure contract ID is correct and deployed</li>
@@ -7026,7 +6940,7 @@ pub struct HelloContract;
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="basic-examples"><a class="header" href="#basic-examples">Basic Examples</a></h1>
 <p>Core Soroban fundamentals, one concept per example. Perfect for beginners.</p>
-<h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
+<h2 id="examples-1"><a class="header" href="#examples-1">Examples</a></h2>
 <h3 id="01-hello-world-1"><a class="header" href="#01-hello-world-1"><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/01-hello-world">01-hello-world</a></a></h3>
 <p>Basic contract structure — <code>#[contract]</code>, <code>#[contractimpl]</code>, <code>Env</code>, <code>Symbol</code>, <code>Vec</code>.</p>
 <h3 id="02-storage-patterns-1"><a class="header" href="#02-storage-patterns-1"><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/basics/02-storage-patterns">02-storage-patterns</a></a></h3>
@@ -7134,7 +7048,7 @@ and run the examples later on a desktop.</li>
 </ul>
 <hr />
 <h2 id="how-to-use-this-playground-1"><a class="header" href="#how-to-use-this-playground-1">How to Use This Playground</a></h2>
-<h3 id="prerequisites-7"><a class="header" href="#prerequisites-7">Prerequisites</a></h3>
+<h3 id="prerequisites-6"><a class="header" href="#prerequisites-6">Prerequisites</a></h3>
 <pre><code class="language-bash"># 1. Install Rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
@@ -7797,7 +7711,7 @@ soroban contract invoke \
     -- hello --to World
 </code></pre>
 <hr />
-<h2 id="troubleshooting-7"><a class="header" href="#troubleshooting-7">Troubleshooting</a></h2>
+<h2 id="troubleshooting-6"><a class="header" href="#troubleshooting-6">Troubleshooting</a></h2>
 <p><strong><code>error[E0463]: can't find crate for std</code></strong>
 → Add the Wasm target: <code>rustup target add wasm32v1-none</code></p>
 <p><strong><code>error: package not found in workspace</code></strong>
@@ -8341,7 +8255,7 @@ let page = client.keys(&amp;0, &amp;10);
 <blockquote>
 <p><strong>Advanced companion</strong>: <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/tree/main/examples/intermediate/iterable-mappings"><code>iterable-mappings</code></a> reuses this pattern to demonstrate filtering, mapping, and reducing over an iterable map.</p>
 </blockquote>
-<h2 id="prerequisites-8"><a class="header" href="#prerequisites-8">Prerequisites</a></h2>
+<h2 id="prerequisites-7"><a class="header" href="#prerequisites-7">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a></li>
 </ul>
@@ -9187,7 +9101,7 @@ value, preventing stale reads.</p>
 <h3 id="performance-measurement"><a class="header" href="#performance-measurement">Performance Measurement</a></h3>
 <p><code>get_item_with_stats</code> returns a <code>LoadResult { item, cache_hit }</code> so callers
 can observe whether the value came from the cache or persistent storage.</p>
-<h2 id="storage-layout-1"><a class="header" href="#storage-layout-1">Storage Layout</a></h2>
+<h2 id="storage-layout"><a class="header" href="#storage-layout">Storage Layout</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>Key</th><th>Type</th><th>Storage</th><th>Purpose</th></tr></thead><tbody>
 <tr><td><code>Item(u32)</code></td><td><code>Item</code></td><td>Persistent</td><td>Canonical item data</td></tr>
 <tr><td><code>ItemCount</code></td><td><code>u32</code></td><td>Instance</td><td>Highest id ever stored</td></tr>
@@ -9222,7 +9136,7 @@ can observe whether the value came from the cache or persistent storage.</p>
 wastes gas. By combining lazy loading with a bounded cache you pay only for
 what you use, and repeated reads within a workflow hit the cheaper instance
 storage tier.</p>
-<h2 id="prerequisites-9"><a class="header" href="#prerequisites-9">Prerequisites</a></h2>
+<h2 id="prerequisites-8"><a class="header" href="#prerequisites-8">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/intermediate/../../basics/02-storage-patterns/">02-storage-patterns</a> — storage tiers and TTL</li>
 <li><a href="examples/intermediate/../../basics/03-authentication/">03-authentication</a> — <code>require_auth()</code> patterns</li>
@@ -9401,7 +9315,7 @@ let value = client.get_value_strict(); // errors if stale
 <p><strong>[More coming...]</strong> Factories, bonding curves, merkle proofs.</p>
 <h2 id="-warning"><a class="header" href="#-warning">⚠️ Warning</a></h2>
 <p>Advanced patterns increase complexity - audit thoroughly!</p>
-<h2 id="prerequisites-10"><a class="header" href="#prerequisites-10">Prerequisites</a></h2>
+<h2 id="prerequisites-9"><a class="header" href="#prerequisites-9">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a>, <a href="examples/./intermediate.html">Intermediate</a></li>
 </ul>
@@ -11176,7 +11090,7 @@ let yield_amount = client.estimate_yield(&amp;10_000, &amp;365);
 <pre><code class="language-bash">cd examples/defi/01-simple-swap &amp;&amp; cargo test
 </code></pre>
 <p>Swap in the example name for the one you want to explore (for example <code>examples/defi/vault-strategies</code>), then follow the matching playground use case to see the same flow step by step.</p>
-<h2 id="prerequisites-11"><a class="header" href="#prerequisites-11">Prerequisites</a></h2>
+<h2 id="prerequisites-10"><a class="header" href="#prerequisites-10">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a>, <a href="examples/./tokens.html">Tokens</a></li>
 </ul>
@@ -11679,7 +11593,7 @@ released so far is <code>released * weight / total_weight</code>.</p>
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="nft-examples"><a class="header" href="#nft-examples">NFT Examples</a></h1>
 <p>Non-Fungible Token contracts on Soroban — from a minimal mintable NFT through a full JSON-schema metadata standard to a marketplace with auctions, bundles, and royalties.</p>
-<h2 id="examples-1"><a class="header" href="#examples-1">Examples</a></h2>
+<h2 id="examples-2"><a class="header" href="#examples-2">Examples</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>#</th><th>Example</th><th>Pattern</th><th>Difficulty</th></tr></thead><tbody>
 <tr><td>01</td><td><a href="examples/./nfts/01-basic-nft.html">Basic NFT</a></td><td>Mintable NFT with authorization, enumeration, and approvals</td><td>Beginner</td></tr>
 <tr><td>02</td><td><a href="examples/./nfts/02-nft-metadata.html">NFT Metadata</a></td><td>On-chain metadata struct, <code>token_uri</code> fallback, IPFS-friendly</td><td>Beginner</td></tr>
@@ -11700,7 +11614,7 @@ released so far is <code>released * weight / total_weight</code>.</p>
 <li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/nft-patterns.md">NFT Patterns Reference</a> — deep-dive guide</li>
 <li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/security-best-practices.md">Security Best Practices</a></li>
 </ul>
-<h2 id="prerequisites-12"><a class="header" href="#prerequisites-12">Prerequisites</a></h2>
+<h2 id="prerequisites-11"><a class="header" href="#prerequisites-11">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a></li>
 </ul>
@@ -12370,7 +12284,7 @@ Check every source link and timestamp before publishing.</li>
 <pre><code class="language-bash">cd examples/governance/01-simple-voting &amp;&amp; cargo test
 </code></pre>
 <p>Swap in <code>02-token-voting</code>, <code>06-vote-delegation</code>, or <code>09-timelock-governance</code> to explore token-weighted voting, delegation, and timelocks. See the <a href="examples/../playground.html#use-case-examples">Playground use cases</a> for the full set of DeFi, NFT, governance, and token examples.</p>
-<h2 id="prerequisites-13"><a class="header" href="#prerequisites-13">Prerequisites</a></h2>
+<h2 id="prerequisites-12"><a class="header" href="#prerequisites-12">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a>, <a href="examples/./tokens.html">Tokens</a></li>
 </ul>
@@ -13754,7 +13668,7 @@ cargo test
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="token-examples"><a class="header" href="#token-examples">Token Examples</a></h1>
 <p>Soroban fungible token contracts from a minimal SEP-41 implementation to advanced extensions, mint/burn flows, allowances, wrappers, and optimized batch operations.</p>
-<h2 id="examples-2"><a class="header" href="#examples-2">Examples</a></h2>
+<h2 id="examples-3"><a class="header" href="#examples-3">Examples</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>#</th><th>Example</th><th>Pattern</th><th>Difficulty</th></tr></thead><tbody>
 <tr><td>01</td><td><a href="examples/./tokens/01-sep41-token.html">SEP-41 Token</a></td><td>Complete SEP-41 fungible token with metadata, approvals, events</td><td>Beginner</td></tr>
 <tr><td>02</td><td><a href="examples/./tokens/02-sep41-extensions.html">SEP-41 Extensions</a></td><td>Permit, batch transfer, batch approve</td><td>Intermediate</td></tr>
@@ -13770,7 +13684,7 @@ cargo test
 </div>
 <h2 id="gas-cost-benchmarks"><a class="header" href="#gas-cost-benchmarks">Gas Cost Benchmarks</a></h2>
 <p>See <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/docs/gas-benchmarks.md">docs/gas-benchmarks.md</a> for gas cost comparisons and CI baselines.</p>
-<h2 id="prerequisites-14"><a class="header" href="#prerequisites-14">Prerequisites</a></h2>
+<h2 id="prerequisites-13"><a class="header" href="#prerequisites-13">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/./basics.html">Basics</a></li>
 </ul>
@@ -14425,7 +14339,7 @@ cargo bench   # compare before/after
 </ul>
 <hr />
 <h2 id="how-to-build-and-test"><a class="header" href="#how-to-build-and-test">How to Build and Test</a></h2>
-<h3 id="prerequisites-15"><a class="header" href="#prerequisites-15">Prerequisites</a></h3>
+<h3 id="prerequisites-14"><a class="header" href="#prerequisites-14">Prerequisites</a></h3>
 <p>Make sure you have Rust and the Soroban CLI toolchain installed.</p>
 <h3 id="build-the-contract"><a class="header" href="#build-the-contract">Build the Contract</a></h3>
 <p>To compile the contract to an optimized WASM file, run:</p>
@@ -14869,7 +14783,7 @@ without a transaction — removing the risk of an indefinitely locked contract.<
 <li><strong>Governance contracts</strong> — guardians halt execution if a malicious proposal passes</li>
 <li><strong>Maintenance windows</strong> — admin schedules a time-limited pause for an upgrade</li>
 </ul>
-<h2 id="prerequisites-16"><a class="header" href="#prerequisites-16">Prerequisites</a></h2>
+<h2 id="prerequisites-15"><a class="header" href="#prerequisites-15">Prerequisites</a></h2>
 <ul>
 <li><a href="examples/tokens/../../basics/03-authentication/">03-authentication</a> — <code>require_auth()</code> patterns</li>
 <li><a href="examples/tokens/../../basics/04-events/">04-events</a> — structured event emission</li>
@@ -15470,116 +15384,36 @@ new FeedbackCollector();
 </ul>
 <h2 id="conclusion"><a class="header" href="#conclusion">Conclusion</a></h2>
 <p>This analytics infrastructure provides comprehensive insights into how users interact with the Soroban Cookbook documentation. Use these insights to improve documentation quality, identify knowledge gaps, and enhance the learning experience.</p>
-<div style="break-before: page; page-break-before: always;"></div><h1 id="faq"><a class="header" href="#faq">FAQ</a></h1>
-<p>Frequently asked questions about building on Soroban. For step-by-step solutions to specific error messages, see the full <a href="troubleshooting/../docs/troubleshooting.html">Troubleshooting Guide</a>.</p>
-<hr />
-<h2 id="general"><a class="header" href="#general">General</a></h2>
-<h3 id="what-language-do-i-use-to-write-soroban-contracts"><a class="header" href="#what-language-do-i-use-to-write-soroban-contracts">What language do I use to write Soroban contracts?</a></h3>
-<p>Rust. Contracts compile to WebAssembly (WASM) and run inside the Stellar network's deterministic host environment. The Soroban SDK (<code>soroban-sdk</code>) provides the macros, types, and host bindings you need.</p>
-<h3 id="is-soroban-evm-compatible"><a class="header" href="#is-soroban-evm-compatible">Is Soroban EVM-compatible?</a></h3>
-<p>No. Soroban is not EVM-compatible. It uses a custom host environment designed for Stellar's ledger model. If you are migrating from Ethereum, the <a href="troubleshooting/../guides/ethereum-to-soroban.html">Ethereum to Soroban guide</a> maps EVM concepts to their Soroban equivalents.</p>
-<h3 id="what-is-the-difference-between-testnet-and-mainnet"><a class="header" href="#what-is-the-difference-between-testnet-and-mainnet">What is the difference between Testnet and Mainnet?</a></h3>
-<div class="table-wrapper"><table><thead><tr><th></th><th>Testnet</th><th>Mainnet</th></tr></thead><tbody>
-<tr><td>XLM</td><td>Free via Friendbot</td><td>Real value</td></tr>
-<tr><td>Data</td><td>Reset periodically</td><td>Permanent</td></tr>
-<tr><td>Use</td><td>Development and testing</td><td>Production</td></tr>
-</tbody></table>
-</div>
-<p>Always develop and test on Testnet before deploying to Mainnet.</p>
-<hr />
-<h2 id="build-and-compile"><a class="header" href="#build-and-compile">Build and Compile</a></h2>
-<h3 id="why-do-i-get-errore0463-cant-find-crate-for-std"><a class="header" href="#why-do-i-get-errore0463-cant-find-crate-for-std">Why do I get <code>error[E0463]: can't find crate for 'std'</code>?</a></h3>
-<p>Your contract crate is missing <code>#![no_std]</code>, or the WASM target is not installed.</p>
-<pre><code class="language-bash">rustup target add wasm32-unknown-unknown
-</code></pre>
-<p>Add <code>#![no_std]</code> at the top of <code>src/lib.rs</code>.</p>
-<h3 id="why-does-cargo-build-succeed-but-stellar-contract-build-fail"><a class="header" href="#why-does-cargo-build-succeed-but-stellar-contract-build-fail">Why does <code>cargo build</code> succeed but <code>stellar contract build</code> fail?</a></h3>
-<p><code>stellar contract build</code> builds for the <code>wasm32-unknown-unknown</code> target. Make sure your <code>Cargo.toml</code> has:</p>
-<pre><code class="language-toml">[lib]
-crate-type = ["cdylib", "rlib"]
-</code></pre>
-<h3 id="my-wasm-binary-is-too-large-how-do-i-shrink-it"><a class="header" href="#my-wasm-binary-is-too-large-how-do-i-shrink-it">My WASM binary is too large. How do I shrink it?</a></h3>
-<p>Enable release-mode size optimizations:</p>
-<pre><code class="language-toml">[profile.release]
-opt-level = "z"
-lto = true
-codegen-units = 1
-strip = "symbols"
-</code></pre>
-<p>Then run <code>wasm-opt -Oz</code> (from the <code>binaryen</code> package) on the output binary.</p>
-<hr />
-<h2 id="testing-4"><a class="header" href="#testing-4">Testing</a></h2>
-<h3 id="how-do-i-satisfy-require_auth-in-tests"><a class="header" href="#how-do-i-satisfy-require_auth-in-tests">How do I satisfy <code>require_auth</code> in tests?</a></h3>
-<p>Use <code>env.mock_all_auths()</code> before calling the contract client:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>let env = Env::default();
-env.mock_all_auths();
-let client = MyContractClient::new(&amp;env, &amp;contract_id);
-client.transfer(&amp;from, &amp;to, &amp;100);
-<span class="boring">}</span></code></pre></pre>
-<h3 id="how-do-i-simulate-time-passing-in-tests"><a class="header" href="#how-do-i-simulate-time-passing-in-tests">How do I simulate time passing in tests?</a></h3>
-<p>Set the ledger timestamp manually:</p>
-<pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>env.ledger().with_mut(|li| {
-    li.timestamp = 1_700_000_000;  // Unix timestamp in seconds
-    li.sequence  = 1_000;
-});
-<span class="boring">}</span></code></pre></pre>
-<h3 id="my-tests-pass-locally-but-fail-in-ci-why"><a class="header" href="#my-tests-pass-locally-but-fail-in-ci-why">My tests pass locally but fail in CI. Why?</a></h3>
-<p>The most common causes are a toolchain mismatch or a missing environment variable. Add a <code>rust-toolchain.toml</code> to pin the exact version, and replicate the full CI command locally:</p>
-<pre><code class="language-bash">cargo fmt --all --check
-cargo clippy --all-targets -- -D warnings
-cargo test --workspace
-</code></pre>
-<hr />
-<h2 id="deployment"><a class="header" href="#deployment">Deployment</a></h2>
-<h3 id="how-do-i-fund-an-account-on-testnet"><a class="header" href="#how-do-i-fund-an-account-on-testnet">How do I fund an account on Testnet?</a></h3>
-<pre><code class="language-bash">stellar keys generate alice --network testnet
-stellar keys fund alice --network testnet
-</code></pre>
-<p>Or via curl: <code>curl "https://friendbot.stellar.org?addr=&lt;address&gt;"</code></p>
-<h3 id="my-contract-deployed-but-invoke-returns-hosterror-errorstorage-missingvalue"><a class="header" href="#my-contract-deployed-but-invoke-returns-hosterror-errorstorage-missingvalue">My contract deployed but <code>invoke</code> returns <code>HostError: Error(Storage, MissingValue)</code>.</a></h3>
-<p>You deployed the contract but did not initialize it. Call the <code>initialize</code> function immediately after deployment:</p>
-<pre><code class="language-bash">stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  initialize \
-  --admin $(stellar keys address alice)
-</code></pre>
-<h3 id="how-do-i-upgrade-a-deployed-contract"><a class="header" href="#how-do-i-upgrade-a-deployed-contract">How do I upgrade a deployed contract?</a></h3>
-<p>Upload the new WASM and call the contract's upgrade function (if it implements one):</p>
-<pre><code class="language-bash">stellar contract upload \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
-  --source alice \
-  --network testnet
-
-stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  upgrade \
-  --new_wasm_hash &lt;hash-from-upload&gt;
-</code></pre>
-<p>Contracts that do not implement an <code>upgrade</code> function cannot be upgraded after deployment.</p>
-<hr />
+<div style="break-before: page; page-break-before: always;"></div><h1 id="frequently-asked-questions"><a class="header" href="#frequently-asked-questions">Frequently Asked Questions</a></h1>
+<p>These answers collect recurring questions from the project's closed issues and discussions. Follow each citation for the original context.</p>
+<h2 id="toolchain-and-builds"><a class="header" href="#toolchain-and-builds">Toolchain and builds</a></h2>
+<h3 id="which-rust-version-and-webassembly-target-should-i-install"><a class="header" href="#which-rust-version-and-webassembly-target-should-i-install">Which Rust version and WebAssembly target should I install?</a></h3>
+<p>Use Rust <strong>1.96.0</strong> and <strong><code>wasm32v1-none</code></strong>. The repository pins both in <code>rust-toolchain.toml</code>; run <code>rustup show</code> from the checkout and follow <a href="troubleshooting/../getting-started/installation.html">Installation</a>. Do not use <code>wasm32-unknown-unknown</code>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1623">#1623</a>)</p>
+<h3 id="why-do-my-template-or-deploy-command-still-mention-wasm32-unknown-unknown"><a class="header" href="#why-do-my-template-or-deploy-command-still-mention-wasm32-unknown-unknown">Why do my template or deploy command still mention <code>wasm32-unknown-unknown</code>?</a></h3>
+<p>Earlier templates and deployment snippets used that older target, but current Soroban contracts must stay on the modern target used by the workspace. Replace the target string with <code>wasm32v1-none</code> in scripts and rebuild before deploying; see <a href="troubleshooting/../getting-started/installation.html">Installation</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1592">#1592</a>)</p>
+<h3 id="where-does-cargo-place-a-compiled-contract-wasm-file"><a class="header" href="#where-does-cargo-place-a-compiled-contract-wasm-file">Where does Cargo place a compiled contract WASM file?</a></h3>
+<p>From the workspace root, <code>cargo build -p &lt;package&gt; --target wasm32v1-none --release</code> writes to <code>target/wasm32v1-none/release/&lt;crate&gt;.wasm</code>. Member crates share the root target directory, so scripts that look under an individual example's <code>target/</code> folder will be stale. See the <a href="troubleshooting/../examples/basics/01-hello-world.html">Hello World example</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1363">#1363</a>)</p>
+<h3 id="why-are-my-profilerelease-settings-ignored"><a class="header" href="#why-are-my-profilerelease-settings-ignored">Why are my <code>[profile.release]</code> settings ignored?</a></h3>
+<p>Cargo profile names are lowercase, and profile settings in workspace member manifests do not apply. Define <code>[profile.release]</code> in the workspace root <code>Cargo.toml</code> and verify the spelling. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1360">#1360</a>)</p>
+<h3 id="which-soroban-sdk-version-do-the-examples-use"><a class="header" href="#which-soroban-sdk-version-do-the-examples-use">Which <code>soroban-sdk</code> version do the examples use?</a></h3>
+<p>The workspace uses <code>soroban-sdk</code> <strong>30.0.0</strong> with Rust 1.96. The separately built <code>tests/fuzz</code> crate has its own <code>Cargo.toml</code>, so keep its SDK pin aligned with <code>[workspace.dependencies]</code> or fuzz targets will test a different version; run <code>cargo tree</code> from <code>tests/fuzz</code> to check. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1485">#1485</a>)</p>
+<h2 id="authorization-and-testing"><a class="header" href="#authorization-and-testing">Authorization and testing</a></h2>
+<h3 id="why-do-my-sdk-30-authorization-failure-tests-panic-before-reaching-assertions"><a class="header" href="#why-do-my-sdk-30-authorization-failure-tests-panic-before-reaching-assertions">Why do my SDK 30 authorization-failure tests panic before reaching assertions?</a></h3>
+<p>In SDK 30, a failed <code>require_auth</code> aborts the invocation, so direct client calls panic before your assertions run. Use the generated <code>try_...</code> client method and assert the returned error, or use <code>#[should_panic(expected = ...)]</code> when testing the panic itself; rebuild duplicate-signer mock auth entries so each signer appears once. See <a href="troubleshooting/../guides/testing.html">Testing</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1602">#1602</a>)</p>
+<h3 id="why-can-any-caller-become-admin-in-an-initialize-test"><a class="header" href="#why-can-any-caller-become-admin-in-an-initialize-test">Why can any caller become admin in an <code>initialize</code> test?</a></h3>
+<p>The host only enforces authorization when the contract calls <code>address.require_auth()</code>, so without it the first caller controls which addresses are trusted. Add an auth check for the admin, or use a deploy-time <code>__constructor</code>, and document the initialization policy; test with <code>env.mock_all_auths()</code> or explicit mock auth as described in <a href="troubleshooting/../guides/testing.html">Testing</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1391">#1391</a>)</p>
+<h3 id="why-does-test-setup-fail-after-changing-the-ledger-sequence-or-timestamp"><a class="header" href="#why-does-test-setup-fail-after-changing-the-ledger-sequence-or-timestamp">Why does test setup fail after changing the ledger sequence or timestamp?</a></h3>
+<p>Tests sometimes set ledger values the host rejects or leave the environment inconsistent. Start from <code>Env::default()</code>, change only the fields the test needs through <code>env.ledger().with_mut(...)</code>, and keep the rest of the default ledger info; see the <a href="troubleshooting/../docs/troubleshooting.html">Troubleshooting guide</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1605">#1605</a>)</p>
+<h3 id="should-expirations-use-a-ledger-timestamp-or-a-sequence-number"><a class="header" href="#should-expirations-use-a-ledger-timestamp-or-a-sequence-number">Should expirations use a ledger timestamp or a sequence number?</a></h3>
+<p>Use UNIX timestamps for user-facing deadlines such as vesting and subscriptions, and ledger sequence numbers for protocol or storage TTL. Tests can set both with <code>env.ledger().with_mut(...)</code>; network time can drift slightly, so avoid assertions exactly on a boundary. See the <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/examples/tokens/05-vesting/src/test.rs">vesting tests</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1462">#1462</a>, <a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1480">#1480</a>)</p>
+<h3 id="how-do-i-test-several-contracts-calling-each-other"><a class="header" href="#how-do-i-test-several-contracts-calling-each-other">How do I test several contracts calling each other?</a></h3>
+<p>Register each contract in one <code>Env</code>, construct its generated client, and invoke the cross-contract path in a single test. The <a href="troubleshooting/../examples/intermediate/multi-contract-testing.html">multi-contract testing example</a> walks through the setup. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1492">#1492</a>)</p>
 <h2 id="storage-and-ttl"><a class="header" href="#storage-and-ttl">Storage and TTL</a></h2>
-<h3 id="what-happens-when-a-ledger-entrys-ttl-expires"><a class="header" href="#what-happens-when-a-ledger-entrys-ttl-expires">What happens when a ledger entry's TTL expires?</a></h3>
-<p>The entry is removed from the ledger. For a balance entry this is effectively a loss of funds. Always extend TTLs when writing persistent entries, and monitor them in production.</p>
-<h3 id="which-storage-tier-should-i-use-for-user-balances"><a class="header" href="#which-storage-tier-should-i-use-for-user-balances">Which storage tier should I use for user balances?</a></h3>
-<p><code>persistent</code>. Instance storage is loaded on every invocation regardless of which keys are accessed, so storing per-user data there wastes fees. Each <code>persistent</code> entry is loaded independently.</p>
-<hr />
-<h2 id="getting-more-help"><a class="header" href="#getting-more-help">Getting More Help</a></h2>
-<ul>
-<li><a href="https://developers.stellar.org/docs/smart-contracts">Soroban Documentation</a></li>
-<li><a href="https://discord.gg/stellardev">Stellar Developer Discord</a> — <code>#soroban</code> channel</li>
-<li><a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues">GitHub Issues</a></li>
-<li><a href="troubleshooting/../docs/troubleshooting.html">Troubleshooting Guide</a> — detailed error catalog</li>
-</ul>
+<h3 id="can-instance-storage-expire-and-make-my-contract-inaccessible"><a class="header" href="#can-instance-storage-expire-and-make-my-contract-inaccessible">Can instance storage expire and make my contract inaccessible?</a></h3>
+<p>Yes. Instance entries have a TTL; if a pending upgrade hash stored there expires before execution, the contract loses it and the upgrade must be resubmitted. Call <code>extend_ttl</code> when storing time-sensitive data, with a TTL at least as long as the governance or timelock delay, and see <a href="troubleshooting/../examples/storage-patterns.html">Storage patterns</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1417">#1417</a>)</p>
+<h3 id="how-do-i-avoid-repeated-ttl-extension-fees"><a class="header" href="#how-do-i-avoid-repeated-ttl-extension-fees">How do I avoid repeated TTL-extension fees?</a></h3>
+<p><code>extend_ttl</code> writes ledger entries, so extending every pool or key individually can create extension storms and burn instruction budget. Group related entries, such as a capped or paginated registry, and extend TTL per page or group rather than per entry; measure the cost in tests. See <a href="troubleshooting/../examples/storage-patterns.html">Storage patterns</a> and <a href="troubleshooting/../api-reference/rpc-methods.html">RPC simulation</a>. (<a href="https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1464">#1464</a>)</p>
+<p><strong>Next steps:</strong> <a href="troubleshooting/../getting-started/installation.html">Installation</a>, <a href="troubleshooting/../guides/testing.html">Testing</a>, <a href="troubleshooting/../examples/basics/01-hello-world.html">Hello World</a>, and <a href="troubleshooting/../api-reference/rpc-methods.html">RPC Methods</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="troubleshooting-guide"><a class="header" href="#troubleshooting-guide">Troubleshooting Guide</a></h1>
 <p>Common issues encountered when building, testing, and deploying Soroban smart contracts, with solutions and workarounds.</p>
 <hr />
@@ -15863,7 +15697,7 @@ let v: Vec&lt;i128&gt; = vec![&amp;env, 1, 2, 3];
 });
 <span class="boring">}</span></code></pre></pre>
 <hr />
-<h2 id="getting-more-help-1"><a class="header" href="#getting-more-help-1">Getting More Help</a></h2>
+<h2 id="getting-more-help"><a class="header" href="#getting-more-help">Getting More Help</a></h2>
 <ul>
 <li><a href="https://developers.stellar.org/docs/smart-contracts">Soroban Documentation</a></li>
 <li><a href="https://docs.rs/soroban-sdk/">soroban-sdk API Reference</a></li>
@@ -15873,152 +15707,61 @@ let v: Vec&lt;i128&gt; = vec![&amp;env, 1, 2, 3];
 <li><a href="docs/./best-practices.html">Best Practices</a> — security and code quality guidelines</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="rpc-methods"><a class="header" href="#rpc-methods">RPC Methods</a></h1>
-<p>The Soroban RPC exposes a JSON-RPC 2.0 interface. All methods are called via HTTP POST to the RPC endpoint (e.g., <code>https://soroban-testnet.stellar.org</code>).</p>
-<hr />
-<h2 id="endpoints"><a class="header" href="#endpoints">Endpoints</a></h2>
-<div class="table-wrapper"><table><thead><tr><th>Network</th><th>RPC URL</th></tr></thead><tbody>
-<tr><td>Testnet</td><td><code>https://soroban-testnet.stellar.org</code></td></tr>
-<tr><td>Mainnet</td><td><code>https://soroban-rpc.stellar.org</code></td></tr>
-</tbody></table>
-</div>
-<hr />
-<h2 id="simulatetransaction"><a class="header" href="#simulatetransaction">simulateTransaction</a></h2>
-<p>Dry-runs a transaction and returns the resource consumption, authorization entries, and return value — without submitting to the network. Always simulate before submitting to get accurate resource fees and footprint.</p>
-<p><strong>Request</strong></p>
-<pre><code class="language-json">{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "simulateTransaction",
-  "params": {
-    "transaction": "&lt;base64-encoded XDR transaction envelope&gt;"
+<p>Stellar RPC (formerly Soroban RPC) is a JSON-RPC 2.0 service for reading network state, simulating contracts, and submitting transactions. Send every request as an HTTPS <code>POST</code> with <code>Content-Type: application/json</code>. RPC is a gateway, not a historical indexer: it keeps a bounded recent ledger window, so use an indexer for long-term data.</p>
+<p>Use the public <strong>Testnet</strong> endpoint <code>https://soroban-testnet.stellar.org</code> for development. For Mainnet, choose a provider from the official <a href="https://developers.stellar.org/docs/data/apis/rpc/providers">RPC providers list</a>. These examples assume <code>jq</code> is installed:</p>
+<pre><code class="language-bash">RPC=https://soroban-testnet.stellar.org
+</code></pre>
+<p>Every request carries <code>"jsonrpc": "2.0"</code> and a caller-chosen <code>"id"</code>, which is echoed in the response. Responses contain either <code>result</code> or <code>error</code> (with <code>code</code>, <code>message</code>, and optional <code>data</code>), so check for <code>error</code> before reading method output. Use unique IDs when sending concurrent requests.</p>
+<h2 id="health-and-network"><a class="header" href="#health-and-network">Health and network</a></h2>
+<p><code>getHealth</code> returns <code>"status": "healthy"</code> plus the latest and oldest retained ledgers. <code>getLatestLedger</code> returns the latest <code>sequence</code>, <code>id</code>, and <code>protocolVersion</code>. <code>getNetwork</code> returns the <code>passphrase</code>, <code>protocolVersion</code>, and optional <code>friendbotUrl</code>.</p>
+<pre><code class="language-bash">curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":1,"method":"getHealth"
+}' | jq
+
+curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":2,"method":"getLatestLedger"
+}' | jq
+
+curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":3,"method":"getNetwork"
+}' | jq
+</code></pre>
+<h2 id="simulate-submit-and-poll"><a class="header" href="#simulate-submit-and-poll">Simulate, submit, and poll</a></h2>
+<p><code>simulateTransaction</code> dry-runs a single-operation transaction supplied as the base64 XDR <code>transaction</code> parameter, with optional <code>resourceConfig</code>. It returns <code>results</code>, <code>minResourceFee</code>, <code>transactionData</code>, diagnostic <code>events</code>, and <code>error</code> on failure. <code>sendTransaction</code> submits a signed envelope and returns <code>status</code> (<code>PENDING</code>, <code>DUPLICATE</code>, <code>TRY_AGAIN_LATER</code>, or <code>ERROR</code>) and a transaction <code>hash</code>. <code>getTransaction</code> polls that hash for <code>SUCCESS</code>, <code>FAILED</code>, or <code>NOT_FOUND</code>, together with <code>resultXdr</code> and <code>resultMetaXdr</code>.</p>
+<pre><code class="language-bash">curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":4,"method":"simulateTransaction",
+  "params":{"transaction":"&lt;base64-xdr-envelope&gt;"}
+}' | jq
+
+curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":5,"method":"sendTransaction",
+  "params":{"transaction":"&lt;base64-signed-xdr-envelope&gt;"}
+}' | jq
+
+curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":6,"method":"getTransaction",
+  "params":{"hash":"&lt;transaction-hash&gt;"}
+}' | jq
+</code></pre>
+<p>Always simulate before signing so the envelope includes the returned <code>transactionData</code> and resource fee. After <code>sendTransaction</code>, poll <code>getTransaction</code> every 1–3 seconds until it reaches a terminal status.</p>
+<h2 id="ledger-entries-and-events"><a class="header" href="#ledger-entries-and-events">Ledger entries and events</a></h2>
+<p><code>getLedgerEntries</code> reads live contract state by base64-encoded XDR <code>LedgerKey</code>. <code>getEvents</code> queries contract events for a <code>startLedger</code> and optional contract/topic filters, returning <code>events</code> and <code>latestLedger</code>.</p>
+<pre><code class="language-bash">curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":7,"method":"getLedgerEntries",
+  "params":{"keys":["&lt;base64-xdr-ledger-key&gt;"]}
+}' | jq
+
+curl -s -X POST "$RPC" -H 'Content-Type: application/json' -d '{
+  "jsonrpc":"2.0","id":8,"method":"getEvents",
+  "params":{
+    "startLedger":1000000,
+    "filters":[{"type":"contract","contractIds":["&lt;contract-id&gt;"]}],
+    "pagination":{"limit":100}
   }
-}
+}' | jq
 </code></pre>
-<p><strong>Response fields</strong></p>
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>results</code></td><td>array</td><td>Return value and auth entries for each operation.</td></tr>
-<tr><td><code>cost</code></td><td>object</td><td><code>cpuInsns</code> and <code>memBytes</code> consumed.</td></tr>
-<tr><td><code>minResourceFee</code></td><td>string</td><td>Minimum resource fee in stroops.</td></tr>
-<tr><td><code>latestLedger</code></td><td>number</td><td>Ledger number at time of simulation.</td></tr>
-<tr><td><code>error</code></td><td>string</td><td>Present only on failure; human-readable reason.</td></tr>
-</tbody></table>
-</div>
-<hr />
-<h2 id="sendtransaction"><a class="header" href="#sendtransaction">sendTransaction</a></h2>
-<p>Submits a signed transaction to the network. Returns immediately with a status of <code>PENDING</code>; poll <code>getTransaction</code> for the final result.</p>
-<p><strong>Request</strong></p>
-<pre><code class="language-json">{
-  "jsonrpc": "2.0",
-  "id": 2,
-  "method": "sendTransaction",
-  "params": {
-    "transaction": "&lt;base64-encoded signed XDR envelope&gt;"
-  }
-}
-</code></pre>
-<p><strong>Response fields</strong></p>
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>hash</code></td><td>string</td><td>Transaction hash (hex).</td></tr>
-<tr><td><code>status</code></td><td>string</td><td><code>PENDING</code>, <code>DUPLICATE</code>, <code>TRY_AGAIN_LATER</code>, or <code>ERROR</code>.</td></tr>
-<tr><td><code>latestLedger</code></td><td>number</td><td>Current ledger sequence.</td></tr>
-<tr><td><code>latestLedgerCloseTime</code></td><td>string</td><td>Unix timestamp of the latest closed ledger.</td></tr>
-</tbody></table>
-</div>
-<p>A status of <code>PENDING</code> means the transaction was accepted; poll <code>getTransaction</code> to confirm finality.</p>
-<hr />
-<h2 id="gettransaction"><a class="header" href="#gettransaction">getTransaction</a></h2>
-<p>Returns the status and result of a previously submitted transaction.</p>
-<p><strong>Request</strong></p>
-<pre><code class="language-json">{
-  "jsonrpc": "2.0",
-  "id": 3,
-  "method": "getTransaction",
-  "params": {
-    "hash": "&lt;transaction-hash&gt;"
-  }
-}
-</code></pre>
-<p><strong>Response fields</strong></p>
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>status</code></td><td>string</td><td><code>SUCCESS</code>, <code>FAILED</code>, or <code>NOT_FOUND</code>.</td></tr>
-<tr><td><code>resultXdr</code></td><td>string</td><td>Base64 XDR of the transaction result (on <code>SUCCESS</code> or <code>FAILED</code>).</td></tr>
-<tr><td><code>resultMetaXdr</code></td><td>string</td><td>Base64 XDR of transaction meta (ledger changes).</td></tr>
-<tr><td><code>ledger</code></td><td>number</td><td>Ledger in which the transaction was included.</td></tr>
-<tr><td><code>createdAt</code></td><td>string</td><td>Unix timestamp when the ledger closed.</td></tr>
-</tbody></table>
-</div>
-<p>Poll this method every 1–3 seconds until <code>status</code> is <code>SUCCESS</code> or <code>FAILED</code>.</p>
-<hr />
-<h2 id="getledgerentries"><a class="header" href="#getledgerentries">getLedgerEntries</a></h2>
-<p>Fetches one or more raw ledger entries by their XDR keys. Useful for reading contract storage directly without invoking the contract.</p>
-<p><strong>Request</strong></p>
-<pre><code class="language-json">{
-  "jsonrpc": "2.0",
-  "id": 4,
-  "method": "getLedgerEntries",
-  "params": {
-    "keys": ["&lt;base64-encoded XDR LedgerKey&gt;", "..."]
-  }
-}
-</code></pre>
-<p><strong>Response fields</strong></p>
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>entries</code></td><td>array</td><td>Each entry has <code>key</code>, <code>xdr</code>, and <code>lastModifiedLedgerSeq</code>.</td></tr>
-<tr><td><code>latestLedger</code></td><td>number</td><td>Current ledger sequence.</td></tr>
-</tbody></table>
-</div>
-<hr />
-<h2 id="getlatestledger"><a class="header" href="#getlatestledger">getLatestLedger</a></h2>
-<p>Returns the latest ledger sequence and hash. Use this to check network liveness or to anchor a simulation to a specific ledger.</p>
-<p><strong>Request</strong></p>
-<pre><code class="language-json">{
-  "jsonrpc": "2.0",
-  "id": 5,
-  "method": "getLatestLedger",
-  "params": {}
-}
-</code></pre>
-<p><strong>Response fields</strong></p>
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>id</code></td><td>string</td><td>Hash of the latest ledger.</td></tr>
-<tr><td><code>sequence</code></td><td>number</td><td>Sequence number of the latest ledger.</td></tr>
-<tr><td><code>protocolVersion</code></td><td>number</td><td>Current protocol version.</td></tr>
-</tbody></table>
-</div>
-<hr />
-<h2 id="getevents"><a class="header" href="#getevents">getEvents</a></h2>
-<p>Queries contract events emitted in a ledger range. Events are indexed by contract ID, topic filters, and ledger sequence.</p>
-<p><strong>Request</strong></p>
-<pre><code class="language-json">{
-  "jsonrpc": "2.0",
-  "id": 6,
-  "method": "getEvents",
-  "params": {
-    "startLedger": 1000000,
-    "filters": [
-      {
-        "type": "contract",
-        "contractIds": ["&lt;contract-id&gt;"],
-        "topics": [["&lt;topic-XDR&gt;"]]
-      }
-    ],
-    "pagination": { "limit": 100 }
-  }
-}
-</code></pre>
-<p><strong>Response fields</strong></p>
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>events</code></td><td>array</td><td>Each event has <code>type</code>, <code>ledger</code>, <code>contractId</code>, <code>id</code>, <code>topic</code>, <code>value</code>.</td></tr>
-<tr><td><code>latestLedger</code></td><td>number</td><td>Latest ledger at query time.</td></tr>
-</tbody></table>
-</div>
-<hr />
-<h2 id="further-reading-1"><a class="header" href="#further-reading-1">Further Reading</a></h2>
-<ul>
-<li><a href="https://developers.stellar.org/network/soroban-rpc/api-reference">Soroban RPC OpenRPC spec</a></li>
-<li><a href="api-reference/../core-concepts/transactions.html">Transactions</a> — how transactions are structured before submission</li>
-<li><a href="https://stellar.github.io/js-stellar-sdk/">JavaScript SDK</a> — client library that wraps these RPC calls</li>
-</ul>
+<p>Rust contracts use the <code>soroban-sdk</code> client instead of raw XDR; see the <a href="api-reference/../examples/basics/01-hello-world.html">Hello World example</a>. For response details, see the official <a href="https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods">RPC methods reference</a>.</p>
+<p><strong>Next steps:</strong> read <a href="api-reference/../core-concepts/transactions.html">Transactions</a>, then try <a href="api-reference/../getting-started/installation.html">Installation</a> and <a href="api-reference/../docs/troubleshooting.html">Troubleshooting</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="soroban-sdk"><a class="header" href="#soroban-sdk">Soroban SDK</a></h1>
 <p>The Rust <code>soroban-sdk</code> crate provides macros, host access, data types, and testing utilities for contracts. This cookbook workspace pins <a href="https://docs.rs/soroban-sdk/30.0.0/soroban_sdk/"><code>soroban-sdk</code> 30.0.0</a> in the root <code>Cargo.toml</code>.</p>
 <p>Use SDK documentation that matches this major version. This page is a map to the most common areas; the versioned docs.rs link is authoritative for signatures and feature availability.</p>
@@ -16730,7 +16473,7 @@ pub enum Error {
 }
 <span class="boring">}</span></code></pre></pre>
 <hr />
-<h2 id="testing-5"><a class="header" href="#testing-5">Testing</a></h2>
+<h2 id="testing-4"><a class="header" href="#testing-4">Testing</a></h2>
 <pre><pre class="playground"><code class="language-rust edition2021"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>#[cfg(test)]
@@ -17559,7 +17302,7 @@ export function mockRpc(fixtures: Record&lt;string, unknown&gt;) {
 <h2 id="1-insufficient-test-coverage"><a class="header" href="#1-insufficient-test-coverage">1. Insufficient Test Coverage</a></h2>
 <h3 id="problem"><a class="header" href="#problem">Problem</a></h3>
 <p>Tests only cover happy paths, leaving critical error conditions and edge cases untested.</p>
-<h3 id="examples-3"><a class="header" href="#examples-3">Examples</a></h3>
+<h3 id="examples-4"><a class="header" href="#examples-4">Examples</a></h3>
 <ul>
 <li>Testing only successful transfers, not insufficient balance cases</li>
 <li>Testing only valid inputs, not boundary values or invalid types</li>
@@ -18003,7 +17746,7 @@ fn test_contract_snapshot() {
 <li><a href="docs/./common-pitfalls.html">Common Pitfalls</a></li>
 <li><a href="docs/./defi-security-checklist.html">DeFi Security Checklist</a></li>
 </ul>
-<h2 id="examples-4"><a class="header" href="#examples-4">Examples</a></h2>
+<h2 id="examples-5"><a class="header" href="#examples-5">Examples</a></h2>
 <p>See the test suites in the examples directory for practical implementations:</p>
 <ul>
 <li><code>examples/basics/</code>: Unit test patterns</li>
@@ -20951,7 +20694,7 @@ crowdin upload translations --language zh
 </ol>
 <hr />
 <h2 id="translator-onboarding"><a class="header" href="#translator-onboarding">Translator Onboarding</a></h2>
-<h3 id="prerequisites-17"><a class="header" href="#prerequisites-17">Prerequisites</a></h3>
+<h3 id="prerequisites-16"><a class="header" href="#prerequisites-16">Prerequisites</a></h3>
 <ul>
 <li>Fluency in the target language and English.</li>
 <li>Familiarity with Markdown.</li>
@@ -21889,7 +21632,7 @@ async function signTx(xdrString) {
 <li>Albedo for web-based signing flows</li>
 <li>WalletConnect-compatible wallets for mobile and browser-based DApps</li>
 </ul>
-<h2 id="prerequisites-18"><a class="header" href="#prerequisites-18">Prerequisites</a></h2>
+<h2 id="prerequisites-17"><a class="header" href="#prerequisites-17">Prerequisites</a></h2>
 <p>Before you integrate wallets into a Soroban app, make sure your development environment is ready.</p>
 <h3 id="required-tools-1"><a class="header" href="#required-tools-1">Required tools</a></h3>
 <ul>
@@ -22654,7 +22397,7 @@ Admin changes, pauses, and role assignments emit events</li>
 <li><input disabled="" type="checkbox"/>
 Event topics follow the <code>(namespace, action, ...)</code> pattern for easy filtering</li>
 </ul>
-<h3 id="testing-6"><a class="header" href="#testing-6">Testing</a></h3>
+<h3 id="testing-5"><a class="header" href="#testing-5">Testing</a></h3>
 <ul>
 <li><input disabled="" type="checkbox"/>
 Unit tests cover every public function's happy path</li>
@@ -22757,7 +22500,7 @@ pub fn transfer(
 <li>Appropriate use of persistent vs. instance storage</li>
 </ul>
 <hr />
-<h2 id="further-reading-2"><a class="header" href="#further-reading-2">Further Reading</a></h2>
+<h2 id="further-reading-1"><a class="header" href="#further-reading-1">Further Reading</a></h2>
 <ul>
 <li><a href="docs/./best-practices.html">Best Practices</a> — general coding and performance guidelines</li>
 <li><a href="docs/./common-pitfalls.html">Common Pitfalls</a> — mistakes to avoid when writing Soroban contracts</li>
@@ -24416,7 +24159,7 @@ cargo test
 <tr><td><code>Superseded by ADR-NNN</code></td><td>Replaced by a newer decision</td></tr>
 </tbody></table>
 </div>
-<h2 id="further-reading-3"><a class="header" href="#further-reading-3">Further Reading</a></h2>
+<h2 id="further-reading-2"><a class="header" href="#further-reading-2">Further Reading</a></h2>
 <ul>
 <li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">Michael Nygard's original ADR article</a></li>
 <li><a href="https://adr.github.io/">ADR GitHub organization</a></li>
