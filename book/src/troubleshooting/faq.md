@@ -1,167 +1,59 @@
-# FAQ
+# Frequently Asked Questions
 
-Frequently asked questions about building on Soroban. For step-by-step solutions to specific error messages, see the full [Troubleshooting Guide](../docs/troubleshooting.md).
+These answers collect recurring questions from the project's closed issues and discussions. Follow each citation for the original context.
 
----
+## Toolchain and builds
 
-## General
+### Which Rust version and WebAssembly target should I install?
 
-### What language do I use to write Soroban contracts?
+Use Rust **1.96.0** and **`wasm32v1-none`**. The repository pins both in `rust-toolchain.toml`; run `rustup show` from the checkout and follow [Installation](../getting-started/installation.md). Do not use `wasm32-unknown-unknown`. ([#1623](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1623))
 
-Rust. Contracts compile to WebAssembly (WASM) and run inside the Stellar network's deterministic host environment. The Soroban SDK (`soroban-sdk`) provides the macros, types, and host bindings you need.
+### Why do my template or deploy command still mention `wasm32-unknown-unknown`?
 
-### Is Soroban EVM-compatible?
+Earlier templates and deployment snippets used that older target, but current Soroban contracts must stay on the modern target used by the workspace. Replace the target string with `wasm32v1-none` in scripts and rebuild before deploying; see [Installation](../getting-started/installation.md). ([#1592](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1592))
 
-No. Soroban is not EVM-compatible. It uses a custom host environment designed for Stellar's ledger model. If you are migrating from Ethereum, the [Ethereum to Soroban guide](../guides/ethereum-to-soroban.md) maps EVM concepts to their Soroban equivalents.
+### Where does Cargo place a compiled contract WASM file?
 
-### What is the difference between Testnet and Mainnet?
+From the workspace root, `cargo build -p <package> --target wasm32v1-none --release` writes to `target/wasm32v1-none/release/<crate>.wasm`. Member crates share the root target directory, so scripts that look under an individual example's `target/` folder will be stale. See the [Hello World example](../examples/basics/01-hello-world.md). ([#1363](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1363))
 
-| | Testnet | Mainnet |
-|---|---------|---------|
-| XLM | Free via Friendbot | Real value |
-| Data | Reset periodically | Permanent |
-| Use | Development and testing | Production |
+### Why are my `[profile.release]` settings ignored?
 
-Always develop and test on Testnet before deploying to Mainnet.
+Cargo profile names are lowercase, and profile settings in workspace member manifests do not apply. Define `[profile.release]` in the workspace root `Cargo.toml` and verify the spelling. ([#1360](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1360))
 
----
+### Which `soroban-sdk` version do the examples use?
 
-## Build and Compile
+The workspace uses `soroban-sdk` **30.0.0** with Rust 1.96. The separately built `tests/fuzz` crate has its own `Cargo.toml`, so keep its SDK pin aligned with `[workspace.dependencies]` or fuzz targets will test a different version; run `cargo tree` from `tests/fuzz` to check. ([#1485](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1485))
 
-### Why do I get `error[E0463]: can't find crate for 'std'`?
+## Authorization and testing
 
-Your contract crate is missing `#![no_std]`, or the WASM target is not installed.
+### Why do my SDK 30 authorization-failure tests panic before reaching assertions?
 
-```bash
-rustup target add wasm32-unknown-unknown
-```
+In SDK 30, a failed `require_auth` aborts the invocation, so direct client calls panic before your assertions run. Use the generated `try_...` client method and assert the returned error, or use `#[should_panic(expected = ...)]` when testing the panic itself; rebuild duplicate-signer mock auth entries so each signer appears once. See [Testing](../guides/testing.md). ([#1602](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1602))
 
-Add `#![no_std]` at the top of `src/lib.rs`.
+### Why can any caller become admin in an `initialize` test?
 
-### Why does `cargo build` succeed but `stellar contract build` fail?
+The host only enforces authorization when the contract calls `address.require_auth()`, so without it the first caller controls which addresses are trusted. Add an auth check for the admin, or use a deploy-time `__constructor`, and document the initialization policy; test with `env.mock_all_auths()` or explicit mock auth as described in [Testing](../guides/testing.md). ([#1391](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1391))
 
-`stellar contract build` builds for the `wasm32-unknown-unknown` target. Make sure your `Cargo.toml` has:
+### Why does test setup fail after changing the ledger sequence or timestamp?
 
-```toml
-[lib]
-crate-type = ["cdylib", "rlib"]
-```
+Tests sometimes set ledger values the host rejects or leave the environment inconsistent. Start from `Env::default()`, change only the fields the test needs through `env.ledger().with_mut(...)`, and keep the rest of the default ledger info; see the [Troubleshooting guide](../docs/troubleshooting.md). ([#1605](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1605))
 
-### My WASM binary is too large. How do I shrink it?
+### Should expirations use a ledger timestamp or a sequence number?
 
-Enable release-mode size optimizations:
+Use UNIX timestamps for user-facing deadlines such as vesting and subscriptions, and ledger sequence numbers for protocol or storage TTL. Tests can set both with `env.ledger().with_mut(...)`; network time can drift slightly, so avoid assertions exactly on a boundary. See the [vesting tests](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/blob/main/examples/tokens/05-vesting/src/test.rs). ([#1462](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1462), [#1480](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1480))
 
-```toml
-[profile.release]
-opt-level = "z"
-lto = true
-codegen-units = 1
-strip = "symbols"
-```
+### How do I test several contracts calling each other?
 
-Then run `wasm-opt -Oz` (from the `binaryen` package) on the output binary.
-
----
-
-## Testing
-
-### How do I satisfy `require_auth` in tests?
-
-Use `env.mock_all_auths()` before calling the contract client:
-
-```rust
-let env = Env::default();
-env.mock_all_auths();
-let client = MyContractClient::new(&env, &contract_id);
-client.transfer(&from, &to, &100);
-```
-
-### How do I simulate time passing in tests?
-
-Set the ledger timestamp manually:
-
-```rust
-env.ledger().with_mut(|li| {
-    li.timestamp = 1_700_000_000;  // Unix timestamp in seconds
-    li.sequence  = 1_000;
-});
-```
-
-### My tests pass locally but fail in CI. Why?
-
-The most common causes are a toolchain mismatch or a missing environment variable. Add a `rust-toolchain.toml` to pin the exact version, and replicate the full CI command locally:
-
-```bash
-cargo fmt --all --check
-cargo clippy --all-targets -- -D warnings
-cargo test --workspace
-```
-
----
-
-## Deployment
-
-### How do I fund an account on Testnet?
-
-```bash
-stellar keys generate alice --network testnet
-stellar keys fund alice --network testnet
-```
-
-Or via curl: `curl "https://friendbot.stellar.org?addr=<address>"`
-
-### My contract deployed but `invoke` returns `HostError: Error(Storage, MissingValue)`.
-
-You deployed the contract but did not initialize it. Call the `initialize` function immediately after deployment:
-
-```bash
-stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  initialize \
-  --admin $(stellar keys address alice)
-```
-
-### How do I upgrade a deployed contract?
-
-Upload the new WASM and call the contract's upgrade function (if it implements one):
-
-```bash
-stellar contract upload \
-  --wasm target/wasm32-unknown-unknown/release/my_contract.wasm \
-  --source alice \
-  --network testnet
-
-stellar contract invoke \
-  --id $CONTRACT_ID \
-  --source alice \
-  --network testnet \
-  -- \
-  upgrade \
-  --new_wasm_hash <hash-from-upload>
-```
-
-Contracts that do not implement an `upgrade` function cannot be upgraded after deployment.
-
----
+Register each contract in one `Env`, construct its generated client, and invoke the cross-contract path in a single test. The [multi-contract testing example](../examples/intermediate/multi-contract-testing.md) walks through the setup. ([#1492](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1492))
 
 ## Storage and TTL
 
-### What happens when a ledger entry's TTL expires?
+### Can instance storage expire and make my contract inaccessible?
 
-The entry is removed from the ledger. For a balance entry this is effectively a loss of funds. Always extend TTLs when writing persistent entries, and monitor them in production.
+Yes. Instance entries have a TTL; if a pending upgrade hash stored there expires before execution, the contract loses it and the upgrade must be resubmitted. Call `extend_ttl` when storing time-sensitive data, with a TTL at least as long as the governance or timelock delay, and see [Storage patterns](../examples/storage-patterns.md). ([#1417](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1417))
 
-### Which storage tier should I use for user balances?
+### How do I avoid repeated TTL-extension fees?
 
-`persistent`. Instance storage is loaded on every invocation regardless of which keys are accessed, so storing per-user data there wastes fees. Each `persistent` entry is loaded independently.
+`extend_ttl` writes ledger entries, so extending every pool or key individually can create extension storms and burn instruction budget. Group related entries, such as a capped or paginated registry, and extend TTL per page or group rather than per entry; measure the cost in tests. See [Storage patterns](../examples/storage-patterns.md) and [RPC simulation](../api-reference/rpc-methods.md). ([#1464](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues/1464))
 
----
-
-## Getting More Help
-
-- [Soroban Documentation](https://developers.stellar.org/docs/smart-contracts)
-- [Stellar Developer Discord](https://discord.gg/stellardev) — `#soroban` channel
-- [GitHub Issues](https://github.com/Soroban-Cookbook/Soroban-Cookbook-/issues)
-- [Troubleshooting Guide](../docs/troubleshooting.md) — detailed error catalog
+**Next steps:** [Installation](../getting-started/installation.md), [Testing](../guides/testing.md), [Hello World](../examples/basics/01-hello-world.md), and [RPC Methods](../api-reference/rpc-methods.md).
